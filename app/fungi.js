@@ -21,7 +21,7 @@
     'strawberry-mould': 13, shiitake: 14, 'lichen-micro': 15, 'spore-confocal': 16,
     honey: 22, sponge: 23, antler: 24, maze: 25, fractal: 27
   }
-  const spare = [8, 9]
+  const spare = [8, 9, 77, 78, 79]
   let nextSpare = 0
   const fileOf = name => (/\.(webm|mp4|m4v|mov)$/i.test(name) ? name : name + '.webm')
 
@@ -36,8 +36,14 @@
       i = loaded !== undefined ? loaded : spare[nextSpare++ % spare.length]
     }
     const s = window['s' + i]
-    if (!isLoaded(s, file)) s.initVideo('footage/' + file)
+    if (!isLoaded(s, file)) { stopVideo(s); s.initVideo('footage/' + file) }
     return src(s)
+  }
+  // Hydra's initVideo makes a new <video> and leaves the old one playing and decoding: stop it first
+  function stopVideo (s) {
+    const v = s && s.src
+    if (!v || v.tagName !== 'VIDEO') return
+    try { v.pause(); v.removeAttribute('src'); v.load() } catch (e) { /* already gone */ }
   }
   function isLoaded (s, file) {
     return !!(s && s.src && typeof s.src.src === 'string' && decodeURIComponent(s.src.src).endsWith('/footage/' + file))

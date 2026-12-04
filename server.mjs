@@ -44,7 +44,6 @@ const KINDS = {
   sketch: ['sketches', ['.js', '.txt']],
   video: ['footage', ['.mp4', '.webm', '.m4v', '.mov', '.ogv']],
   image: ['images', ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']],
-  model: ['models', ['.obj', '.stl']],
   sound: ['sounds', ['.wav', '.mp3', '.ogg', '.oga', '.opus', '.flac', '.m4a']]
 }
 const USER_DIRS = new Set(Object.values(KINDS).map(k => k[0]).concat('trash'))
@@ -204,6 +203,12 @@ async function upload (req, res, q) {
       req.pipe(out)
     })
     if (n !== size) throw new Error('the upload stopped before the end')
+    const same = path.join(dir, word + ext)
+    if (fs.existsSync(same) && fs.statSync(same).size === n) {          // the same file again: keep the one there
+      await fsp.rm(tmp, { force: true })
+      const rel = KINDS[kind][0] + '/' + word + ext
+      return json(res, { file: rel, word, kind, trusted: kind !== 'sketch' || !untrusted.has(rel), existed: true })
+    }
     const name = freeName(dir, word, ext)
     await fsp.rename(tmp, path.join(dir, name))
     const rel = KINDS[kind][0] + '/' + name

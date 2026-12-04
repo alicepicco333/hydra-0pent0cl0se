@@ -587,9 +587,9 @@
     e.preventDefault(); e.stopPropagation()
     endDrag()
     const files = Array.from(e.dataTransfer.files || [])
-    const file = files.find(f => F.audio.isAudioFile(f)) || files[0]
-    if (!file) return
-    if (F.audio.useFile(file)) begin(() => {})
+    const file = files.find(f => F.audio.isAudioFile(f))
+    if (file && F.audio.useFile(file)) begin(() => {})
+    if (F.sketches && F.sketches.add) F.sketches.add(files)
   }, true)
 
   // ---------- go ----------

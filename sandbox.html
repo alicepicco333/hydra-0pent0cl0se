@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>preview</title>
+<!-- A box for sketches that are not approved yet. The server sends it with "sandbox allow-scripts": it gets an origin
+     of its own, so it cannot read the kit, its token, your files or saved data, and it cannot reach the network. -->
+<style>html, body { margin: 0; background: #0E0E10; overflow: hidden; } canvas { display: block; width: 100vw; height: 100vh; }</style>
+</head>
+<body>
+<canvas id="c" width="640" height="360"></canvas>
+<script src="vendor/hydra-synth.js"></script>
+<script src="app/sandbox.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Fingerprints of the libraries in vendor/ (SHA-256), and the integrity attributes on the page's <script> and <link> tags.
-//   node tools/fingerprints.mjs          write vendor/CHECKSUMS.txt and update index.html, projector.html, sandbox.html
+//   node tools/fingerprints.mjs          write vendor/CHECKSUMS.txt and update index.html and projector.html
 //   node tools/fingerprints.mjs --check  only check; exits with 1 if anything differs
 // Run it only after replacing a library on purpose with a version you checked (vendor/LICENSES.md says where each comes from).
 // The server refuses to serve a library that does not match vendor/CHECKSUMS.txt; the browser refuses a script
@@ -22,7 +22,9 @@ if (check) {
   if (old !== sums) { console.log('vendor/CHECKSUMS.txt does not match the files in vendor/'); bad++ }
 } else fs.writeFileSync(sumFile, sums)
 
-for (const page of ['index.html', 'projector.html', 'sandbox.html']) {
+// sandbox.html is not listed: it has an origin of its own, and the browser only checks integrity across origins
+// when the server allows it. The server's own check (vendor/CHECKSUMS.txt) still covers what it loads.
+for (const page of ['index.html', 'projector.html']) {
   const full = path.join(ROOT, page)
   if (!fs.existsSync(full)) continue
   const t = fs.readFileSync(full, 'utf8')

@@ -26,9 +26,9 @@ await new Promise(r => setTimeout(r, 300))
 console.log('--- second launch while the first runs\n' + b.out.trim())
 a.child.kill(); b.child.kill()
 
-// a foreign server on 5190: the next free port is used
-const foreign = http.createServer((q, s) => s.end('other')).listen(5190, '127.0.0.1')
+// a foreign server on 5290: the next free port is used
+const foreign = http.createServer((q, s) => s.end('other')).listen(5290, '127.0.0.1')
 await new Promise(r => foreign.on('listening', r))
 const c = await run([], /close this window/)
-console.log('--- 5190 taken by another program\n' + c.out.trim())
+console.log('--- 5290 taken by another program\n' + c.out.trim())
 c.child.kill(); foreign.close()
