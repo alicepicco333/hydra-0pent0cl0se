@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hydra 0pent0cl0se: performance tutorial</title>
+<style>
+@font-face { font-family: 'Inter Tight'; font-weight: 400; src: url('fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 500; src: url('fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 700; src: url('fonts/inter-tight-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 800; src: url('fonts/inter-tight-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; src: url('fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  --ground: #D5D6DB; --ink: #0E0E10; --blue: #1A1AFF; --dim: #4A4B52; --hair: rgba(14, 14, 16, 0.28);
+  --sans: 'Inter Tight', sans-serif; --mono: 'JetBrains Mono', monospace;
+}
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html { background: var(--ground); }
+body { margin: 0; font: 400 9.6pt/1.45 var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; counter-reset: pg; }
+p { margin: 0 0 2.4mm; max-width: 165mm; }
+a { color: var(--ink); }
+b, strong { font-weight: 700; }
+
+/* every chapter is one A4 page with its own margins and footer, so the grey ground reaches the edges */
+.cover, section {
+  width: 210mm; height: 297mm; padding: 14mm 15mm 18mm; overflow: hidden; position: relative;
+  background: var(--ground); break-after: page; counter-increment: pg;
+}
+.cover::after, section::after {
+  content: 'HYDRA 0PENT0CL0SE / PERFORMANCE TUTORIAL'; position: absolute; left: 15mm; bottom: 9mm;
+  font: 400 6.4pt var(--mono); letter-spacing: 0.06em; color: var(--dim);
+}
+.cover::before, section::before {
+  content: counter(pg) ' / {{total}}'; position: absolute; right: 15mm; bottom: 9mm;
+  font: 400 6.4pt var(--mono); letter-spacing: 0.06em; color: var(--dim);
+}
+.label { font: 400 7.2pt/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.num { font: 700 9pt var(--mono); color: var(--blue); display: block; margin-bottom: 1.5mm; }
+h2 { font: 800 25pt/1 var(--sans); letter-spacing: -0.025em; margin: 0 0 5mm; }
+h3 { font: 700 13pt/1.15 var(--sans); letter-spacing: -0.01em; margin: 0 0 2mm; }
+h4 { font: 700 10pt/1.2 var(--sans); margin: 4mm 0 1.5mm; }
+.lead { font: 500 11.5pt/1.4 var(--sans); max-width: 160mm; margin-bottom: 5mm; }
+
+pre, code, kbd { font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: 'calt' 0, 'liga' 0; }
+pre.code {
+  background: var(--ink); color: var(--ground); font-size: 8.6pt; line-height: 1.55; padding: 3mm 3.6mm;
+  margin: 0 0 3mm; white-space: pre-wrap; break-inside: avoid;
+}
+pre.code .c { color: #8E8F96; }
+code { font-size: 8.4pt; background: rgba(14, 14, 16, 0.08); padding: 0 0.8mm; }
+kbd { font-size: 7.8pt; border: 0.8pt solid var(--ink); padding: 0 1.1mm; white-space: nowrap; }
+
+figure { margin: 0 0 3mm; break-inside: avoid; }
+figure img { width: 100%; display: block; border: 0.6pt solid var(--hair); }
+figcaption { font: 400 7.6pt/1.35 var(--mono); color: var(--dim); margin-top: 1.2mm; }
+
+table { border-collapse: collapse; width: 100%; margin: 0 0 4mm; break-inside: auto; }
+th { font: 400 7.2pt var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); text-align: left; padding: 0 2mm 1.2mm 0; border-bottom: 0.8pt solid var(--ink); }
+td { padding: 1.4mm 2mm 1.4mm 0; border-bottom: 0.5pt solid var(--hair); vertical-align: top; }
+tr { break-inside: avoid; }
+
+ol, ul { margin: 0 0 3mm; padding-left: 5mm; max-width: 165mm; }
+li { margin-bottom: 1.2mm; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
+.note { border-left: 1.4mm solid var(--blue); padding: 1mm 0 1mm 3mm; margin: 0 0 4mm; max-width: 165mm; }
+.step { break-inside: avoid; margin-bottom: 3mm; }
+.scene { break-inside: avoid; margin-bottom: 7mm; }
+.scene .grid2 { margin-bottom: 2.5mm; }
+.try { margin: 0 0 1mm; padding-left: 4.5mm; }
+.try li { margin-bottom: 0.8mm; }
+.pair figure:last-child figcaption::before { content: '\2192  '; color: var(--blue); }
+tr.grp td { font: 700 8.6pt/1.2 var(--sans); padding: 2.6mm 0 1.1mm; border-bottom: 0.8pt solid var(--ink); }
+tr.grp td span { font-weight: 400; color: var(--dim); margin-left: 2mm; }
+.toc a { display: flex; gap: 3mm; width: 100%; color: var(--ink); text-decoration: none; }
+.toc .pn { margin-left: auto; font: 400 8pt var(--mono); color: var(--dim); }
+
+/* cover */
+.cover h1 { font: 800 60pt/0.9 var(--sans); letter-spacing: -0.04em; margin: 6mm 0 5mm; }
+.cover .sub { font: 500 14pt/1.3 var(--sans); max-width: 140mm; margin-bottom: 6mm; }
+.cover .grid3 { margin: 6mm 0 6mm; gap: 2mm; }
+.cover .grid3 img { border: 0; width: 100%; display: block; }
+.grid2 > *, .grid3 > *, .split > * { min-width: 0; }
+.cover .meta { display: flex; justify-content: space-between; border-top: 0.8pt solid var(--ink); padding-top: 2mm; }
+.toc { columns: 2; column-gap: 8mm; margin-top: 5mm; }
+.toc div { break-inside: avoid; display: flex; gap: 3mm; padding: 1mm 0; border-bottom: 0.5pt solid var(--hair); }
+.toc span:first-child { font: 700 8pt var(--mono); color: var(--blue); width: 7mm; }
+
+.callouts { list-style: none; padding: 0; counter-reset: c; }
+.callouts li { counter-increment: c; padding-left: 7mm; position: relative; }
+.callouts li::before { content: counter(c); position: absolute; left: 0; top: 0.2mm; width: 4.2mm; height: 4.2mm; border-radius: 50%; background: var(--blue); color: #fff; font: 700 7pt/4.2mm var(--mono); text-align: center; }
+.shotwrap { position: relative; }
+.pin { position: absolute; width: 5mm; height: 5mm; border-radius: 50%; background: var(--blue); color: #fff; font: 700 7.5pt/5mm var(--mono); text-align: center; border: 0.6pt solid #fff; }
+.check li { list-style: none; position: relative; padding-left: 1mm; }
+.check li::before { content: ''; position: absolute; left: -5mm; top: 0.6mm; width: 3mm; height: 3mm; border: 0.8pt solid var(--ink); }
+.small { font-size: 8.4pt; }
+.footgrid img { aspect-ratio: 16 / 9; object-fit: contain; background: var(--ink); }
+
+/* chapter 16: one look per block, three to a page */
+.look { display: grid; grid-template-columns: 70mm 1fr; column-gap: 6mm; align-content: start; height: 124mm; overflow: hidden; border-top: 0.8pt solid var(--ink); padding-top: 3.5mm; }
+.look h3 { font-size: 11pt; }
+.look p, .look table { margin-bottom: 2mm; }
+.look pre.code { grid-column: 1 / span 2; font-size: 7.8pt; margin: 1mm 0 0; }
+#ch16 .look { height: 92mm; }
+#ch16 ul.small { margin: 0 0 3mm; padding-left: 4mm; font-size: 8.6pt; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="label">Performance tutorial</div>
+  <h1>Hydra 0pent0cl0se</h1>
+  <p class="sub">A live-coded visual set on fungi, mould and slime mould. Plain Hydra on <code>a.fft</code>, real time-lapse footage, sound from the Scarlett, offline in Firefox.</p>
+  <div class="grid3">
+    <img src="img/s01.jpg" alt=""><img src="img/s02.jpg" alt=""><img src="img/s03.jpg" alt="">
+    <img src="img/s04.jpg" alt=""><img src="img/s06.jpg" alt="">
+    <img src="img/s07.jpg" alt=""><img src="img/s08.jpg" alt=""><img src="img/s09.jpg" alt="">
+  </div>
+  <div class="meta label"><span>Projects\fungal-set</span><span>November 2026</span></div>
+  <div class="toc">
+    <div><a href="#ch01"><span>01</span><span>Start the kit, and what it is</span><span class="pn"></span></a></div>
+    <div><a href="#ch02"><span>02</span><span>The screen</span><span class="pn"></span></a></div>
+    <div><a href="#ch03"><span>03</span><span>Sound in: the Scarlett and a.fft</span><span class="pn"></span></a></div>
+    <div><a href="#ch04"><span>04</span><span>Keys and commands</span><span class="pn"></span></a></div>
+    <div><a href="#ch05"><span>05</span><span>How a look works</span><span class="pn"></span></a></div>
+    <div><a href="#ch06"><span>06</span><span>Building blocks, step by step</span><span class="pn"></span></a></div>
+    <div><a href="#ch07"><span>07</span><span>The looks</span><span class="pn"></span></a></div>
+    <div><a href="#ch08"><span>08</span><span>Looks as functions, sliders</span><span class="pn"></span></a></div>
+    <div><a href="#ch09"><span>09</span><span>Melt: smooth changes</span><span class="pn"></span></a></div>
+    <div><a href="#ch10"><span>10</span><span>Live tools</span><span class="pn"></span></a></div>
+    <div><a href="#ch11"><span>11</span><span>Footage</span><span class="pn"></span></a></div>
+    <div><a href="#ch12"><span>12</span><span>Your running order</span><span class="pn"></span></a></div>
+    <div><a href="#ch13"><span>13</span><span>Soundcheck and troubleshooting</span><span class="pn"></span></a></div>
+    <div><a href="#ch14"><span>14</span><span>Credits</span><span class="pn"></span></a></div>
+    <div><a href="#ch15"><span>15</span><span>Reference: tools and commands</span><span class="pn"></span></a></div>
+    <div><a href="#ch16"><span>16</span><span>Every look in full</span><span class="pn"></span></a></div>
+  </div>
+</div>
+
+<section id="ch01">
+  <span class="num">01</span>
+  <h2>Start the kit</h2>
+  <p class="lead">Everything runs from one folder on the laptop, without internet: <code>C:\Users\awlic\Projects\fungal-set</code>. It is pinned under Quick access in File Explorer.</p>
+  <div class="split">
+    <div>
+      <ol>
+        <li>Press the <kbd>Windows</kbd> key, type <b>0pent</b>, press <kbd>Enter</kbd>. Or double-click <code>start.bat</code> in the folder. For one click, right-click "Hydra 0pent0cl0se" in the Start menu and choose Pin to taskbar.</li>
+        <li>A black console window opens and Firefox opens <code>http://127.0.0.1:5190</code>. Keep the console window open: it is the local server, and closing it stops the page.</li>
+        <li>Firefox asks for the microphone. Pick the Scarlett, tick <b>Remember this decision</b>, click <b>Allow</b>.</li>
+        <li>On the start screen check that the Scarlett is selected and press <b>Start</b>.</li>
+        <li>Click on the code area once, type <code>gills().melt().out()</code>, then press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> (runs it).</li>
+      </ol>
+      <div class="note"><b>Rehearse without the Scarlett:</b> drag an mp3 or wav onto the page. It plays on a loop and drives the visuals like the live input. <code>mic.stop()</code> stops it, <code>mic.useInput()</code> goes back to the Scarlett.</div>
+    </div>
+    <figure>
+      <img src="img/start-crop.jpg" alt="">
+      <figcaption>The start screen: pick the input, press Start. "Start without audio" leaves every a.fft value at 0.</figcaption>
+    </figure>
+  </div>
+  <h4>What is in the folder</h4>
+  <table>
+    <tr><th style="width:38mm">Path</th><th>What</th></tr>
+    <tr><td><code>start.bat</code></td><td>starts the local server and opens Firefox</td></tr>
+    <tr><td><code>setlist.json</code></td><td>the cues of your set for <code>timer()</code>: a time and what to do, in any editor</td></tr>
+    <tr><td><code>footage\</code></td><td>six time-lapse clips (webm) and <code>CREDITS.md</code></td></tr>
+    <tr><td><code>0pent0cl0se-tutorial.pdf</code></td><td>this document</td></tr>
+    <tr><td><code>0pent0cl0se-three-beamers.pdf</code></td><td>playing a venue with three beamers: what to ask, the wiring, the test card, <code>three()</code></td></tr>
+    <tr><td><code>0pent0cl0se-library.pdf</code></td><td>every primitive, effect and clip with its picture and its call; <code>library()</code> opens it</td></tr>
+    <tr><td><code>index.html</code>, <code>app\</code>, <code>vendor\</code>, <code>server.mjs</code></td><td>the page itself, and copies of Hydra, p5, CodeMirror and the fonts, so nothing needs the internet</td></tr>
+  </table>
+</section>
+
+<section>
+  <h3>What the kit is</h3>
+  <p class="lead">Hydra itself, unchanged, inside a new page made for performing. You write ordinary Hydra code; the kit adds functions that follow Hydra's own rules.</p>
+  <div class="grid3">
+    <div><h4>1 The engine: Hydra</h4><p class="small"><code>vendor\hydra-synth.js</code> is hydra-synth 1.4.0, the library inside the Hydra editor, copied unchanged so it runs offline. Every Hydra function (<code>osc</code>, <code>noise</code>, <code>voronoi</code>, <code>src</code>, <code>modulate</code>, <code>out</code>, <code>render</code>, <code>speed</code>, <code>bpm</code>, arrays), the outputs <code>o0</code> to <code>o3</code> and the sources <code>s0</code> to <code>s11</code> are Hydra's own and work as in Hydra's documentation.</p></div>
+    <div><h4>2 The language: Hydra's</h4><p class="small">The code is JavaScript, as in Hydra. Nothing is translated: what you type runs as it is. The kit's functions follow Hydra's conventions: each look returns a normal Hydra chain, so <code>.out()</code>, <code>.modulate()</code> and nesting work; a parameter takes a number or a function read every frame. The new shader steps (<code>.livingHyphae()</code> and others) are added with Hydra's own <code>setFunction</code>.</p></div>
+    <div><h4>3 The page: new</h4><p class="small">The editor page is not the Hydra editor's code. It is a new page (<code>index.html</code> and <code>app\</code>) with CodeMirror 5 for the text and the Hydra editor's keys, so your hands do the same things. Around Hydra it adds what a set needs: ready-made looks, the melt, sliders, the sound panel, the cheatsheet, the projector window, the set clock.</p></div>
+  </div>
+  <h4>What is Hydra's and what the kit adds</h4>
+  <table class="small">
+    <tr><th style="width:24mm"></th><th style="width:66mm">Hydra's own, unchanged</th><th>Added or rebuilt by the kit</th></tr>
+    <tr><td>Images</td><td>all functions, outputs and sources, <code>render()</code>, <code>speed</code>, <code>bpm</code>, arrays, <code>setFunction</code>, the editor's <code>P5</code> helper</td><td>primitives (drawn shapes like <code>gills()</code>, footage like <code>slime()</code>, the living <code>grow()</code> and <code>physarum()</code> on <code>s10</code> and <code>s11</code>), functions (<code>.melt()</code>), <code>fit()</code>, <code>_</code></td></tr>
+    <tr><td>Sound</td><td>the names and the numbers: <code>a.fft</code>, <code>a.setBins</code>, <code>a.setCutoff</code>, <code>a.setScale</code>, <code>a.setSmooth</code>, <code>a.show</code>, <code>a0()</code>, <code>a.onBeat</code></td><td><b>rebuilt</b>: Hydra's analysis (Meyda loudness, checked against Meyda) computed on the Scarlett's clean input, because the browser's microphone processing (echo cancelling, noise suppression, auto gain) flattened the music. Plus <code>mic</code>, the sound panel and 12 bins.</td></tr>
+    <tr><td>Camera</td><td><code>s1.initCam()</code></td><td><code>cam()</code>, its own starter: Hydra's can stall in Firefox</td></tr>
+    <tr><td>Editor</td><td>the keys: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, <kbd>Alt</kbd>+<kbd>Enter</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd></td><td>the page, saving, the melt, sliders, views, the render() button, the cheatsheet, the error line</td></tr>
+    <tr><td>Performing</td><td></td><td>projector window, set clock, beat sync, MIDI, snapshots, recording, frame-rate guard, flash limiter</td></tr>
+  </table>
+  <h4>In practice</h4>
+  <ul>
+    <li><b>Hydra code from elsewhere runs here.</b> Sketches from the Hydra editor or its examples paste in and run, except what needs the internet (images or videos from web links: put the file in <code>footage\</code> and use <code>clip()</code>).</li>
+    <li><b>Kit code runs only here.</b> <code>gills()</code>, <code>slider()</code>, <code>melt</code> and the rest are not in the Hydra editor. To take your code there, replace <code>() =&gt; melt</code> with <code>0</code>, and <code>clip('slime')</code> with <code>src(s0)</code> after <code>s0.initVideo('...')</code> with a web link to the clip.</li>
+    <li><b>Updating Hydra</b> means replacing <code>vendor\hydra-synth.js</code> with a newer copy: the kit never edits Hydra's code.</li>
+  </ul>
+</section>
+
+<section>
+  <h3>What each file does</h3>
+  <p>Everything is plain HTML, CSS and JavaScript in the folder: no build step, no internet. <code>start.bat</code> starts a small local server (<code>server.mjs</code>, run by Node) because browsers block the microphone and video textures for a page opened straight from a file.</p>
+  <table class="small">
+    <tr><th style="width:40mm">File</th><th>What it does</th></tr>
+    <tr><td><code>index.html</code></td><td>the page: the canvas, the editor, the sound panel; loads the scripts below in order</td></tr>
+    <tr><td><code>vendor\</code></td><td>copies of hydra-synth 1.4.0, CodeMirror 5, p5 and the fonts, unchanged</td></tr>
+    <tr><td><code>app\kit.js</code></td><td>starts Hydra (80 sources), the editor and its keys; runs your code; the melt, views and the commands <code>blackout</code>, <code>full</code>, <code>size</code>, <code>shot</code>, <code>help</code></td></tr>
+    <tr><td><code>app\audio.js</code></td><td>the input (<code>mic</code>), the analysis (<code>a</code>) and the sound panel</td></tr>
+    <tr><td><code>app\fungi.js</code></td><td>the primitives (drawn shapes and footage), <code>clip()</code>, <code>cam()</code>, the function <code>.melt()</code>, <code>fit()</code>, <code>_</code></td></tr>
+    <tr><td><code>app\living.js</code></td><td><code>grow()</code> and <code>physarum()</code>: simulations drawn on their own canvases and handed to Hydra as sources <code>s10</code> and <code>s11</code> (Hydra's <code>s.init</code>). <code>glow()</code>: a Hydra chain. Three shader steps added with <code>setFunction</code>.</td></tr>
+    <tr><td><code>app\ui.js</code></td><td>the slider control, in the code and the panel</td></tr>
+    <tr><td><code>app\snippets.js</code></td><td>snippets: a word + <kbd>Tab</kbd> becomes code</td></tr>
+    <tr><td><code>app\three.js</code></td><td>three beamers: <code>testcard()</code>, <code>three()</code>, a blackout per beamer</td></tr>
+    <tr><td><code>app\diagrams.js</code></td><td>the diagrams drawn with p5.js: <code>tree flow spiral contour matrix plot polar chord arc venn loop sankey orbit isotype timeline</code> (sources s29 to s43)</td></tr>
+    <tr><td><code>app\tech.js</code>, <code>esoteric.js</code>, <code>shaders.js</code></td><td>tech diagrams and charts (s44 to s61), esoteric diagrams (s62 to s73), GLSL patterns</td></tr>
+    <tr><td><code>app\sliders.js</code></td><td><code>slider()</code> in the code: finds the calls, places the sliders, writes the number back</td></tr>
+    <tr><td><code>app\cheats.js</code></td><td>the cheatsheet</td></tr>
+    <tr><td><code>app\live.js</code></td><td>projector, set clock, beat, MIDI, snapshots, recording, frame-rate guard, flash limiter, the render() button</td></tr>
+    <tr><td><code>app\kit.css</code></td><td>the look of the page</td></tr>
+    <tr><td><code>projector.html</code></td><td>the second window: the image as a video stream, and the code</td></tr>
+    <tr><td><code>footage\</code></td><td>the six clips and <code>CREDITS.md</code></td></tr>
+    <tr><td><code>server.mjs</code>, <code>start.bat</code></td><td>the local server on port 5190 and the start file</td></tr>
+    <tr><td><code>test\</code></td><td>automatic checks in Firefox and Chromium: run <code>node test\check.mjs all</code> after changing the kit</td></tr>
+    <tr><td><code>docs\three\</code></td><td>the three-beamer tutorial and its pictures</td></tr>
+    <tr><td><code>docs\library\</code></td><td>the library: <code>library.json</code> (every primitive, effect and clip, and how its picture is made) and <code>build.mjs</code> (the PDF)</td></tr>
+    <tr><td><code>docs\tutorial\</code></td><td>this tutorial: <code>tutorial.html</code>, the plain-Hydra looks (<code>chains\</code>), the screenshots and the library pictures (<code>shots.mjs</code>), the PDF (<code>build.mjs</code>)</td></tr>
+  </table>
+  <div class="note">Your own code never needs these files: you work in the editor. Change <code>app\</code> only to change the kit itself.</div>
+</section>
+
+<section id="ch02">
+  <span class="num">02</span>
+  <h2>The screen</h2>
+  <p class="lead">One full-screen Hydra canvas with your code on top. Each line of code sits on a dark band, so it stays readable over bright images.</p>
+  <div class="shotwrap">
+    <figure><img src="img/ui.jpg" alt=""></figure>
+    <span class="pin" style="left:42%; top:3%">1</span>
+    <span class="pin" style="left:77%; top:69%">2</span>
+    <span class="pin" style="left:77%; top:85%">3</span>
+  </div>
+  <ol class="callouts">
+    <li><b>The code.</b> Here: gills with a net over it. Type in it like in the Hydra editor. It is saved in the browser every 2 seconds, so it comes back after a reload.</li>
+    <li><b>The sound panel</b>, always on: the live <code>a.fft</code> values, and Hydra's audio bars (one bar per bin, numbered <code>0</code> to <code>11</code>; blue line = cutoff, grey line = cutoff plus scale).</li>
+    <li><b>The controls</b>: cutoff, scale, smooth, calm and bins. <b>Calm</b> makes the reactions softer: 0 is quick, 1 is slow. Drag a slider, or click its number and type. <kbd>Shift</kbd>+drag for fine steps, the mouse wheel for one step, double-click for the default. Typed <code>a.setCutoff(0.7)</code> moves them too, and they are remembered.</li>
+  </ol>
+  <p><b>The cheatsheet</b> is not on screen until you press <kbd>F1</kbd> (or run <code>help()</code>): one tab for each family. Each tab of looks has two parts: <b>2d</b> and <b>3d</b>. A 2D word fills the screen with light lines on black, so you can layer it: <code>tissue().add(heart()).out()</code>. A 3D word is a model: <code>heart(spread, skin, react)</code>. Skin 0 is stone, 0.35 chrome, 0.7 x-ray, 1 particles. <code>word('nox')</code> turns any text into 3D letters. <code>accent('#ff2d55')</code>, or the swatches on the <b>keys</b> tab, change the blue everywhere; <code>heart().accent('red')</code> changes one element; Point at a word to see its picture and parameters, click to insert it. <kbd>F1</kbd> or <kbd>Escape</kbd> closes it; it starts closed after a reload.</p>
+  <p>When code fails, an <b>error line</b> appears at the bottom left. The last working image keeps running; click the line to dismiss it.</p>
+  <p><b>Four views.</b> <kbd>F2</kbd> (or <kbd>Alt</kbd>+<kbd>0</kbd>) goes from <b>code</b> (the code and the sound panel, as here) to <b>code only</b> (just your code over the image) to <b>panel</b> (the image and the sound panel; no code, no cheatsheet) to <b>clean</b> (the image alone), and back. <code>view('only')</code> goes straight to code only. <code>view('panel')</code> picks one. <kbd>F4</kbd> leaves only your code and the bins of the sound panel over the image, and <kbd>F4</kbd> again goes back. The <b>render()</b> button in the panel (or <kbd>F3</kbd>) shows all four outputs at once, like Hydra's <code>render()</code>: click a label, <code>o0</code> to <code>o3</code>, to show that one full screen, or press it again to go back. The projector shows the grid too. The editor keeps focus in every view, so you can still type and run blind. <code>size(28)</code> makes the code larger for a big room; <code>size()</code> goes back to automatic.</p>
+</section>
+
+<section id="ch03">
+  <span class="num">03</span>
+  <h2>Sound in: the Scarlett and a.fft</h2>
+  <p class="lead">The music goes into the Scarlett, the kit analyses it, and the looks read the result through <code>a.fft</code>, exactly as in the Hydra editor.</p>
+  <h4>Cable and gain</h4>
+  <ol>
+    <li>Ask the sound engineer for a line-level feed of the music: an aux send, the booth out or a spare main out. Bring a 6.3 mm jack (TRS) cable; an XLR from the desk also fits the Scarlett's combo socket.</li>
+    <li>Cable into <b>Input 1</b>. <b>INST off</b>, <b>Air off</b>.</li>
+    <li>Raise the gain while the music plays until the ring around the knob is green on loud parts and only amber on peaks.</li>
+    <li>Windows: Settings &gt; System &gt; Sound &gt; Input: the Scarlett.</li>
+  </ol>
+  <p>No feed? A microphone in Input 1 pointing at a speaker works, with less gain; it also hears the crowd.</p>
+  <div class="split">
+    <div>
+      <h4>Tune a.fft at soundcheck</h4>
+      <p>The kit runs the same analysis as Hydra (Meyda loudness), on the clean Scarlett input, without the browser's auto-gain. So the levels follow the Scarlett gain: tune them in the sound panel while the music plays.</p>
+      <ul>
+        <li><b>cutoff</b>: its blue mark is the bass right now and swings up on every kick. Put the cutoff in the middle of that swing.</li>
+        <li><b>scale</b>: its blue mark is the scale that would bring the bass to 1 right now; where it sits on the kicks is a good scale. Lower = bigger reactions.</li>
+        <li><b>smooth</b>: higher = calmer movement</li>
+        <li><b>bins</b>: how many bands <code>a.fft</code> has</li>
+      </ul>
+      <p>The kit starts with <b>12 bins</b>, cutoff 0.7, scale 4 and smooth 0.4. With 12 bins each bar holds fewer bands than Hydra's 4, so cutoff and scale are lower than Hydra's 2 and 10; <code>a.fft[0]</code> moves about the same. The two sliders end where the loudest bin gets with this many bins (7 with 12 bins) and grow if the input gets louder. Double-click a slider, or run <code>a.defaults()</code>, to go back.</p>
+      <p>The same in code, as in Hydra: <code>a.setCutoff(0.7)</code>, <code>a.setScale(4)</code>, <code>a.setSmooth(0.4)</code>, <code>a.setBins(12)</code>. Every look's <code>react</code> follows <code>a.fft[0]</code>, the bass bin: the kicks should push the first bar above the blue line and let it fall back in between. <code>a0()</code> to <code>a11()</code> and <code>a.onBeat</code> work as in Hydra.</p>
+    </div>
+    <figure>
+      <img src="img/ui-meter.jpg" alt="">
+      <figcaption>The sound panel: the a.fft values, the bars with the blue cutoff line, and the controls.</figcaption>
+    </figure>
+  </div>
+  <div class="note"><b>Nothing moves?</b> No audio is running. Reload, press Start (not "Start without audio"), or drag a file onto the page. With no input, the panel says "no input running".</div>
+</section>
+
+<section>
+  <h3>The mic values: ready-made bands, no tuning</h3>
+  <p>Next to <code>a.fft</code> the kit keeps seven numbers on <code>mic</code>. They do not depend on cutoff, scale or bins: each band levels itself to the room (it takes about 30 s), so they move between 0 and 1 from the first minute. Use <code>a.fft</code> when you want to tune by hand; use <code>mic</code> when you want something that just works. Read them in an arrow function, like <code>a.fft</code>: <code>() =&gt; mic.kick</code>.</p>
+  <table class="small">
+    <tr><th style="width:30mm">Value</th><th>What it follows</th><th style="width:62mm">Example</th></tr>
+    <tr><td><code>mic.low</code></td><td>bass, 30 to 150 Hz: kick drum, bass line</td><td><code>gills().scale(() =&gt; 1 + mic.low * 0.1)</code></td></tr>
+    <tr><td><code>mic.mid</code></td><td>150 to 1500 Hz: voices, synths, most instruments</td><td><code>spores().rotate(() =&gt; mic.mid * 0.5)</code></td></tr>
+    <tr><td><code>mic.high</code></td><td>1500 to 6000 Hz: snares, hats, attack</td><td><code>osc(10, 0.1, () =&gt; mic.high * 2)</code></td></tr>
+    <tr><td><code>mic.air</code></td><td>6000 to 14000 Hz: cymbals, hiss, sparkle</td><td><code>noise(() =&gt; 2 + mic.air * 8)</code></td></tr>
+    <tr><td><code>mic.level</code></td><td>overall loudness: the average of low, mid and high</td><td><code>.brightness(() =&gt; mic.level * 0.3)</code></td></tr>
+    <tr><td><code>mic.kick</code></td><td>jumps to 1 on each kick, falls back to 0 in about a third of a second. <code>mic.hits</code> counts the kicks so far</td><td><code>gills().scale(() =&gt; 1 + mic.kick * 0.2)</code></td></tr>
+    <tr><td><code>mic.grown</code></td><td>starts at 0 and only goes up, faster when the music is loud, until 1. With music at an average level it takes about 15 minutes: a clock for the whole set</td><td><code>fur(() =&gt; mic.grown)</code></td></tr>
+  </table>
+  <h4>Adjust</h4>
+  <table class="small">
+    <tr><td style="width:62mm"><code>mic.grown = 0</code></td><td>start the growth again (do it before the set)</td></tr>
+    <tr><td><code>mic.rate = 0.00008</code></td><td>how fast <code>grown</code> rises: double = about 7 minutes, half (0.00002) = about 30. Default 0.00004</td></tr>
+    <tr><td><code>mic.kickRatio = 1.5</code></td><td>how much the bass must jump to count as a kick. Higher = only hard kicks. Default 1.3</td></tr>
+    <tr><td><code>mic.kickFloor = 0.6</code></td><td>the bass must also be above this, so quiet parts give no kicks. Default 0.5</td></tr>
+  </table>
+  <p>To check the kicks, run <code>solid(0, 0, () =&gt; mic.kick).out()</code>: if it blinks blue on the beat, the settings are right.</p>
+  <div class="note"><b>Tip:</b> parameters of the looks take 0..1, so the mic values fit straight in: <code>grow(() =&gt; mic.level, () =&gt; mic.mid)</code>. Every look's last parameter, <code>react</code>, already uses the music; mic values are for when you want one band to drive one thing.</div>
+</section>
+
+<section id="ch04">
+  <span class="num">04</span>
+  <h2>Keys and commands</h2>
+  <p class="lead">The keys are the Hydra editor's. Click on the code once first: the keys only work when the editor has focus.</p>
+  <table>
+    <tr><th style="width:48mm">Key</th><th>Does</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>run the current line, or the selection</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Enter</kbd></td><td>run the current block (the lines between two empty lines)</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>run everything</td></tr>
+    <tr><td><kbd>F2</kbd> or <kbd>Alt</kbd>+<kbd>0</kbd>, <kbd>F4</kbd></td><td>next view: code, panel, clean (image only); <kbd>F4</kbd>: only the code and the bins, and back</td></tr>
+    <tr><td><kbd>F3</kbd></td><td>all four outputs, like <code>render()</code>; again: back to the output you were on</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd></td><td>hide or show the code (with the projector open: the code there)</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>save the code now (it also saves itself every 2 seconds)</td></tr>
+    <tr><td>a word, then <kbd>Tab</kbd></td><td>a snippet: <code>ff</code> becomes <code>() =&gt; a.fft[0]</code>, <code>ff1</code> becomes <code>() =&gt; a.fft[1]</code> (chapter 08)</td></tr>
+    <tr><td><kbd>Alt</kbd> + arrows, <kbd>Home</kbd></td><td>turn or centre the 3D looks</td></tr>
+    <tr><td><kbd>F9</kbd></td><td>lock: fullscreen until <kbd>Esc</kbd>. F11, Ctrl+W, Alt+Tab, the Windows key and other shortcuts are blocked; typing and the keys in this table still work. Ctrl+Alt+Del always works. Same as <code>lock()</code></td></tr>
+    <tr><td><kbd>F1</kbd>, <kbd>Escape</kbd></td><td>open or close the cheatsheet; close it</td></tr>
+  </table>
+  <p>Firefox uses most Ctrl+Shift+letter shortcuts for its own windows, so everything else is a command: type it on an empty line and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</p>
+  <table>
+    <tr><th style="width:48mm">Command</th><th>Does</th></tr>
+    <tr><td><code>gills()</code>, <code>hyphae()</code> ...</td><td>primitives and functions, used like <code>osc()</code> and <code>.modulate()</code> (chapter 08; all of them in chapter 15)</td></tr>
+    <tr><td><code>slider(60, 4, 200)</code></td><td>a slider in the line, anywhere a number goes (chapter 08)</td></tr>
+    <tr><td><code>projector()</code>, <code>timer()</code>, <code>tap()</code> ...</td><td>the live tools: projector window, set clock, beat, MIDI, snapshots, recording (chapter 10)</td></tr>
+    <tr><td><code>meltTime = 6</code></td><td>new code dissolves in over 6 seconds; <code>0</code> = hard cuts (chapter 09)</td></tr>
+    <tr><td><code>blackout(3)</code></td><td>fade everything, code included, to black in 3 seconds; run it again to fade back in</td></tr>
+    <tr><td><code>view('clean')</code></td><td>pick a view: <code>'code'</code>, <code>'panel'</code> or <code>'clean'</code> (<kbd>F2</kbd> cycles)</td></tr>
+    <tr><td><code>full()</code> <code>meter()</code></td><td>fullscreen on or off; sound panel off or on (it is on by default)</td></tr>
+    <tr><td><code>size(28)</code> <code>shot()</code></td><td>code size in pixels (<code>size()</code> = automatic); save the frame as a PNG in Downloads</td></tr>
+    <tr><td><code>help()</code>, <code>library()</code></td><td>the cheatsheet (like <kbd>F1</kbd>); the library PDF in a new tab</td></tr>
+    <tr><td><code>hush()</code></td><td>Hydra's own: clears all outputs and stops the videos; run your code again to restart</td></tr>
+    <tr><td><code>mic.useInput()</code>, <code>mic.stop()</code></td><td>back to the live input; stop a rehearsal file</td></tr>
+  </table>
+</section>
+
+<section id="ch05">
+  <span class="num">05</span>
+  <h2>How a look works</h2>
+  <p class="lead">Every look is one Hydra chain: a source, some changes, the sound, the melt, the output. This is <code>gills()</code> written out in plain Hydra, read line by line.</p>
+  <div class="split" style="grid-template-columns: 0.72fr 1.28fr; gap: 4mm;">
+    <figure><img src="img/s03.jpg" alt=""><figcaption><code>gills()</code> in plain Hydra.</figcaption></figure>
+<pre class="code">{{chain:gills}}</pre>
+  </div>
+  <table>
+    <tr><th style="width:62mm">Line</th><th>What it does</th></tr>
+    <tr><td><code>// 3 GILLS ...</code></td><td>a comment: a note to yourself. With the code on the projector, the audience reads it too.</td></tr>
+    <tr><td><code>osc(400, 0, 0)</code></td><td>the source: very fine stripes (frequency 400, not moving, grey)</td></tr>
+    <tr><td><code>.rotate(1.57).kaleid(60)</code></td><td>turn the stripes upright and fold them into 60 slices around the centre: radial gills, shorter ones at the edge</td></tr>
+    <tr><td><code>.mask(shape(99, () =&gt; 0.4 + a.fft[0] * 0.1, 0.01))</code></td><td>keep only a round cap. Its radius is a function: 0.4 plus the bass times 0.1, so the cap swells on every kick</td></tr>
+    <tr><td><code>.scale(1, height / width, 1)</code></td><td>squeeze it horizontally so the cap is round, not oval, on a wide screen</td></tr>
+    <tr><td><code>.color(0.84, 0.84, 0.86)</code></td><td>the grey</td></tr>
+    <tr><td><code>.blend(o0, () =&gt; melt)</code></td><td>mix in the previous image by <code>melt</code>: this is what makes changes dissolve (chapter 09)</td></tr>
+    <tr><td><code>.out()</code></td><td>draw it to the screen</td></tr>
+  </table>
+  <h4>Making anything react</h4>
+  <p>Any number in a Hydra chain can be a function, written <code>() =&gt; ...</code>. Hydra calls it every frame. Put <code>a.fft[0]</code> (bass) or <code>a.fft[1]</code> (low mids) inside it:</p>
+<pre class="code">// the noise moves faster on the bass
+noise(3, () =&gt; a.fft[0] * 0.5).out()
+// zooms in on every kick
+osc(10, 0.1).scale(() =&gt; 1 + a.fft[0] * 0.3).out()
+// a disc that grows with the low mids
+shape(99, () =&gt; 0.2 + a.fft[1] * 0.4).out()
+// warps the image on the bass
+src(o0).modulate(noise(3), () =&gt; a.fft[0] * 0.05).out()</pre>
+  <p>Multiply small: <code>a.fft[0]</code> usually moves between 0 and about 1, so <code>* 0.05</code> is a wobble and <code>* 1</code> is a jump.</p>
+</section>
+
+<section id="ch06">
+  <span class="num">06</span>
+  <h2>Building blocks, step by step</h2>
+  <p class="lead">How the looks are made, one change at a time. Type each step and run it with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> to see what every function adds.</p>
+
+  <h3>Spores: noise, then a threshold</h3>
+  <div class="grid3">
+    <div class="step"><figure><img src="img/b01.jpg" alt=""><figcaption>fine noise: grey grain</figcaption></figure><pre class="code">noise(200, 0.05).out()</pre></div>
+    <div class="step"><figure><img src="img/b02.jpg" alt=""><figcaption>thresh keeps the brightest specks</figcaption></figure><pre class="code">noise(200, 0.05)
+  .thresh(0.6, 0.01)
+  .out()</pre></div>
+    <div class="step"><figure><img src="img/b03.jpg" alt=""><figcaption>mult by a big slow noise: clouds</figcaption></figure><pre class="code">noise(200, 0.05)
+  .thresh(0.6, 0.01)
+  .mult(noise(1.5, 0.05)
+    .thresh(0.1, 0.3))
+  .out()</pre></div>
+  </div>
+  <p class="small"><code>spores()</code> adds <code>.add(src(o0).scrollY(-0.002).brightness(-0.12))</code>: the last frame, moved up a little and darker, so each spore leaves a short rising trail.</p>
+
+  <h3>Gills: stripes folded around a centre</h3>
+  <div class="grid2">
+    <div class="step"><figure><img src="img/b04.jpg" alt=""><figcaption>kaleid folds the stripes into 60 slices</figcaption></figure><pre class="code">osc(400, 0, 0).rotate(1.57).kaleid(60).out()</pre></div>
+    <div class="step"><figure><img src="img/b05.jpg" alt=""><figcaption>a round mask makes the cap</figcaption></figure><pre class="code">osc(400, 0, 0).rotate(1.57).kaleid(60)
+  .mask(shape(99, 0.4, 0.01))
+  .scale(1, height / width, 1)
+  .out()</pre></div>
+  </div>
+</section>
+
+<section>
+  <h3>Net: cells, then their edges</h3>
+  <div class="grid3">
+    <div class="step"><figure><img src="img/b06.jpg" alt=""><figcaption>voronoi: flat grey cells</figcaption></figure><pre class="code">voronoi(10, 0.05, 0)
+  .out()</pre></div>
+    <div class="step"><figure><img src="img/b07.jpg" alt=""><figcaption>diff with a shifted copy leaves only the edges</figcaption></figure><pre class="code">voronoi(10, 0.05, 0)
+  .thresh(0.5, 0)
+  .diff(voronoi(10, 0.05, 0)
+    .thresh(0.5, 0)
+    .scroll(0.003, 0.003))
+  .out()</pre></div>
+    <div class="step"><figure><img src="img/b08.jpg" alt=""><figcaption>modulate by noise bends the straight lines into a net</figcaption></figure><pre class="code">  ...
+  .modulate(noise(3, 0.05),
+    0.08)
+  .out()</pre></div>
+  </div>
+
+  <h3>Footage: a clip as a source</h3>
+  <div class="grid2">
+    <div class="step"><figure><img src="img/b09.jpg" alt=""><figcaption>the clip as it is</figcaption></figure><pre class="code">clip('slime').out()</pre></div>
+    <div class="step"><figure><img src="img/b10.jpg" alt=""><figcaption>greyscale and contrast: the veins become graphic</figcaption></figure><pre class="code">clip('slime').saturate(0).contrast(1.8).out()</pre></div>
+  </div>
+  <p><code>clip('slime')</code> loads <code>footage\slime.webm</code> once, on its own Hydra source, and loops it muted; under the hood it is Hydra's <code>initVideo</code> and <code>src()</code>. The kit has ten sources, <code>s0</code> to <code>s9</code>: <code>s1</code> is the camera (<code>cam()</code>) and <code>s2</code> to <code>s7</code> the six clips, so they can all play at once.</p>
+</section>
+
+<section id="ch07">
+  <span class="num">07</span>
+  <h2>The looks</h2>
+  <p class="lead">First, nine looks written out in plain Hydra: the same chains as the primitives <code>spores()</code> to <code>mould()</code>, with numbers you can change one by one. Paste one into the editor and run it. On the next pages, left: as written; right: after one of the changes listed under its code. All looks, with pictures, are in the library: <code>library()</code>.</p>
+  <table>
+    <tr><th style="width:26mm">Primitive</th><th style="width:26mm">Look</th><th>What you see</th><th style="width:34mm">The bass</th></tr>
+    <tr><td><code>spores()</code></td><td>Spores</td><td>sparse specks rising in clouds</td><td>more spores</td></tr>
+    <tr><td><code>net()</code></td><td>Net</td><td>an irregular mycelium net</td><td>turns it blue</td></tr>
+    <tr><td><code>gills()</code></td><td>Gills</td><td>the underside of a cap</td><td>swells the cap</td></tr>
+    <tr><td><code>colonies()</code></td><td>Colonies</td><td>mould rings in a dish</td><td>grows them</td></tr>
+    <tr><td><code>fur()</code></td><td>Fur</td><td>dense mould fur</td><td>makes it denser</td></tr>
+    <tr><td><code>hyphae()</code></td><td>Hyphae</td><td>footage: hyphae growing under a microscope</td><td>turns them blue</td></tr>
+    <tr><td><code>slime()</code></td><td>Slime</td><td>footage: slime mould veins spreading</td><td>warps them</td></tr>
+    <tr><td><code>mould()</code></td><td>Mould</td><td>footage: a Penicillium colony growing</td><td>makes it breathe</td></tr>
+  </table>
+
+  <div class="scene">
+    <h3>Spores <span class="label">spores() in plain Hydra</span></h3>
+    <div class="grid2 pair">
+      <figure><img src="img/s01.jpg" alt=""><figcaption>as loaded</figcaption></figure>
+      <figure><img src="img/e01.jpg" alt=""><figcaption>in thresh: 0.8 → 0.6, more spores</figcaption></figure>
+    </div>
+<pre class="code">{{chain:spores}}</pre>
+    <ul class="try">
+      <li>in <code>thresh</code>: <code>0.8</code> → <code>0.7</code> → <code>0.6</code> as the music builds: more spores</li>
+      <li>in <code>scrollY</code>: <code>-0.002</code> → <code>-0.006</code>: they rise faster</li>
+      <li>in <code>brightness</code>: <code>-0.12</code> → <code>-0.05</code>: longer trails</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="scene">
+    <h3>Net <span class="label">net() in plain Hydra</span></h3>
+    <div class="grid2 pair">
+      <figure><img src="img/s02.jpg" alt=""><figcaption>as loaded, caught on a kick (blue)</figcaption></figure>
+      <figure><img src="img/e02.jpg" alt=""><figcaption>in both voronoi: 10 → 20; in modulate: 0.08 → 0.2</figcaption></figure>
+    </div>
+<pre class="code">{{chain:net}}</pre>
+    <ul class="try">
+      <li>in both <code>voronoi</code>: <code>10</code> → <code>20</code>: a finer net</li>
+      <li>in <code>modulate</code>: <code>0.08</code> → <code>0.2</code>: wilder lines</li>
+      <li>in <code>color</code>, both times: <code>* 0.7</code> → <code>* 0.3</code>: less blue on the kick</li>
+    </ul>
+  </div>
+
+  <div class="scene">
+    <h3>Gills <span class="label">gills() in plain Hydra</span></h3>
+    <div class="grid2 pair">
+      <figure><img src="img/s03-crop.jpg" alt=""><figcaption>as loaded (close-up of the cap)</figcaption></figure>
+      <figure><img src="img/e03-crop.jpg" alt=""><figcaption>in kaleid: 60 → 24, coarse gills</figcaption></figure>
+    </div>
+<pre class="code">{{chain:gills}}</pre>
+    <ul class="try">
+      <li>in <code>kaleid</code>: <code>60</code> → <code>24</code> (coarse) or <code>120</code> (fine)</li>
+      <li>in <code>mask</code>: <code>0.4</code> → <code>0.25</code>: a smaller cap; <code>* 0.1</code> → <code>* 0.3</code>: it pumps harder</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="scene">
+    <h3>Colonies <span class="label">colonies() in plain Hydra</span></h3>
+    <div class="grid2 pair">
+      <figure><img src="img/s04.jpg" alt=""><figcaption>as loaded</figcaption></figure>
+      <figure><img src="img/e04.jpg" alt=""><figcaption>in repeat: (3, 2) → (5, 3), fifteen colonies</figcaption></figure>
+    </div>
+<pre class="code">{{chain:colonies}}</pre>
+    <ul class="try">
+      <li>in <code>repeat</code>: <code>(3, 2)</code> → <code>(5, 3)</code>: more colonies</li>
+      <li>in <code>osc</code>: <code>200</code> → <code>80</code>: fewer, thicker rings</li>
+      <li>in <code>modulate</code>, the second number: <code>0.05</code> → <code>0.15</code>: wobblier shapes</li>
+    </ul>
+  </div>
+
+
+</section>
+
+<section>
+  <div class="scene">
+    <h3>Fur <span class="label">fur() in plain Hydra</span></h3>
+    <div class="grid2 pair">
+      <figure><img src="img/s06.jpg" alt=""><figcaption>as loaded</figcaption></figure>
+      <figure><img src="img/e06.jpg" alt=""><figcaption>in thresh: 0.75 → 0.65; in brightness: -0.04 → -0.02</figcaption></figure>
+    </div>
+<pre class="code">{{chain:fur}}</pre>
+    <ul class="try">
+      <li>Load it straight after spores: the specks thicken into fur.</li>
+      <li>in <code>thresh</code>: <code>0.75</code> → <code>0.65</code>: denser fur</li>
+      <li>in <code>brightness</code>: <code>-0.04</code> → <code>-0.02</code>: longer hairs</li>
+    </ul>
+  </div>
+
+  <div class="scene">
+    <h3>Hyphae (footage) <span class="label">hyphae() in plain Hydra</span></h3>
+    <div class="grid2 pair">
+      <figure><img src="img/s07.jpg" alt=""><figcaption>as loaded, about 50 s into the clip</figcaption></figure>
+      <figure><img src="img/e07.jpg" alt=""><figcaption>in contrast: 3 → 5, harder lines</figcaption></figure>
+    </div>
+<pre class="code">{{chain:hyphae}}</pre>
+    <ul class="try">
+      <li>The clip starts as scattered cells and grows into a web in about a minute. Leave it.</li>
+      <li>in <code>contrast</code>: <code>3</code> → <code>5</code>: harder lines</li>
+      <li>delete <code>.invert()</code>: dark hyphae on grey</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="scene">
+    <h3>Slime (footage) <span class="label">slime() in plain Hydra</span></h3>
+    <div class="grid2 pair">
+      <figure><img src="img/s08.jpg" alt=""><figcaption>slime mould veins (slime mould is not a fungus)</figcaption></figure>
+      <figure><img src="img/e08.jpg" alt=""><figcaption>in contrast: 1.8 → 3, bleached almost white</figcaption></figure>
+    </div>
+<pre class="code">{{chain:slime}}</pre>
+    <ul class="try">
+      <li>in <code>modulate</code>: <code>* 0.03</code> → <code>* 0.1</code>: the veins warp hard on the bass</li>
+      <li>in <code>contrast</code>: <code>1.8</code> → <code>3</code>: bleached, almost white</li>
+      <li>in <code>clip</code>: <code>'slime'</code> → <code>'slime-dish'</code> or <code>'slime-micro'</code></li>
+    </ul>
+  </div>
+
+  <div class="scene">
+    <h3>Mould (footage) <span class="label">mould() in plain Hydra</span></h3>
+    <div class="grid2 pair">
+      <figure><img src="img/s09.jpg" alt=""><figcaption>the Penicillium colony, about 58 s in</figcaption></figure>
+      <figure><img src="img/e09.jpg" alt=""><figcaption>in scale: 1 + → 2 +, a close-up of the spores</figcaption></figure>
+    </div>
+<pre class="code">{{chain:mould}}</pre>
+    <ul class="try">
+      <li>The clip grows from a white spot into rings of spores over a minute.</li>
+      <li>in <code>scale</code>: <code>1 +</code> → <code>2 +</code>: a close-up of the spores</li>
+      <li>in <code>clip</code>: <code>'penicillium'</code> → any clip name (chapter 11)</li>
+    </ul>
+  </div>
+
+</section>
+
+<section>
+  <h3>Diagrams drawn with p5.js</h3>
+  <p class="lead">Fifteen looks are drawn with p5.js instead of Hydra's shaders: each runs its own p5 sketch on a hidden canvas, and the kit hands that canvas to Hydra as a source (<code>s29</code> to <code>s43</code>). So they work like any primitive: chain Hydra functions onto them, mix them, end with <code>.melt().out()</code>.</p>
+  <table class="small">
+    <tr><th style="width:52mm">Call</th><th>What you see; what react and the kicks do</th></tr>
+    <tr><td><code>flow(count, curl, react)</code></td><td>particles on a flow field, like a wind map; the bass speeds them up, kicks turn some blue</td></tr>
+    <tr><td><code>spiral(count, angle, react)</code></td><td>spores packed by the golden angle (137.5 degrees); off 0.5 the angle bends and spokes appear; kicks send a blue wave outwards</td></tr>
+    <tr><td><code>contour(lines, scale, react)</code></td><td>a topographic map that drifts; the bass lifts the ground, every fifth line is thicker, the highest is blue</td></tr>
+    <tr><td><code>matrix(size, density, react)</code></td><td>a heat map of a network; react feeds the sound into its rows; the strongest link is outlined in blue</td></tr>
+    <tr><td><code>plot(points, spread, react)</code></td><td>a scatter plot of spore sizes with a fitted line and its band; kicks add new measurements in blue</td></tr>
+    <tr><td><code>polar(rings, hold, react)</code></td><td>the spectrum (<code>a.fft</code>) as a polar chart, older traces fading, the peaks held in blue</td></tr>
+    <tr><td><code>chord(groups, links, react)</code></td><td>a chord diagram of fungal orders: arcs round a circle, ribbons between them; kicks light a ribbon</td></tr>
+    <tr><td><code>arc(nodes, links, react)</code></td><td>an arc diagram: numbered nodes on a line, arcs between them drawn as they grow</td></tr>
+    <tr><td><code>sankey(stages, mix, react)</code></td><td>flows between columns, from spores to fruit bodies; kicks light one flow</td></tr>
+    <tr><td><code>orbit(bodies, speed, react)</code></td><td>an orbital chart: dashed tilted orbits round a centre, a body lit with its radius on each kick</td></tr>
+    <tr><td><code>isotype(rows, per, react)</code></td><td>a pictogram chart in the Isotype manner: rows of small mushroom signs counting specimens; kicks recount a row</td></tr>
+  </table>
+  <h4>Try</h4>
+<pre class="code">tree(0.6, 0.3).melt().out()                     // 26 genera, a fairly even tree
+hyphae().add(flow(0.4, 0.7), 0.6).melt().out()   // threads in the current
+contour(0.8, 0.2).mult(osc(4, 0.05)).melt().out() // a map lit in bands
+loop(0.5, 0.3).add(chord(0.4), 0.4).out()       // a life cycle over its links
+polar().add(spiral(0.3), 0.5).melt().out()       // the sound over a spore head</pre>
+  <p class="small">They keep their state while other code runs, and rest when no output shows them for 1.5 s. <code>tree.reset()</code> (and the same for the others) starts one again. The whole list, with pictures, is in chapter 16 and in the library.</p>
+</section>
+
+<section>
+  <h3>Particles, prints, Strudel pictures and fonts</h3>
+  <p class="lead">These work like every look: two parameters, then <code>react</code>, all from 0 to 1. All of them are in chapter 16 and in the cheatsheet (<kbd>F1</kbd>).</p>
+  <table class="small">
+    <tr><th style="width:56mm">Type</th><th>What you get</th></tr>
+    <tr><td><code>nave()</code> <code>rose()</code> <code>chrome()</code> <code>swarm()</code> ...</td><td>particles and full shaders at screen size; the arrow keys turn the 3D ones</td></tr>
+    <tr><td><code>melencolia(0.3, 0)</code></td><td>a figure cut out of an old print: zoom, then dust (0 a sharp print, 1 particles)</td></tr>
+    <tr><td><code>chrome().ascii().out()</code></td><td>image effects: <code>halftone dither ascii slice streak trails</code></td></tr>
+    <tr><td><code>punchcard().out()</code></td><td>Strudel's pictures on the whole screen: <code>punchcard pianoroll wordfall pitchwheel scope spectrum</code></td></tr>
+    <tr><td><code>osc(10)._punchcard().out()</code></td><td>the same inside the code, under the line; also <code>_spiral()</code>. Delete the word and run again to remove it; <code>hush()</code> removes all</td></tr>
+    <tr><td><code>font('gothic')</code>, <kbd>F8</kbd></td><td>the font of the code: <code>mono gothic fraktur pirata grenze rocker jacquard jacquarda uncial medieval pixel major space syne</code></td></tr>
+  </table>
+  <p>Strudel knows its notes because it plays them. Here the notes are guessed from the sound coming in, so chords and drums are only approximate. <code>mic.notes()</code> gives them as numbers.</p>
+</section>
+
+<section>
+  <h3>Tech diagrams and charts</h3>
+  <p class="lead">Parameters go from 0 to 1 and the last is <code>react</code>, as everywhere. Different bands of <code>a.fft</code> move different parts, and kicks turn something blue. The charts show the sound or chance, not real data.</p>
+  <table class="small">
+    <tr><th style="width:56mm">Call</th><th>What you see</th></tr>
+    <tr><td><code>neural(layers, size, react)</code></td><td>a neural network; the sound feeds the first layer, kicks run through in blue</td></tr>
+    <tr><td><code>cables(count, sag, react)</code></td><td>patch cables hanging between two rows of sockets; the bass swings them</td></tr>
+    <tr><td><code>circuit(traces, speed, react)</code></td><td>a circuit board; signals run along the traces, kicks send blue ones</td></tr>
+    <tr><td><code>logic(lanes, speed, react)</code></td><td>a timing diagram; each lane is one band of the sound, on or off</td></tr>
+    <tr><td><code>ridge(lines, height, react)</code></td><td>the spectrum as a stack of mountain lines, the newest in front</td></tr>
+    <tr><td><code>lissa(x, y, react)</code></td><td>a Lissajous figure on a scope; x and y set the two frequencies, the sound bends it</td></tr>
+    <tr><td><code>wire(form, spin, react)</code></td><td>a solid in wireframe: tetrahedron, cube, octahedron, dodecahedron, icosahedron, torus</td></tr>
+    <tr><td><code>smith(lines, drift, react)</code></td><td>a Smith chart, the radio engineer's map; the sound draws a blue curve on it</td></tr>
+    <tr><td><code>dials(count, spread, react)</code></td><td>a panel of knobs, each turned by a band of the sound</td></tr>
+    <tr><td><code>magnet(poles, lines, react)</code></td><td>magnetic field lines between moving poles; the bass pushes the poles</td></tr>
+    <tr><td><code>steps(rows, columns, react)</code></td><td>a step sequencer; the playhead runs, the sound writes the steps</td></tr>
+    <tr><td><code>sunburst(rings, parts, react)</code></td><td>rings split into smaller and smaller parts, each swelling with a band</td></tr>
+    <tr><td><code>treemap(parts, border, react)</code></td><td>a rectangle cut into rectangles that trade area with the sound</td></tr>
+    <tr><td><code>parallel(axes, lines, react)</code></td><td>parallel coordinates; threads cross a row of axes, the sound lifts each axis</td></tr>
+    <tr><td><code>stream(layers, waves, react)</code></td><td>a stream graph; each layer is a band of the sound flowing by</td></tr>
+    <tr><td><code>candle(count, swing, react)</code></td><td>a candlestick chart of the loudness</td></tr>
+  </table>
+</section>
+
+<section>
+  <h3>Esoteric diagrams and patterns</h3>
+  <p class="lead">Called the same way. <code>sigil()</code> and <code>seal()</code> spell the code in your editor. The zodiac is a drawing, not a real chart. The last ten are GLSL patterns, light to run.</p>
+  <table class="small">
+    <tr><th style="width:56mm">Call</th><th>What you see</th></tr>
+    <tr><td><code>sigil(letters, speed, react)</code></td><td>the first letters of your code drawn as one line over a wheel of letters</td></tr>
+    <tr><td><code>zodiac(points, aspects, react)</code></td><td>an astrological wheel; points move on the sound, lines join them (not a real chart)</td></tr>
+    <tr><td><code>sefirot(width, glow, react)</code></td><td>the Tree of Life: ten spheres, 22 paths; kicks run down it</td></tr>
+    <tr><td><code>metatron(rings, lines, react)</code></td><td>circles on a hexagon, every centre joined to every other</td></tr>
+    <tr><td><code>star(points, skip, react)</code></td><td>star polygons inside each other: pentagram, heptagram and on to 13 points</td></tr>
+    <tr><td><code>moons(count, speed, react)</code></td><td>the phases of the moon round a circle; the bass swells them</td></tr>
+    <tr><td><code>iching(columns, change, react)</code></td><td>a wall of the 64 hexagrams; bands and kicks turn lines from broken to whole</td></tr>
+    <tr><td><code>runes(size, change, react)</code></td><td>a wall of invented signs, each a few strokes; the sound rewrites them</td></tr>
+    <tr><td><code>seal(rings, text, react)</code></td><td>a magic circle: turning rings of your code's letters around a polygon</td></tr>
+    <tr><td><code>eye(rays, open, react)</code></td><td>an eye in a triangle with rays; the sound drives the rays, the bass opens the pupil</td></tr>
+    <tr><td><code>kamea(size, speed, react)</code></td><td>a magic square (3, 5, 7 or 9 a side) with the line that visits its numbers in order</td></tr>
+    <tr><td><code>geomancy(columns, change, react)</code></td><td>the sixteen figures of geomancy, one or two dots in four rows</td></tr>
+    <tr><td><code>chladni(n, m, react)</code></td><td>sand figures on a ringing plate</td></tr>
+    <tr><td><code>moire(lines, shift, react)</code></td><td>two fans of rings sliding over each other</td></tr>
+    <tr><td><code>truchet(tiles, width, react)</code></td><td>quarter circles on tiles that flip with the sound</td></tr>
+    <tr><td><code>tunnel(rings, twist, react)</code></td><td>flat rings and spokes going inward</td></tr>
+    <tr><td><code>flower(size, width, react)</code></td><td>the flower of life, overlapping circles on a triangle grid</td></tr>
+    <tr><td><code>mandala(petals, layers, react)</code></td><td>rings of petals turning against each other</td></tr>
+    <tr><td><code>ripple(sources, waves, react)</code></td><td>waves from several points crossing each other</td></tr>
+    <tr><td><code>weave(threads, gap, react)</code></td><td>threads over and under each other; the bass pulls them</td></tr>
+    <tr><td><code>gasket(depth, spin, react)</code></td><td>the Sierpinski triangle folding in on itself</td></tr>
+  </table>
+</section>
+
+<section id="ch08">
+  <span class="num">08</span>
+  <h2>Looks as functions, sliders</h2>
+  <p class="lead">Every look is also a name you type like Hydra's own. As in Hydra there are two kinds: <b>primitives</b> make an image, like <code>osc()</code> or <code>noise()</code>; <b>functions</b> change the image before them, like <code>.modulate()</code> or <code>.color()</code>.</p>
+<pre class="code">gills().out()                           // a primitive: the cap
+gills(0.15).out()                       // the same primitive, coarse gills
+slime().halftone(0.8).out()             // a function: printed dots
+gills().modulate(hyphae(), 0.1).out()   // primitives inside Hydra's own functions
+slime().dither(0.4).streak().out()  // two functions in a row</pre>
+  <table class="small">
+    <tr><th style="width:42mm">Kind</th><th>What it is</th><th style="width:62mm">For example</th></tr>
+    <tr><td>Primitives: fungi</td><td>drawn shapes that start a chain</td><td><code>gills()</code> <code>caps()</code> <code>lichen()</code></td></tr>
+    <tr><td>Primitives: living</td><td>simulations that keep growing</td><td><code>grow()</code> <code>physarum()</code></td></tr>
+    <tr><td>Primitives: diagrams</td><td>grids, scopes, automata, networks, code as data</td><td><code>grid()</code> <code>life()</code> <code>graph()</code></td></tr>
+    <tr><td>Footage</td><td>the clips, in grey</td><td><code>hyphae()</code> <code>crust()</code></td></tr>
+    <tr><td>Effects</td><td>change the image before them</td><td><code>.halftone()</code> <code>.dither()</code> <code>.streak()</code></td></tr>
+  </table>
+  <div class="note"><b>All of them</b>, each with its picture, its parameters and an example, are in <b>0pent0cl0se-library.pdf</b>. Run <code>library()</code> to open it next to the kit. The names are short on purpose: one word each.</div>
+  <p class="small">The rule for all their parameters is on the next page.</p>
+</section>
+
+<section>
+  <h3>Parameters</h3>
+  <ul>
+    <li><b>0 to 1.</b> Every parameter of a primitive or a function goes from 0 (least) to 1 (most) and starts at 0.5, the default look; only spores' <code>rise</code> goes from -1 to 1. The last one, <b>react</b>, is how much the music moves it (0 = not at all). Numbers outside are clamped, so a <code>slider()</code>, <code>knob()</code> or <code>a.fft[0]</code> fits any parameter.</li>
+    <li><b><code>_</code> keeps a default</b> while you set a later one: <code>gills(_, _, 1)</code> changes only react. <b>An arrow function</b> moves a parameter your way: <code>gills(() =&gt; a.fft[6])</code> counts the gills with the mids.</li>
+    <li>Each clip loads once and keeps looping. <code>spores()</code> and <code>fur()</code> leave trails on <code>o0</code>: use them there.</li>
+  </ul>
+  <h3>Combinations</h3>
+  <p>Looks mix with each other and with Hydra's own functions like any source. These are screenshots of exactly this code.</p>
+  <div class="grid3">
+    <div class="step"><figure><img src="img/c01.jpg" alt=""></figure><pre class="code">gills()
+  .modulate(hyphae(), 0.1)
+  .out()</pre></div>
+    <div class="step"><figure><img src="img/c02.jpg" alt=""></figure><pre class="code">slime()
+  .add(net(0.75), 0.6)
+  .out()</pre></div>
+        <div class="step"><figure><img src="img/c04.jpg" alt=""></figure><pre class="code">osc(30, 0.05)
+  .modulate(net(), 0.3)
+  .color(0.84, 0.84, 0.9)
+  .out()</pre></div>
+    <div class="step"><figure><img src="img/c05.jpg" alt=""></figure><pre class="code">slime()
+  .mask(
+    colonies(0.5, 1))
+  .out()</pre></div>
+    <div class="step"><figure><img src="img/c06.jpg" alt=""></figure><pre class="code">hyphae()
+  .diff(gills(0.15))
+  .out()</pre></div>
+  </div>
+  <h3>Your own names</h3>
+  <p>Give a combination a name and use it like the others. Put your names at the top of your code and run them once after Start (<kbd>Alt</kbd>+<kbd>Enter</kbd> on the block).</p>
+<pre class="code">// define once
+cap = (n = 0.15) =&gt; gills(n).modulate(slime(), 0.05)
+torn = () =&gt; hyphae().diff(gills(0.15))
+
+// then play with them
+cap().melt().out()
+cap(0.7).kaleid(3).melt().out()
+torn().modulate(noise(2), () =&gt; a.fft[0] * 0.1).out()</pre>
+</section>
+
+<section>
+  <h3>Living sources</h3>
+  <p>Three sources that are alive. <code>grow()</code> and <code>physarum()</code> are simulations: they start on the first call, keep growing in the background while other code runs (also after <code>hush()</code>), and keep their state when you run code again. Use them like any other look.</p>
+  <div class="grid3">
+    <div class="step"><figure><img src="img/l01.jpg" alt=""><figcaption>a mycelium growing from a spore; blue pulses run along the threads on the kicks</figcaption></figure><pre class="code">grow().out()</pre></div>
+    <div class="step"><figure><img src="img/l02.jpg" alt=""><figcaption>a slime mould network; blue = food it reaches for</figcaption></figure><pre class="code">physarum().out()</pre></div>
+    <div class="step"><figure><img src="img/l03.jpg" alt=""><figcaption>bioluminescent caps</figcaption></figure><pre class="code">glow().out()</pre></div>
+  </div>
+  <table class="small">
+    <tr><th style="width:44mm">Function</th><th>What the sound does</th><th style="width:58mm">Also</th></tr>
+    <tr><td><code>grow(speed, branch, react)</code></td><td>louder grows faster, the mids branch, each kick sends a blue pulse along the threads. At half the screen it fades and new spores start.</td><td><code>grow(1, 1)</code> a dense colony; <code>grow.spore(0.5, 0.5)</code> a spore there; <code>grow.reset()</code></td></tr>
+    <tr><td><code>physarum(swell, angle, react)</code></td><td>the veins thicken with the bass; each kick drops food the network reaches for, and blue streams through the veins.</td><td><code>physarum(_, 0.2)</code> long veins, <code>physarum(_, 0.8)</code> a fine mesh; <code>physarum.feed(0.5, 0.5)</code>; <code>physarum.reset()</code></td></tr>
+    <tr><td><code>glow(size, count, drift, react)</code></td><td>the caps swell with the bass.</td><td><code>glow(0.9, 1)</code> more and bigger caps</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="step"><figure><img src="img/lc1.jpg" alt=""></figure><pre class="code">physarum().diff(grow()).out()</pre></div>
+    <div class="step"><figure><img src="img/lc2.jpg" alt=""></figure><pre class="code">glow().add(grow(), 0.8).out()   // caps on the mycelium</pre></div>
+  </div>
+</section>
+
+<section>
+  <h3>Sliders in the code</h3>
+  <p>Put <code>slider()</code> anywhere a number goes and run the code: a slider appears in the line, right after the call. Drag it and the image changes at once, without running the code again and without a melt. The number in the code changes with it, so the code always shows the current value and keeps it after a reload.</p>
+  <figure><img src="img/slider.jpg" alt=""><figcaption>four sliders: the number of gills, the cap size, how much it swells on the bass, and how much the hyphae tear the cap</figcaption></figure>
+<pre class="code">gills(slider(0.15), slider(0.4), slider(0.8))
+  .modulate(hyphae(), slider(0.05, 0, 0.3))
+  .out()</pre>
+  <ul>
+    <li><b>The looks:</b> <code>slider()</code> alone goes from 0 to 1 and starts at 0.5, like every look parameter: <code>net(slider())</code>, <code>glow(slider(), slider())</code>. <code>slider(0.8)</code> starts at 0.8.</li>
+    <li><b>Hydra's own functions</b> have their own ranges (chapter 15), so give min and max: <code>osc(slider(20, 1, 100))</code>, <code>kaleid(slider(4, 1, 12))</code>, <code>.modulate(noise(3), slider(0.1, 0, 0.5))</code>. Or keep 0 to 1 and map it with <code>fit</code>: <code>osc(fit(slider(), 1, 100))</code>.</li>
+    <li><b>Step:</b> a fourth number sets it: <code>slider(4, 1, 12, 1)</code> moves in whole numbers. Without it the kit picks one: whole numbers for wide whole-number ranges, small steps for 0 to 1.</li>
+    <li><b>With the sound:</b> the looks already have <code>react</code>: <code>gills(slider(), _, 1)</code>. For Hydra's functions, name the slider and call it: <code>s = slider(0.1, 0, 0.5)</code>, then <code>() =&gt; s() + a.fft[0] * 0.1</code>.</li>
+    <li><b>Handling:</b> drag anywhere on the slider; it follows your hand and never jumps, and a click alone never changes it. Hold <kbd>Shift</kbd> for steps 10 times finer (the thumb turns blue). Double-click to go back to the value it had when you ran the code, marked by the small tick.</li>
+    <li><b>Re-running</b> the line keeps the value: dragging writes the number into the code, also into an empty <code>slider()</code>, which becomes <code>slider(0.73)</code>. Replacing the code, or deleting the call, removes the slider. One <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes a whole drag. The keys work again as soon as you let go.</li>
+    <li><b>Buttons instead:</b> <code>kaleid(pick(6, 3, 6, 12))</code> shows 3, 6 and 12 with 6 chosen; a click picks another and writes it as the first number. <code>.invert(toggle(0))</code> shows off and on; <code>toggle(0, 1, 5)</code> switches between 1 and 5.</li>
+  </ul>
+</section>
+
+<section>
+  <h3>Snippets: a word, then Tab</h3>
+  <p>For the pieces you type again and again. Type the word and press <kbd>Tab</kbd>: it becomes the code, with its first number selected, so you can type over it straight away. <kbd>Tab</kbd> again jumps to the next number, <kbd>Shift</kbd>+<kbd>Tab</kbd> back; <kbd>Escape</kbd> or moving away ends it. <kbd>Tab</kbd> after any other word indents as before.</p>
+  <table class="small">
+    <tr><th style="width:14mm">Word</th><th style="width:76mm">Becomes</th><th>For</th></tr>
+    <tr><td><code>ff</code></td><td><code>() =&gt; a.fft[0]</code></td><td>a bin of the sound as a moving number (0 = bass)</td></tr>
+    <tr><td><code>ffs</code></td><td><code>() =&gt; a.fft[0] * 0.1</code></td><td>a bin, made smaller</td></tr>
+    <tr><td><code>sin</code></td><td><code>() =&gt; Math.sin(time)</code></td><td>a slow wave, -1 to 1</td></tr>
+    <tr><td><code>sin1</code></td><td><code>() =&gt; 0.5 + 0.5 * Math.sin(time * 1)</code></td><td>a wave from 0 to 1, for look parameters</td></tr>
+    <tr><td><code>cos</code></td><td><code>() =&gt; Math.cos(time)</code></td><td>the same wave, a quarter turn later</td></tr>
+    <tr><td><code>sl</code></td><td><code>slider()</code></td><td>a slider, 0 to 1</td></tr>
+    <tr><td><code>slr</code></td><td><code>slider(0.5, 0, 1)</code></td><td>a slider with its own range</td></tr>
+    <tr><td><code>pk</code></td><td><code>pick(3, 3, 6, 12)</code></td><td>buttons: pick one</td></tr>
+    <tr><td><code>tg</code></td><td><code>toggle(0)</code></td><td>off and on buttons</td></tr>
+    <tr><td><code>fit</code></td><td><code>fit(f1, 1, 100)</code></td><td>a 0 to 1 value to a Hydra range</td></tr>
+    <tr><td><code>pu</code></td><td><code>pulse()</code></td><td>1 on each beat, then falls</td></tr>
+    <tr><td><code>ph</code></td><td><code>phase(4)</code></td><td>0 to 1 over 4 beats</td></tr>
+    <tr><td><code>kn</code></td><td><code>knob(21)</code></td><td>a MIDI knob, 0 to 1</td></tr>
+    <tr><td><code>md</code></td><td><code>.modulate(noise(3), 0.1)</code></td><td>warp the image with noise (type it after a <code>)</code>)</td></tr>
+    <tr><td><code>ml</code></td><td><code>.melt().out()</code></td><td>dissolve in, to the screen</td></tr>
+  </table>
+  <h4>Your own</h4>
+<pre class="code">snippet('wob', '() =&gt; Math.sin(time * ${4}) * 0.1')   // wob + Tab
+snippet('wob', null)                                  // removes it</pre>
+  <p class="small"><code>${4}</code> marks a number that Tab visits. Your snippets are kept in this browser and listed in the cheatsheet after a reload, with the built-in ones (click one there to insert it).</p>
+</section>
+
+<section id="ch09">
+  <span class="num">09</span>
+  <h2>Melt: smooth changes</h2>
+  <p class="lead">End a look with <code>.melt()</code>, short for <code>.blend(o0, () =&gt; melt)</code>. When you run code that contains <code>.out(</code>, the kit sets <code>melt</code> to 1 and eases it back to 0, so the old image dissolves into the new one over <code>meltTime</code> seconds.</p>
+  <div class="grid2" style="grid-template-columns: repeat(4, 1fr); gap: 2mm;">
+    <figure><img src="img/melt-03.jpg" alt=""><figcaption>0.3 s</figcaption></figure>
+    <figure><img src="img/melt-1.jpg" alt=""><figcaption>1.0 s</figcaption></figure>
+    <figure><img src="img/melt-18.jpg" alt=""><figcaption>1.8 s</figcaption></figure>
+    <figure><img src="img/melt-32.jpg" alt=""><figcaption>3.2 s</figcaption></figure>
+  </div>
+  <p class="small"><code>gills()</code> running, then <code>net()</code> run with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>: the cap fades while the net comes up.</p>
+  <ul>
+    <li><code>meltTime = 6</code>: slow dissolves. <code>meltTime = 1</code>: quick ones. <code>meltTime = 0</code>: hard cuts again.</li>
+    <li>It works for small changes too: change a number, run the block, and the image slides to the new value instead of jumping.</li>
+    <li>Running a line without <code>.out(</code>, such as <code>meltTime = 6</code> or <code>a.setScale(8)</code>, never triggers a melt.</li>
+    <li>In your own code add <code>.blend(o0, () =&gt; melt)</code> just before <code>.out()</code> to get the same.</li>
+  </ul>
+<pre class="code">// your own chain, with melt
+osc(20, 0.05).kaleid(5)
+  .modulate(noise(2), () =&gt; a.fft[0] * 0.1)
+  .blend(o0, () =&gt; melt)
+  .out()</pre>
+  <h4>Layering two looks</h4>
+  <ol>
+    <li>Run <code>gills().out(o1)</code>. It keeps running underneath, unseen.</li>
+    <li>Run <code>slime().add(src(o1), 0.4).melt().out()</code>: the cap floats over the veins.</li>
+  </ol>
+  <div class="note"><b>Flashes.</b> No look flashes the whole frame on the kick. If you add your own kick effects, keep whole-frame flashing under 3 per second (WCAG 2.3.1): it can trigger seizures. Tinting a bright full-frame clip blue on every kick counts as a flash.</div>
+</section>
+
+<section id="ch10">
+  <span class="num">10</span>
+  <h2>Live tools</h2>
+  <p class="lead">Tools for playing the set rather than writing it. All of them are short commands you type and run; their state shows at the top of the sound panel. Each recipe on the next pages says what it is for, what to do and what you will see.</p>
+  <table class="small">
+    <tr><th style="width:50mm">Command</th><th>For</th></tr>
+    <tr><td><code>projector()</code></td><td>the clean image in its own window, for the beamer</td></tr>
+    <tr><td><code>timer()</code></td><td>the set clock and your cues from <code>setlist.json</code></td></tr>
+    <tr><td><code>meltTime = 3</code></td><td>how many seconds a change takes to dissolve in</td></tr>
+    <tr><td><code>quant = 4</code></td><td>a change waits for the next bar (1 = beat, 0 = at once)</td></tr>
+    <tr><td><code>tap()</code> <code>follow()</code></td><td>tap the tempo; follow the kicks again</td></tr>
+    <tr><td><code>pulse()</code> <code>phase()</code></td><td>numbers that move with the beat</td></tr>
+    <tr><td><code>knob(21)</code> <code>midi()</code></td><td>a MIDI controller's knobs in the code</td></tr>
+    <tr><td><code>snap('drop')</code> <code>recall('drop')</code></td><td>save and bring back the code and the sound settings</td></tr>
+    <tr><td><code>rec()</code> <code>shot()</code></td><td>record the image; save one frame</td></tr>
+    <tr><td><code>res(0.75)</code> <code>limiter(false)</code></td><td>render smaller; the flash limiter off</td></tr>
+  </table>
+</section>
+
+
+
+<section>
+  <h3>Recipes: the beat</h3>
+  <p>The kit finds the tempo by itself from the kicks. If it is wrong (no clear kick, a breakdown), run <code>tap()</code> on four beats; <code>follow()</code> goes back to the kicks. The tempo also sets Hydra's <code>bpm</code>, so Hydra's arrays step with the music: <code>kaleid([3, 6, 12])</code>.</p>
+  <table class="small">
+    <tr><th style="width:60mm">Write</th><th>What it is and what you see</th></tr>
+    <tr><td><code>net(_, pulse())</code></td><td><code>pulse()</code> is a number that jumps to 1 on every beat and falls back towards 0 before the next. Here the net wobbles on each beat. <code>pulse(1, 4)</code>: once a bar. Before a tempo is found it follows the kicks.</td></tr>
+    <tr><td><code>gills().modulate(noise(3), pulse(0.1))</code></td><td>the cap shakes on each beat, by 0.1 at most</td></tr>
+    <tr><td><code>net().rotate(fit(phase(8), 0, 6.28))</code></td><td><code>phase(8)</code> goes from 0 to 1 over 8 beats and starts again; <code>fit</code> makes that 0 to 6.28, one full turn: the net turns once every 8 beats, in time</td></tr>
+  </table>
+  <p class="small"><code>pulse()</code> and <code>phase()</code> are numbers that move by themselves, like <code>a.fft[0]</code>: put them anywhere a number goes. <code>quant = 4</code> makes a run wait for the next bar, so a change lands on the one.</p>
+</section>
+
+<section>
+  <h3>Recipes: the set</h3>
+  <div class="grid2">
+    <div class="step">
+      <h4>The projector</h4>
+      <ol>
+        <li>Windows+P &gt; <b>Extend</b> (not Duplicate).</li>
+        <li>Run <code>projector()</code>. If Firefox blocks the pop-up, allow it from the icon in the address bar and run it again.</li>
+        <li>Drag the new window to the projector screen and double-click it: fullscreen.</li>
+      </ol>
+      <p class="small">Three beamers: see <b>0pent0cl0se-three-beamers.pdf</b>. The projector shows the image and your code; the panel and the cheatsheet stay on the laptop. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> hides the code there. <code>projector()</code> again closes it.</p>
+    </div>
+    <div class="step">
+      <h4>The set clock</h4>
+      <p>Run <code>timer()</code> when the set starts. The panel shows the time, the next cue with a countdown (blue in the last 15 seconds) and what to do; The cues are in <code>setlist.json</code>, one line each:</p>
+<pre class="code">{ "at": "4:00", "do": "fur() when the drop lands" },</pre>
+    </div>
+    <div class="step">
+      <h4>Save a moment, come back to it</h4>
+      <p><code>snap('drop')</code> keeps the code, the sound settings, the faders and the pad. <code>recall('drop')</code> brings them all back and runs the code with a melt (on the beat if quant is on). The cheatsheet lists the saved ones: click one to insert its <code>recall</code>. <code>unsnap('drop')</code> deletes it.</p>
+    </div>
+    <div class="step">
+      <h4>Knobs and pads in the code</h4>
+<pre class="code">gills(knob(21)).out()
+onNote(36, () =&gt; grow.pulse())</pre>
+      <p><code>knob(21)</code> is knob cc21 straight in the code, 0 to 1. Hitting pad 36 sends a blue pulse along the threads of <code>grow()</code>. The panel shows the number of the last knob or pad you touched.</p>
+    </div>
+    <div class="step">
+      <h4>Record the image</h4>
+      <p><code>rec()</code> starts recording the image (not the sound); the panel shows <code>rec 0:12</code>. <code>rec()</code> again saves <code>0pent0cl0se-rec-...webm</code> in Downloads.</p>
+    </div>
+    <div class="step">
+      <h4>Kept safe by itself</h4>
+      <ul class="small">
+        <li>After Start the screen does not sleep.</li>
+        <li>Under 40 fps for 4 seconds the image renders smaller and the panel says <code>res 0.75</code>; <code>res()</code> goes back.</li>
+        <li>If the image flashes more than 3 times a second, the flash limiter smooths and dims it for 2 seconds, here and on the projector. <code>limiter(false)</code> turns it off.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="ch11">
+  <span class="num">11</span>
+  <h2>Footage</h2>
+  <p class="lead">Eleven real time-lapse and microscope clips from Wikimedia Commons, CC BY or CC BY-SA, looping and muted. Each has a named primitive (chapter 08) and its own source, so they can play together.</p>
+  <div class="grid3 footgrid" style="grid-template-columns: repeat(4, 1fr); gap: 2.5mm;">
+    <figure><img src="img/f-hyphae.jpg" alt=""><figcaption>hyphae: Candida hyphae, microscope, 70 s</figcaption></figure>
+    <figure><img src="img/f-slime.jpg" alt=""><figcaption>slime: slime mould veins, 64 s</figcaption></figure>
+    <figure><img src="img/f-penicillium.jpg" alt=""><figcaption>penicillium: a mould colony, 68 s</figcaption></figure>
+    <figure><img src="img/f-mushrooms.jpg" alt=""><figcaption>mushrooms: oyster mushrooms over 5.5 days, 19 s</figcaption></figure>
+    <figure><img src="img/f-slime-dish.jpg" alt=""><figcaption>slime-dish: slime mould across a dish, 29 s, portrait</figcaption></figure>
+    <figure><img src="img/f-slime-micro.jpg" alt=""><figcaption>slime-micro: slime mould channels, microscope, 21 s</figcaption></figure>
+    <figure><img src="img/f-ink-caps.jpg" alt=""><figcaption>ink-caps: ink caps melting into ink, 40 s</figcaption></figure>
+    <figure><img src="img/f-strawberry-mould.jpg" alt=""><figcaption>strawberry-mould: grey mould on strawberries, 21 s</figcaption></figure>
+    <figure><img src="img/f-shiitake.jpg" alt=""><figcaption>shiitake: shiitake from a block, 22 s</figcaption></figure>
+    <figure><img src="img/f-lichen-micro.jpg" alt=""><figcaption>lichen-micro: lichen crust, microscope, 46 s</figcaption></figure>
+    <figure><img src="img/f-spore-confocal.jpg" alt=""><figcaption>spore-confocal: a spore cut through, microscope, 52 s</figcaption></figure>
+  </div>
+  <h4>Swap a clip</h4>
+  <p>Change the name in any <code>clip(...)</code>, or use a clip's named primitive (chapter 08):</p>
+<pre class="code">slime().melt().out()</pre>
+  <h4>Your own clips</h4>
+  <p>Put a <code>.webm</code> or <code>.mp4</code> (H.264) in <code>footage\</code> and use it with <code>clip('yourfile')</code>, or <code>clip('yourfile.mp4')</code> for an mp4. Clips with a plain or dark background and strong texture work best. Browsers may not play <code>.ogv</code> (Theora) any more: convert those to webm first (ffmpeg is installed).</p>
+  <h4>Credits</h4>
+  <p>CC BY and CC BY-SA let you show the clips in public, changed, if you credit the authors and say they were changed (with CC BY-SA the changed clip carries the same licence). The credit lines are in <code>footage\CREDITS.md</code> and in chapter 14: put them in the programme or on the event page.</p>
+  <div class="note"><b>Before the gig:</b> three clips (<code>slime</code>, <code>slime-micro</code>, <code>penicillium</code>) came to Commons from YouTube and their licence review is still pending there. Open the three YouTube links in <code>CREDITS.md</code>, click "Show more", and check the licence line says Creative Commons Attribution.</div>
+</section>
+
+<section id="ch12">
+  <span class="num">12</span>
+  <h2>Your running order</h2>
+  <p class="lead"><code>setlist.json</code> is empty. Write your own cues in it, one line each, and <code>timer()</code> shows them in the panel with a countdown.</p>
+<pre class="code">[
+  { "at": "0:00", "do": "fade in" },
+  { "at": "3:00", "do": "the beat comes in" }
+]</pre>
+  <h4>Recording</h4>
+  <p>Capture the Firefox window in OBS to record the set for clips. <code>shot()</code> saves single frames to Downloads.</p>
+</section>
+
+<section id="ch13">
+  <span class="num">13</span>
+  <h2>Soundcheck and troubleshooting</h2>
+  <h4>Soundcheck</h4>
+  <ul class="check">
+    <li>Scarlett on Input 1, INST off, Air off, ring green on loud parts</li>
+    <li>Hydra 0pent0cl0se started, Scarlett allowed (Remember this decision) and selected, Start</li>
+    <li>Sound panel: the first bar crosses the blue line on the kicks (cutoff and scale sliders; double-click = default)</li>
+    <li>Projector: Windows+P &gt; Extend, <code>projector()</code>, drag the window there, double-click; code readable from the back (<code>size(28)</code> if not). Simpler: Windows+P &gt; Duplicate and <code>full()</code></li>
+    <li>Tempo: the bpm in the panel follows the kicks (or tap it)</li>
+    <li>Run every footage look once (<code>hyphae()</code>, <code>mould()</code>, ... the Footage pages of the library): each clip plays</li>
+    <li>Laptop on power, best performance mode, notifications off, other tabs closed</li>
+    <li><code>blackout(0.1)</code>: ready</li>
+  </ul>
+  <h4>If something goes wrong</h4>
+  <table>
+    <tr><th style="width:46mm">Problem</th><th>Fix</th></tr>
+    <tr><td>Nothing reacts to the music</td><td>Look at the sound panel. "no input running": reload, Start, or drop a file. Flat bars: raise the Scarlett gain or lower the cutoff.</td></tr>
+    <tr><td>Keys do nothing</td><td>Click on the code first.</td></tr>
+    <tr><td>Error line at the bottom</td><td>Read it: it names the line. The last image keeps running; fix the line and run again.</td></tr>
+    <tr><td>Footage black</td><td>Check the name in <code>clip('...')</code> and that the file is in <code>footage\</code>. After <code>hush()</code>, run the code again.</td></tr>
+    <tr><td>Slow or stuttering</td><td><code>setResolution(1280, 720)</code>, power cable in, other tabs closed, projector at 1920x1080 or lower.</td></tr>
+    <tr><td>Scarlett missing from the list</td><td>Replug the USB cable, reload the page.</td></tr>
+    <tr><td>A small "sharing" bar on the projection</td><td>Firefox <code>about:config</code>: set <code>privacy.webrtc.hideGlobalIndicator</code> to <code>true</code>. Check this at home.</td></tr>
+    <tr><td>Reloaded by mistake</td><td>The code comes back. Press Start again.</td></tr>
+    <tr><td>Console window closed</td><td>Start Hydra 0pent0cl0se again, then reload the page.</td></tr>
+  </table>
+</section>
+
+<section id="ch14">
+  <span class="num">14</span>
+  <h2>Credits</h2>
+  <h4>Footage (CC BY or CC BY-SA, via Wikimedia Commons, all modified: greyscale, contrast, distortion, cropped or re-encoded)</h4>
+  <table class="small">
+    <tr><th style="width:30mm">File</th><th>Credit</th></tr>
+    <tr><td><code>hyphae.webm</code></td><td>Movie S1 from Martin R., Moran G., Jacobsen I., Heyken A., Domey J., Sullivan D., Kurzai O., Hube B. (2011), "The Candida albicans-Specific Gene EED1 Encodes a Key Regulator of Hyphal Extension", PLOS ONE, CC BY 2.5</td></tr>
+    <tr><td><code>slime.webm</code></td><td>"Timelapse of Slime Mould" by Phy sarum, CC BY 3.0</td></tr>
+    <tr><td><code>slime-dish.webm</code></td><td>Video 1 from Ricigliano V., Chitaman J., Tong J., Adamatzky A., Howarth D. G. (2015), "Plant hairy root cultures as plasmodium modulators of the slime mold emergent computing substrate Physarum polycephalum", Frontiers in Microbiology 6:720, CC BY 4.0</td></tr>
+    <tr><td><code>slime-micro.webm</code></td><td>"Physarum Sonification (OpenCV + Timelapse)" by Phy sarum, CC BY 3.0</td></tr>
+    <tr><td><code>penicillium.webm</code></td><td>"Penicillium vulpinum Timelapse" by Ota Blahoušek, CC BY 3.0</td></tr>
+    <tr><td><code>mushrooms.webm</code></td><td>"Oyster Mushroom Timelapse" by Robert Fisher, CC BY 3.0</td></tr>
+    <tr><td><code>ink-caps.webm</code></td><td>"Mushroom Timelapse" by Ian Berg, CC BY 3.0</td></tr>
+    <tr><td><code>strawberry-mould.webm</code></td><td>"Strawberries time-lapse" by Mark Rigler, CC BY 2.0 (played in reverse)</td></tr>
+    <tr><td><code>shiitake.webm</code></td><td>"Shiitake timelapse" by dolaizola, CC BY 3.0</td></tr>
+    <tr><td><code>lichen-micro.webm</code></td><td>"Liquen crustoso bajo el microscopio" by Brandon Antonio Segura Torres and Priscilla Vieto Bonilla, CC BY-SA 4.0 (the changed clip is CC BY-SA 4.0 too)</td></tr>
+    <tr><td><code>spore-confocal.webm</code></td><td>Movie S1 from Marleau J., Dalpé Y., St-Arnaud M., Hijri M. (2011), "Spore development and nuclear inheritance in arbuscular mycorrhizal fungi", BMC Evolutionary Biology 11:51, CC BY 2.0</td></tr>
+  </table>
+  <p class="small">Source links and the licence check: <code>footage\CREDITS.md</code>.</p>
+  <h4>Software and fonts</h4>
+  <table class="small">
+    <tr><td style="width:30mm">hydra-synth 1.4.0</td><td>Olivia Jack and contributors, AGPL-3.0. The engine runs unchanged; if you ever put the kit online, its source must be offered with it.</td></tr>
+    <tr><td>p5.js 1.11.3</td><td>the Processing Foundation, LGPL-2.1</td></tr>
+    <tr><td>CodeMirror 5</td><td>Marijn Haverbeke and contributors, MIT</td></tr>
+    <tr><td>JetBrains Mono, Inter Tight</td><td>SIL Open Font License 1.1</td></tr>
+  </table>
+  <p class="small">The page, the looks and this tutorial were written for this set. The audio analysis behind <code>a</code> reimplements Meyda's loudness feature as used by Hydra.</p>
+</section>
+
+
+<section id="ch15">
+  <span class="num">15</span>
+  <h2>Reference: tools and commands</h2>
+  <p class="lead">Everything the kit adds to Hydra, in one place, with its range, its default and an example. The examples run as they are: end them with <code>.out()</code>.</p>
+  <div class="note"><b>The rule.</b> Every parameter of a primitive or a function goes from 0 to 1 and starts at 0.5, the default look (only spores' <code>rise</code> goes from -1 to 1, and <code>mould</code>'s zoom starts at 0). The last parameter, <code>react</code>, is how much the music moves it. Numbers outside are clamped. <code>_</code> keeps a default. An arrow function such as <code>() =&gt; a.fft[0]</code> works anywhere a number does.</div>
+  <div class="note"><b>Primitives, effects and footage</b>, each with its picture, its parameters and an example, are in <b>0pent0cl0se-library.pdf</b> (<code>library()</code> opens it). This chapter lists the rest: values for parameters, sound, beat, MIDI, the set, commands and keys, and Hydra's own functions.</div>
+  <h3>Values for parameters</h3>
+  <table class="small">
+    <tr><th style="width:47mm">Call</th><th>Gives</th><th style="width:44mm">Example</th></tr>
+    <tr><td><code>_</code></td><td>the default: keeps a parameter while you set a later one</td><td><code>glow(_, _, _, 1)</code></td></tr>
+    <tr><td><code>pick(value, a, b ...)</code></td><td>buttons in the line; gives the chosen one</td><td><code>kaleid(pick(6, 3, 6, 12))</code></td></tr>
+    <tr><td><code>toggle(value, off, on)</code></td><td>off and on buttons; default 0 and 1</td><td><code>.invert(toggle(0))</code></td></tr>
+    <tr><td><code>slider(value, min, max, step)</code></td><td>a slider in the line. Defaults 0.5, 0, 1: fits every parameter above</td><td><code>net(slider())</code></td></tr>
+    <tr><td><code>knob(cc, min, max)</code></td><td>a MIDI knob, default 0 to 1 (0 until you move it)</td><td><code>gills(knob(21))</code></td></tr>
+    <tr><td><code>pulse(amount, every)</code></td><td><b>amount</b> on each beat (or every n beats), fading out fast; on the kicks before a tempo is known</td><td><code>net(_, pulse())</code></td></tr>
+    <tr><td><code>phase(every)</code></td><td>0 to 1 over each beat (or every n beats), then again</td><td><code>.rotate(fit(phase(8), 0, 6.28))</code></td></tr>
+    <tr><td><code>fit(x, lo, hi)</code></td><td>any 0 to 1 value mapped to lo to hi, every frame: for Hydra's own functions</td><td><code>osc(fit(knob(21), 1, 100))</code></td></tr>
+  </table>
+</section>
+
+<section>
+  <h3>Sound</h3>
+  <table class="small">
+    <tr><th style="width:47mm">Call</th><th>Range, default, what</th><th style="width:44mm">Example</th></tr>
+    <tr><td><code>a.fft[0]</code> ... <code>a.fft[11]</code></td><td>the 12 bins, bass to treble, from 0 to about 1 (more on hard hits). Read it in an arrow function so it moves.</td><td><code>() =&gt; a.fft[0] * 0.1</code></td></tr>
+    <tr><td><code>a0(scale, offset)</code> ... <code>a11()</code></td><td>Hydra's shortcut: <code>a.fft[n] * scale + offset</code></td><td><code>osc(10, 0, a0(3))</code></td></tr>
+    <tr><td><code>a.setBins(n)</code></td><td>1 to 24 bands; default 12</td><td><code>a.setBins(4)</code> Hydra's own</td></tr>
+    <tr><td><code>a.setCutoff(x)</code></td><td>0 to 15; default 0.7. Raise it if the first bar never drops to 0.</td><td><code>a.setCutoff(1)</code></td></tr>
+    <tr><td><code>a.setScale(x)</code></td><td>0.5 to 30; default 4. Lower = bigger reactions.</td><td><code>a.setScale(3)</code></td></tr>
+    <tr><td><code>a.setSmooth(x)</code></td><td>0 to 0.95; default 0.4. Higher = calmer.</td><td><code>a.setSmooth(0.7)</code></td></tr>
+    <tr><td><code>a.defaults()</code></td><td>all four back to the defaults (double-click one slider for just that one)</td><td></td></tr>
+    <tr><td><code>a.show()</code> <code>a.onBeat</code></td><td>as in Hydra; the panel is always on, <code>meter()</code> hides it</td><td></td></tr>
+    <tr><td><code>mic.low</code> <code>mic.mid</code> <code>mic.high</code> <code>mic.air</code> <code>mic.level</code></td><td>the kit's own bands and total loudness, 0 to 1, levelled to the room by itself over about 30 seconds: no tuning needed</td><td><code>net(() =&gt; mic.mid)</code></td></tr>
+    <tr><td><code>mic.kick</code> <code>mic.hits</code></td><td>1 on each kick, fading out; the number of kicks so far</td><td><code>gills(_, () =&gt; mic.kick)</code></td></tr>
+    <tr><td><code>mic.grown</code></td><td>0 to 1, rises with the loudness over the whole set and never goes back</td><td><code>lichen(() =&gt; mic.grown)</code></td></tr>
+    <tr><td><code>mic.useInput()</code> <code>mic.useFile(f)</code> <code>mic.stop()</code></td><td>back to the Scarlett; play a file (or drop it on the page); stop the file</td><td></td></tr>
+  </table>
+  <h3>Beat, MIDI, snapshots</h3>
+  <table class="small">
+    <tr><th style="width:47mm">Call</th><th>Does</th><th style="width:44mm">Example</th></tr>
+    <tr><td><code>tap()</code> <code>follow()</code></td><td>tap the tempo on four beats (or the tap button); follow the kicks again</td><td></td></tr>
+    <tr><td><code>bpm</code></td><td>Hydra's tempo, set by the kit: arrays in Hydra's own functions step with the music</td><td><code>kaleid([3, 6, 12])</code></td></tr>
+    <tr><td><code>quant = 4</code></td><td>runs wait for the next bar; 1 = the next beat, 0 = at once (default)</td><td></td></tr>
+    <tr><td><code>midi()</code> <code>onNote(n, fn)</code></td><td>connect a controller (<code>knob()</code> also does); a pad runs code</td><td><code>onNote(36, () =&gt; grow.pulse())</code></td></tr>
+    <tr><td><code>snap('n')</code> <code>recall('n')</code> <code>unsnap('n')</code></td><td>save the code and sound settings; bring them back and run them; delete</td><td><code>snap('drop')</code></td></tr>
+  </table>
+</section>
+
+<section>
+  <h3>Set, screen and commands</h3>
+  <table class="small">
+    <tr><th style="width:47mm">Call</th><th>Does</th></tr>
+    <tr><td><code>snippet('wob', '...')</code></td><td>your own snippet: <code>wob</code> + <kbd>Tab</kbd> types it; <code>snippet('wob', null)</code> removes it (chapter 08)</td></tr>
+    <tr><td><code>view('code')</code> <code>view('only')</code> <code>view('panel')</code> <code>view('clean')</code> <code>view('bins')</code></td><td>the code and the sound panel; the code alone; the image and the sound panel; the image alone; the code and the bins. <kbd>F2</kbd> goes round the first four, <kbd>F4</kbd> to the bins and back</td></tr>
+    <tr><td><code>render()</code> <code>render(o1)</code></td><td>Hydra's own: all four outputs (o0 top left, o1 bottom left, o2 top right, o3 bottom right); one output. The render() button and <kbd>F3</kbd> do the first and go back.</td></tr>
+    <tr><td><code>testcard().out()</code> <code>three()</code> <code>blackout(3, 2)</code></td><td>three beamers: a test card on every beamer; o1 o2 o3 side by side; fade one beamer (0pent0cl0se-three-beamers.pdf)</td></tr>
+    <tr><td><code>projector()</code></td><td>a second window for the projector, image and code; again closes it. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> then hides the code there.</td></tr>
+    <tr><td><code>timer()</code> <code>timer(false)</code></td><td>start the set clock and the cues from <code>setlist.json</code>; stop it and hide the clock</td></tr>
+    <tr><td><code>meltTime = 3</code></td><td>seconds a run takes to dissolve in; 0 = hard cuts</td></tr>
+    <tr><td><code>melt</code></td><td>1 right after a run, easing to 0 over <code>meltTime</code>: what <code>.melt()</code> blends with</td></tr>
+    <tr><td><code>blackout(3)</code></td><td>fade everything to black in 3 seconds; again to fade back</td></tr>
+    <tr><td><code>rec()</code></td><td>record the image; again stops and saves a webm in Downloads</td></tr>
+    <tr><td><code>shot()</code></td><td>save the current frame as a PNG in Downloads</td></tr>
+    <tr><td><code>res(0.75)</code> <code>res()</code></td><td>render smaller (0.25 to 1); back to full size and the automatic frame-rate guard</td></tr>
+    <tr><td><code>limiter(false)</code> <code>limiter()</code></td><td>flash limiter off; on again (it is on by default)</td></tr>
+    <tr><td><code>full()</code></td><td>fullscreen on or off</td></tr>
+    <tr><td><code>meter()</code></td><td>sound panel off or on</td></tr>
+    <tr><td><code>size(28)</code> <code>size()</code></td><td>code size in pixels; automatic</td></tr>
+    <tr><td><code>help()</code></td><td>open or close the cheatsheet, like <kbd>F1</kbd> (Escape closes it)</td></tr>
+    <tr><td><code>hush()</code></td><td>Hydra's own: clear all outputs and stop the clips (the living sources keep growing)</td></tr>
+  </table>
+  <h3>Keys</h3>
+  <table class="small">
+    <tr><th style="width:47mm">Key</th><th>Does</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>run the line or the selection</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Enter</kbd></td><td>run the block</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>run everything</td></tr>
+    <tr><td><kbd>F2</kbd> or <kbd>Alt</kbd>+<kbd>0</kbd>, <kbd>F4</kbd></td><td>next view; only the code and the bins, and back</td></tr>
+    <tr><td><kbd>F3</kbd></td><td>all four outputs (render()); again: back</td></tr>
+    <tr><td><kbd>F1</kbd> <kbd>Ctrl</kbd>+<kbd>S</kbd> <kbd>Ctrl</kbd>+<kbd>Z</kbd> <kbd>Escape</kbd></td><td>the cheatsheet; save now; undo; close the cheatsheet</td></tr>
+  </table>
+</section>
+
+<section>
+  <h3>Hydra's own functions: defaults and ranges</h3>
+  <p>Hydra's functions are not 0 to 1: each has its own range. These are the defaults in hydra-synth 1.4.0 (what you get with no number) and the useful range. To drive one from a 0 to 1 control, use <code>fit</code>: <code>kaleid(fit(slider(), 2, 40))</code>.</p>
+  <div class="grid2">
+  <table class="small">
+    <tr><th>Function</th><th>Defaults</th><th>Useful range</th></tr>
+    <tr><td><code>osc(freq, sync, offset)</code></td><td>60, 0.1, 0</td><td>1 to 400; -1 to 1; 0 to 6.28</td></tr>
+    <tr><td><code>noise(scale, offset)</code></td><td>10, 0.1</td><td>1 to 200; speed 0 to 1</td></tr>
+    <tr><td><code>voronoi(scale, speed, blend)</code></td><td>5, 0.3, 0.3</td><td>1 to 30; 0 to 1; 0 to 1</td></tr>
+    <tr><td><code>shape(sides, radius, smooth)</code></td><td>3, 0.3, 0.01</td><td>3 to 99; 0 to 1; 0 to 1</td></tr>
+    <tr><td><code>gradient(speed)</code></td><td>0</td><td>0 to 2</td></tr>
+    <tr><td><code>solid(r, g, b, a)</code></td><td>0, 0, 0, 1</td><td>0 to 1 each</td></tr>
+    <tr><td><code>rotate(angle, speed)</code></td><td>10, 0</td><td>radians: 6.28 = one turn</td></tr>
+    <tr><td><code>scale(amount, x, y)</code></td><td>1.5, 1, 1</td><td>0.1 to 5</td></tr>
+    <tr><td><code>kaleid(sides)</code></td><td>4</td><td>1 to 100</td></tr>
+    <tr><td><code>repeat(x, y, offX, offY)</code></td><td>3, 3, 0, 0</td><td>1 to 20</td></tr>
+    <tr><td><code>pixelate(x, y)</code></td><td>20, 20</td><td>1 to 500</td></tr>
+    <tr><td><code>scroll(x, y, speedX, speedY)</code></td><td>0.5, 0.5, 0, 0</td><td>-1 to 1</td></tr>
+    <tr><td><code>modulate(tex, amount)</code></td><td>0.1</td><td>0 to 1 (over 0.5 is wild)</td></tr>
+    <tr><td><code>modulateScale(tex, mult, off)</code></td><td>1, 1</td><td>0 to 10</td></tr>
+    <tr><td><code>modulateRotate(tex, mult, off)</code></td><td>1, 0</td><td>0 to 6.28</td></tr>
+    <tr><td><code>modulatePixelate(tex, mult, off)</code></td><td>10, 3</td><td>1 to 100</td></tr>
+    <tr><td><code>modulateKaleid(tex, sides)</code></td><td>4</td><td>1 to 100</td></tr>
+  </table>
+  <table class="small">
+    <tr><th>Function</th><th>Defaults</th><th>Useful range</th></tr>
+    <tr><td><code>thresh(level, tolerance)</code></td><td>0.5, 0.04</td><td>0 to 1</td></tr>
+    <tr><td><code>luma(level, tolerance)</code></td><td>0.5, 0.1</td><td>0 to 1</td></tr>
+    <tr><td><code>contrast(amount)</code></td><td>1.6</td><td>0 to 5; 1 = unchanged</td></tr>
+    <tr><td><code>brightness(amount)</code></td><td>0.4</td><td>-1 to 1; 0 = unchanged</td></tr>
+    <tr><td><code>saturate(amount)</code></td><td>2</td><td>0 = grey, 1 = unchanged, up to 10</td></tr>
+    <tr><td><code>color(r, g, b, a)</code></td><td>1, 1, 1, 1</td><td>0 to 1; negative inverts</td></tr>
+    <tr><td><code>invert(amount)</code></td><td>1</td><td>0 to 1</td></tr>
+    <tr><td><code>hue(amount)</code></td><td>0.4</td><td>0 to 1</td></tr>
+    <tr><td><code>colorama(amount)</code></td><td>0.005</td><td>0 to 1</td></tr>
+    <tr><td><code>posterize(bins, gamma)</code></td><td>3, 0.6</td><td>2 to 16</td></tr>
+    <tr><td><code>shift(r, g, b, a)</code></td><td>0.5, 0, 0, 0</td><td>0 to 1</td></tr>
+    <tr><td><code>add</code> <code>sub</code> <code>mult(tex, amount)</code></td><td>1</td><td>0 to 1</td></tr>
+    <tr><td><code>blend(tex, amount)</code></td><td>0.5</td><td>0 to 1</td></tr>
+    <tr><td><code>diff(tex)</code> <code>layer(tex)</code> <code>mask(tex)</code></td><td>none</td><td></td></tr>
+    <tr><td><code>src(tex)</code></td><td>none</td><td><code>o0</code> to <code>o3</code>, <code>s0</code> to <code>s11</code></td></tr>
+    <tr><td><code>out(output)</code></td><td><code>o0</code></td><td><code>o0</code> to <code>o3</code>; <code>render(o1)</code> shows one</td></tr>
+  </table>
+  </div>
+  <p class="small">In the kit, <code>s1</code> is the camera, <code>s2</code> to <code>s7</code> the six clips, <code>s8</code> and <code>s9</code> your own clips, <code>s10</code> <code>grow()</code>, <code>s11</code> <code>physarum()</code>; <code>s0</code> is free.</p>
+</section>
+
+{{looks}}
+</body>
+</html>

@@ -1,0 +1,14 @@
+/* code fonts, all SIL Open Font License, from Google Fonts; latin only */
+@font-face { font-family: 'code-gothic'; src: url('../fonts/gothic.woff2'); font-display: block; }
+@font-face { font-family: 'code-fraktur'; src: url('../fonts/fraktur.woff2'); font-display: block; }
+@font-face { font-family: 'code-pirata'; src: url('../fonts/pirata.woff2'); font-display: block; }
+@font-face { font-family: 'code-grenze'; src: url('../fonts/grenze.woff2'); font-display: block; }
+@font-face { font-family: 'code-rocker'; src: url('../fonts/rocker.woff2'); font-display: block; }
+@font-face { font-family: 'code-jacquard'; src: url('../fonts/jacquard.woff2'); font-display: block; }
+@font-face { font-family: 'code-jacquarda'; src: url('../fonts/jacquarda.woff2'); font-display: block; }
+@font-face { font-family: 'code-uncial'; src: url('../fonts/uncial.woff2'); font-display: block; }
+@font-face { font-family: 'code-medieval'; src: url('../fonts/medieval.woff2'); font-display: block; }
+@font-face { font-family: 'code-pixel'; src: url('../fonts/pixel.woff2'); font-display: block; }
+@font-face { font-family: 'code-major'; src: url('../fonts/major.woff2'); font-display: block; }
+@font-face { font-family: 'code-space'; src: url('../fonts/space.woff2'); font-display: block; }
+@font-face { font-family: 'code-syne'; src: url('../fonts/syne.woff2'); font-display: block; }

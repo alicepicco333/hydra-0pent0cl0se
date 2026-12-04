@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hydra 0pent0cl0se: three beamers</title>
+<style>
+@font-face { font-family: 'Inter Tight'; font-weight: 400; src: url('../tutorial/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 500; src: url('../tutorial/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 700; src: url('../tutorial/fonts/inter-tight-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 800; src: url('../tutorial/fonts/inter-tight-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url('../tutorial/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; src: url('../tutorial/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  --ground: #D5D6DB; --ink: #0E0E10; --blue: #1A1AFF; --dim: #4A4B52; --hair: rgba(14, 14, 16, 0.28);
+  --sans: 'Inter Tight', sans-serif; --mono: 'JetBrains Mono', monospace;
+}
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html { background: var(--ground); }
+body { margin: 0; font: 400 9.6pt/1.45 var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; counter-reset: pg; }
+p { margin: 0 0 2.4mm; max-width: 165mm; }
+a { color: var(--ink); }
+b, strong { font-weight: 700; }
+
+/* every chapter is one A4 page with its own margins and footer, so the grey ground reaches the edges */
+.cover, section {
+  width: 210mm; height: 297mm; padding: 14mm 15mm 18mm; overflow: hidden; position: relative;
+  background: var(--ground); break-after: page; counter-increment: pg;
+}
+.cover::after, section::after {
+  content: 'HYDRA 0PENT0CL0SE / THREE BEAMERS'; position: absolute; left: 15mm; bottom: 9mm;
+  font: 400 6.4pt var(--mono); letter-spacing: 0.06em; color: var(--dim);
+}
+.cover::before, section::before {
+  content: counter(pg) ' / {{total}}'; position: absolute; right: 15mm; bottom: 9mm;
+  font: 400 6.4pt var(--mono); letter-spacing: 0.06em; color: var(--dim);
+}
+.label { font: 400 7.2pt/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.num { font: 700 9pt var(--mono); color: var(--blue); display: block; margin-bottom: 1.5mm; }
+h2 { font: 800 25pt/1 var(--sans); letter-spacing: -0.025em; margin: 0 0 5mm; }
+h3 { font: 700 13pt/1.15 var(--sans); letter-spacing: -0.01em; margin: 0 0 2mm; }
+h4 { font: 700 10pt/1.2 var(--sans); margin: 4mm 0 1.5mm; }
+.lead { font: 500 11.5pt/1.4 var(--sans); max-width: 160mm; margin-bottom: 5mm; }
+
+pre, code, kbd { font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: 'calt' 0, 'liga' 0; }
+pre.code {
+  background: var(--ink); color: var(--ground); font-size: 8.6pt; line-height: 1.55; padding: 3mm 3.6mm;
+  margin: 0 0 3mm; white-space: pre-wrap; break-inside: avoid;
+}
+pre.code .c { color: #8E8F96; }
+code { font-size: 8.4pt; background: rgba(14, 14, 16, 0.08); padding: 0 0.8mm; }
+kbd { font-size: 7.8pt; border: 0.8pt solid var(--ink); padding: 0 1.1mm; white-space: nowrap; }
+
+figure { margin: 0 0 3mm; break-inside: avoid; }
+figure img { width: 100%; display: block; border: 0.6pt solid var(--hair); }
+figcaption { font: 400 7.6pt/1.35 var(--mono); color: var(--dim); margin-top: 1.2mm; }
+
+table { border-collapse: collapse; width: 100%; margin: 0 0 4mm; break-inside: auto; }
+th { font: 400 7.2pt var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); text-align: left; padding: 0 2mm 1.2mm 0; border-bottom: 0.8pt solid var(--ink); }
+td { padding: 1.4mm 2mm 1.4mm 0; border-bottom: 0.5pt solid var(--hair); vertical-align: top; }
+tr { break-inside: avoid; }
+
+ol, ul { margin: 0 0 3mm; padding-left: 5mm; max-width: 165mm; }
+li { margin-bottom: 1.2mm; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
+.note { border-left: 1.4mm solid var(--blue); padding: 1mm 0 1mm 3mm; margin: 0 0 4mm; max-width: 165mm; }
+.step { break-inside: avoid; margin-bottom: 3mm; }
+.scene { break-inside: avoid; margin-bottom: 7mm; }
+.scene .grid2 { margin-bottom: 2.5mm; }
+.try { margin: 0 0 1mm; padding-left: 4.5mm; }
+.try li { margin-bottom: 0.8mm; }
+.pair figure:last-child figcaption::before { content: '\2192  '; color: var(--blue); }
+tr.grp td { font: 700 8.6pt/1.2 var(--sans); padding: 2.6mm 0 1.1mm; border-bottom: 0.8pt solid var(--ink); }
+tr.grp td span { font-weight: 400; color: var(--dim); margin-left: 2mm; }
+.toc a { display: flex; gap: 3mm; width: 100%; color: var(--ink); text-decoration: none; }
+.toc .pn { margin-left: auto; font: 400 8pt var(--mono); color: var(--dim); }
+
+/* cover */
+.cover h1 { font: 800 60pt/0.9 var(--sans); letter-spacing: -0.04em; margin: 6mm 0 5mm; }
+.cover .sub { font: 500 14pt/1.3 var(--sans); max-width: 140mm; margin-bottom: 6mm; }
+.cover .grid3 { margin: 6mm 0 6mm; gap: 2mm; }
+.cover .grid3 img { border: 0; width: 100%; display: block; }
+.grid2 > *, .grid3 > *, .split > * { min-width: 0; }
+.cover .meta { display: flex; justify-content: space-between; border-top: 0.8pt solid var(--ink); padding-top: 2mm; }
+.toc { columns: 2; column-gap: 8mm; margin-top: 5mm; }
+.toc div { break-inside: avoid; display: flex; gap: 3mm; padding: 1mm 0; border-bottom: 0.5pt solid var(--hair); }
+.toc span:first-child { font: 700 8pt var(--mono); color: var(--blue); width: 7mm; }
+
+.callouts { list-style: none; padding: 0; counter-reset: c; }
+.callouts li { counter-increment: c; padding-left: 7mm; position: relative; }
+.callouts li::before { content: counter(c); position: absolute; left: 0; top: 0.2mm; width: 4.2mm; height: 4.2mm; border-radius: 50%; background: var(--blue); color: #fff; font: 700 7pt/4.2mm var(--mono); text-align: center; }
+.shotwrap { position: relative; }
+.pin { position: absolute; width: 5mm; height: 5mm; border-radius: 50%; background: var(--blue); color: #fff; font: 700 7.5pt/5mm var(--mono); text-align: center; border: 0.6pt solid #fff; }
+.check li { list-style: none; position: relative; padding-left: 1mm; }
+.check li::before { content: ''; position: absolute; left: -5mm; top: 0.6mm; width: 3mm; height: 3mm; border: 0.8pt solid var(--ink); }
+.small { font-size: 8.4pt; }
+.footgrid img { aspect-ratio: 16 / 9; object-fit: contain; background: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="label">Hydra 0pent0cl0se</div>
+  <h1>Three beamers</h1>
+  <p class="sub">One laptop, one HDMI cable, three beamers, nothing to buy. What to ask the venue, how it is wired, how to check it, and how to play a room with three images.</p>
+  <figure style="margin: 4mm 0 6mm;"><img src="img/flip.jpg" alt=""><figcaption>crust() on the centre beamer, the side beamers set to mirror: a symmetric room from one image</figcaption></figure>
+  <div class="meta label"><span>0pent0cl0se-three-beamers.pdf</span><span>December 2026</span></div>
+  <div class="toc">
+    <div><a href="#t1"><span>01</span><span>Ask the venue, then pick a plan</span><span class="pn"></span></a></div>
+    <div><a href="#t2"><span>02</span><span>Plan A: one image on all three</span><span class="pn"></span></a></div>
+    <div><a href="#t3"><span>03</span><span>Plan A: play the beamers themselves</span><span class="pn"></span></a></div>
+    <div><a href="#t4"><span>04</span><span>Plan B: a third for each beamer</span><span class="pn"></span></a></div>
+    <div><a href="#t5"><span>05</span><span>Plan B: code three beamers</span><span class="pn"></span></a></div>
+    <div><a href="#t6"><span>06</span><span>The test card</span><span class="pn"></span></a></div>
+    <div><a href="#t7"><span>07</span><span>A set for three beamers</span><span class="pn"></span></a></div>
+    <div><a href="#t8"><span>08</span><span>Soundcheck and troubleshooting</span><span class="pn"></span></a></div>
+  </div>
+</div>
+
+<section id="t1">
+  <span class="num">01</span>
+  <h2>Ask the venue, then pick a plan</h2>
+  <p class="lead">Your laptop sends one image through its HDMI port. Venues with three beamers have their own way to share one signal among them. Their answers decide which of two plans you use.</p>
+  <table>
+    <tr><th style="width:62mm">Ask</th><th>What the answer means</th></tr>
+    <tr><td>How do you feed the three beamers from one source: a splitter, a video matrix or a media server?</td><td>A splitter or a matrix sends the same image to all three: <b>Plan A</b>. A media server or a video processor that can crop can send a different third to each: <b>Plan B</b>.</td></tr>
+    <tr><td>Where do the beamers hang, and do the images touch?</td><td>Side by side: a wide room, the seams matter. On three walls: the audience stands inside the image, radial looks work best. Apart: three specimens under a microscope.</td></tr>
+    <tr><td>Can the side beamers be mirrored from their menus, and who holds the remotes?</td><td>Mirroring, freeze and mute on the remotes are the Plan A instruments (chapter 03). Someone has to press them: you, a friend or their technician.</td></tr>
+    <tr><td>Is there an HDMI cable long enough from my table to your input, and what resolution do you want?</td><td>You bring your own HDMI cable for short runs; long runs are theirs. Send 1920 x 1080 unless they say otherwise.</td></tr>
+  </table>
+  <div class="split">
+    <div>
+      <h4>Bring</h4>
+      <ul class="check">
+        <li>the laptop and its charger (never play on battery)</li>
+        <li>the Scarlett and its USB cable, the audio feed cable</li>
+        <li>your HDMI cable</li>
+        <li>both PDFs: this one and the performance tutorial</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Decide</h4>
+      <p><b>Plan A</b> works everywhere and needs nothing from the kit: one image, all three beamers, and the beamers' own buttons for variety.</p>
+      <p><b>Plan B</b> needs their media server, and gives each beamer its own image with <code>three()</code>. If you are unsure on the night, start with Plan A: it never goes wrong.</p>
+    </div>
+  </div>
+</section>
+
+<section id="t2">
+  <span class="num">02</span>
+  <h2>Plan A: one image on all three</h2>
+  <p class="lead">The venue's splitter or matrix copies your image to the three beamers. The laptop keeps the code and the sound panel; the beamers get only the image.</p>
+  <figure>
+    <svg viewBox="0 0 520 150" width="100%" style="display:block">
+      <g font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0E0E10">
+        <rect x="6" y="52" width="104" height="46" fill="none" stroke="#0E0E10" stroke-width="1.2"/>
+        <text x="14" y="70">laptop</text><text x="14" y="82" fill="#4A4B52">the kit, Firefox</text><text x="14" y="92" fill="#4A4B52">Scarlett on USB</text>
+        <line x1="110" y1="75" x2="196" y2="75" stroke="#1A1AFF" stroke-width="2"/>
+        <text x="128" y="69" fill="#1A1AFF">HDMI</text>
+        <rect x="196" y="52" width="112" height="46" fill="none" stroke="#0E0E10" stroke-width="1.2"/>
+        <text x="204" y="70">venue</text><text x="204" y="82" fill="#4A4B52">splitter or matrix</text><text x="204" y="92" fill="#4A4B52">copies the image</text>
+        <line x1="308" y1="75" x2="360" y2="22" stroke="#0E0E10"/><line x1="308" y1="75" x2="360" y2="75" stroke="#0E0E10"/><line x1="308" y1="75" x2="360" y2="128" stroke="#0E0E10"/>
+        <rect x="360" y="6" width="150" height="34" fill="#0E0E10"/><text x="372" y="27" fill="#D5D6DB">beamer 1: the image</text>
+        <rect x="360" y="58" width="150" height="34" fill="#0E0E10"/><text x="372" y="79" fill="#D5D6DB">beamer 2: the image</text>
+        <rect x="360" y="110" width="150" height="34" fill="#0E0E10"/><text x="372" y="131" fill="#D5D6DB">beamer 3: the image</text>
+      </g>
+    </svg>
+  </figure>
+  <ol>
+    <li>Plug the HDMI cable into the laptop. Press <kbd>Windows</kbd>+<kbd>P</kbd> and choose <b>Extend</b> (not Duplicate): the beamers become a second screen.</li>
+    <li>Start the kit as usual (<kbd>Windows</kbd>, type <b>fungal</b>, <kbd>Enter</kbd>), pick the Scarlett, press Start.</li>
+    <li>Run <code>projector()</code>. Drag the new window onto the beamer screen and double-click it: fullscreen there.</li>
+    <li>Run <code>testcard().out()</code>. Walk the room with the technician: on every beamer the circle must be round, the fine lines sharp and the four blue corners visible (chapter 06).</li>
+    <li>Run your first look: the test card goes. Then <code>blackout(0.1)</code> until the set starts.</li>
+  </ol>
+  <div class="note"><b>Light.</b> Three beamers pour a lot of light into a dark room. Mostly black images with sparse, precise elements keep it a room and not a light box. Every change of the whole frame is now three times as bright: keep the flash limiter on.</div>
+</section>
+
+<section id="t3">
+  <span class="num">03</span>
+  <h2>Plan A: play the beamers themselves</h2>
+  <p class="lead">The three images are the same, but the beamers are not. Their menus and remotes become instruments, and none of this needs code.</p>
+  <div class="grid3">
+    <div class="step">
+      <h4>Mirror the sides</h4>
+      <p>In the side beamers' menus, set the image to mirrored (often called <b>rear projection</b> or <b>flip horizontal</b>). The centre shows your image, the sides show it mirrored: a symmetric room, like a cell dividing or a spore print.</p>
+      <p class="small">Best with looks that have structure: <code>gills()</code>, <code>rings()</code>, <code>crust()</code>, <code>graph()</code>.</p>
+    </div>
+    <div class="step">
+      <h4>Freeze</h4>
+      <p>Most remotes have a <b>freeze</b> button: the beamer holds its last image. Freeze the sides at a strong moment while the centre keeps growing; release them on the drop. The room shows the same organism at three moments.</p>
+    </div>
+    <div class="step">
+      <h4>Mute</h4>
+      <p>The <b>AV mute</b> or <b>blank</b> button switches one beamer to black. Start with only the centre lit and bring the sides in one by one: the room gets colonised. On three walls, mute the one behind you to turn the audience around.</p>
+    </div>
+  </div>
+  <figure><img src="img/flip-gills.jpg" alt=""><figcaption>gills() with mirrored sides: the room turns into the underside of one large cap</figcaption></figure>
+  <h4>Cue the buttons</h4>
+  <table class="small">
+    <tr><th style="width:18mm">Time</th><th style="width:55mm">Who, which beamer</th><th>Do</th></tr>
+    <tr><td>start</td><td>remote: sides on mute</td><td>only the centre is lit; play the first look</td></tr>
+    <tr><td>first drop</td><td>remote: left, then right, unmute</td><td>the growth reaches the walls</td></tr>
+    <tr><td>breakdown</td><td>remote: sides freeze</td><td>the sides hold a moment, the centre moves on</td></tr>
+    <tr><td>last drop</td><td>remote: sides unfreeze</td><td>all three move again, together</td></tr>
+    <tr><td>end</td><td>you: <code>blackout(8)</code></td><td>everything fades at once</td></tr>
+  </table>
+  <p class="small">Write the cues in <code>setlist.json</code> as text (<code>"do": "sides unmute"</code>): <code>timer()</code> shows them on the panel at the right time, for you or for whoever holds the remotes.</p>
+</section>
+
+<section id="t4">
+  <span class="num">04</span>
+  <h2>Plan B: a third for each beamer</h2>
+  <p class="lead">With a media server or a video processor, the venue can cut your one image into three and send each part to its own beamer. Then each beamer can show something else.</p>
+  <figure>
+    <svg viewBox="0 0 520 150" width="100%" style="display:block">
+      <g font-family="JetBrains Mono, monospace" font-size="8.5" fill="#0E0E10">
+        <rect x="6" y="52" width="104" height="46" fill="none" stroke="#0E0E10" stroke-width="1.2"/>
+        <text x="14" y="70">laptop</text><text x="14" y="82" fill="#4A4B52">three().out()</text><text x="14" y="92" fill="#4A4B52">1920 x 1080</text>
+        <line x1="110" y1="75" x2="196" y2="75" stroke="#1A1AFF" stroke-width="2"/>
+        <text x="128" y="69" fill="#1A1AFF">HDMI</text>
+        <rect x="196" y="52" width="112" height="46" fill="none" stroke="#0E0E10" stroke-width="1.2"/>
+        <text x="204" y="70">media server</text><text x="204" y="82" fill="#4A4B52">cuts it in thirds,</text><text x="204" y="92" fill="#4A4B52">stretches each one</text>
+        <line x1="308" y1="75" x2="360" y2="22" stroke="#0E0E10"/><line x1="308" y1="75" x2="360" y2="75" stroke="#0E0E10"/><line x1="308" y1="75" x2="360" y2="128" stroke="#0E0E10"/>
+        <rect x="360" y="6" width="150" height="34" fill="#0E0E10"/><text x="372" y="27" fill="#D5D6DB">beamer 1: left third</text>
+        <rect x="360" y="58" width="150" height="34" fill="#0E0E10"/><text x="372" y="79" fill="#D5D6DB">beamer 2: centre third</text>
+        <rect x="360" y="110" width="150" height="34" fill="#0E0E10"/><text x="372" y="131" fill="#D5D6DB">beamer 3: right third</text>
+      </g>
+    </svg>
+  </figure>
+  <h4>Tell the technician</h4>
+  <div class="note">"Please take my HDMI as one 1920 x 1080 input. Cut it into three equal vertical strips, and stretch each strip to fill one beamer: the left strip to the left beamer, the middle one to the middle beamer, the right one to the right beamer."</div>
+  <p>The kit draws each third squeezed to a third of the width, so the stretch makes it right again: on the laptop the images look narrow, on the beamers they are in shape. Check it with <code>testcard(3).out()</code>:</p>
+  <div class="grid2" style="grid-template-columns: 1fr 1.69fr;">
+    <figure><img src="img/card3-laptop.jpg" alt=""><figcaption>on the laptop: three narrow cards</figcaption></figure>
+    <figure><img src="img/card3-beamers.jpg" alt=""><figcaption>on the beamers: each card full, its circle round, numbered 1 2 3</figcaption></figure>
+  </div>
+  <p class="small">Each beamer gets a 640-pixel-wide strip, stretched: softer than Plan A, fine for most looks. If their system can take a wider input, ask me for a wide mode.</p>
+</section>
+
+<section id="t5">
+  <span class="num">05</span>
+  <h2>Plan B: code three beamers</h2>
+  <p class="lead">Each beamer gets one of Hydra's outputs: <code>o1</code> left, <code>o2</code> centre, <code>o3</code> right. <code>three()</code> puts them side by side on <code>o0</code>, the image the venue cuts up. Run it once; then change each beamer on its own.</p>
+<pre class="code">// once: the three outputs side by side
+three().out()
+
+// then each beamer on its own output; .melt(o1) melts against beamer 1's own image
+veins().melt(o1).out(o1)
+gills().melt(o2).out(o2)
+net().melt(o3).out(o3)</pre>
+  <div class="grid2" style="grid-template-columns: 1fr 1.69fr;">
+    <figure><img src="img/three-laptop.jpg" alt=""><figcaption>on the laptop</figcaption></figure>
+    <figure><img src="img/three-beamers.jpg" alt=""><figcaption>on the beamers</figcaption></figure>
+  </div>
+  <table class="small">
+    <tr><th style="width:58mm">Write</th><th>Does</th></tr>
+    <tr><td><code>three(gills(), hyphae(), graph()).out()</code></td><td>three chains straight in, without outputs</td></tr>
+    <tr><td><code>blackout(3, 2)</code></td><td>fades beamer 2 out in 3 seconds; again fades it back in. <code>blackout(3)</code> still fades everything.</td></tr>
+    <tr><td><code>render()</code> or <kbd>F3</kbd></td><td>shows o0 to o3 as a grid on the laptop and on the beamers: check, then go back</td></tr>
+  </table>
+  <ul class="small">
+    <li><b>Trail looks</b>: <code>spores()</code> and <code>fur()</code> read <code>o0</code> for their trails. On o1 to o3 they pick up the whole picture instead: use them in Plan A.</li>
+    <li><b>Frame rate</b>: four outputs cost more than one. If the panel shows less than 40 fps, the kit renders smaller by itself; <code>res(0.75)</code> does it by hand.</li>
+  </ul>
+</section>
+
+<section id="t6">
+  <span class="num">06</span>
+  <h2>The test card</h2>
+  <p class="lead"><code>testcard().out()</code> puts a test card in the image, so it reaches every beamer. <code>testcard(3).out()</code> shows three numbered cards for Plan B. Run any other code to leave it; <code>testcard.off()</code> also stops it updating.</p>
+  <figure><img src="img/card.jpg" alt=""></figure>
+  <table class="small">
+    <tr><th style="width:44mm">Look at</th><th>It tells you</th><th style="width:60mm">If not</th></tr>
+    <tr><td>the circle</td><td>the shape is right</td><td>oval: set the beamer to 16:9, its scaling to "full" or "native"</td></tr>
+    <tr><td>the fine lines, top right</td><td>the focus</td><td>blurred or merged: focus the lens</td></tr>
+    <tr><td>the four blue corners</td><td>the whole image arrives</td><td>a corner missing: overscan; set the beamer to "just scan" or "1:1"</td></tr>
+    <tr><td>the grid lines</td><td>the beamers line up (where images touch, lines continue)</td><td>move or zoom the beamer, or use its keystone a little</td></tr>
+    <tr><td>the blue and grey patches</td><td>the colours match from beamer to beamer</td><td>pick the same colour mode on all three ("cinema" or "sRGB", not "dynamic"); the electric blue drifts to purple first</td></tr>
+    <tr><td>the grey ramp</td><td>the darks and lights</td><td>the first steps merge: lower the beamer's brightness or raise its black level</td></tr>
+    <tr><td>"live 0:12"</td><td>the image is live</td><td>stopped: that beamer is frozen; press freeze again</td></tr>
+  </table>
+</section>
+
+<section id="t7">
+  <span class="num">07</span>
+  <h2>A set for three beamers</h2>
+  <p class="lead">One idea runs through it: the room gets colonised. The centre starts alone, the growth reaches the sides, the whole room grows on the drop, and it all shrinks back at the end. In Plan B the three beamers also become three scales: the microscope on the left, the organism in the centre, the system on the right.</p>
+  <table class="small">
+    <tr><th style="width:16mm">Min</th><th style="width:70mm">Plan A: the remotes</th><th>Plan B: the code</th></tr>
+    <tr><td>0</td><td>sides muted; centre: <code>lichen(0.2).melt().out()</code>, <code>blackout(6)</code> to fade in</td><td><code>three().out()</code>, <code>blackout(3, 1)</code> and <code>blackout(3, 3)</code>; <code>lichen().melt(o2).out(o2)</code></td></tr>
+    <tr><td>3</td><td>left unmutes: the fairy ring (<kbd>Alt</kbd>+1)</td><td>left fades in: <code>veins().melt(o1).out(o1)</code></td></tr>
+    <tr><td>6</td><td>right unmutes</td><td>right fades in: <code>net().melt(o3).out(o3)</code></td></tr>
+    <tr><td>9</td><td>foxfire (<kbd>Alt</kbd>+6), mirrored sides</td><td>centre: <code>caps().melt(o2).out(o2)</code></td></tr>
+    <tr><td>15</td><td>breakdown: sides freeze on the bolete (<kbd>Alt</kbd>+2)</td><td>all three to one look: <code>three(gills(), gills(), gills())</code></td></tr>
+    <tr><td>18</td><td>drop: sides unfreeze, ink caps (<kbd>Alt</kbd>+9)</td><td>each its own again: <code>ink()</code> left, <code>crust()</code> centre, <code>hyphae()</code> right</td></tr>
+    <tr><td>27</td><td>sides mute one by one</td><td><code>blackout(4, 1)</code>, then <code>blackout(4, 3)</code></td></tr>
+    <tr><td>29</td><td>centre: mycena (<kbd>Alt</kbd>+8), <code>blackout(8)</code></td><td>centre: <code>gills(0.7, 0.35).melt(o2).out(o2)</code>, <code>blackout(8)</code></td></tr>
+  </table>
+  <h4>On three walls</h4>
+  <p>The audience stands inside the image. Radial looks centred on each screen read as one space around them: <code>rings()</code>, <code>colonies()</code>, <code>gills()</code>. In Plan A, mute the wall behind the crowd and bring it back on the drop: people turn round.</p>
+  <h4>Images apart</h4>
+  <p>Treat the three as specimens on slides: in Plan B, three clips side by side (<code>three(hyphae(), crust(), nucleus())</code>); in Plan A, mirrored sides read as three samples of one culture.</p>
+</section>
+
+<section id="t8">
+  <span class="num">08</span>
+  <h2>Soundcheck and troubleshooting</h2>
+  <h4>At soundcheck</h4>
+  <ul class="check">
+    <li>HDMI in, <kbd>Windows</kbd>+<kbd>P</kbd> Extend, the kit started, the Scarlett feed tuned (performance tutorial, chapter 03)</li>
+    <li><code>projector()</code> fullscreen on the beamer screen</li>
+    <li><code>testcard().out()</code> (Plan A) or <code>testcard(3).out()</code> (Plan B): every check of chapter 06, on every beamer</li>
+    <li>Plan A: mirror set on the sides if you use it; the remotes in reach, with batteries; who presses what</li>
+    <li>Plan B: <code>three(radar(), glyphs(), bars()).out()</code>: each lands on the right beamer, and the thin lines and letters stay whole, not broken or crawling (if they break up, ask whether the system can take one wide 5760 x 1080 image)</li>
+    <li>one bright look at full: the room is not too bright; the frame rate in the panel stays above 40</li>
+  </ul>
+  <table class="small">
+    <tr><th style="width:62mm">Problem</th><th>Fix</th></tr>
+    <tr><td>No image on the beamers</td><td>Check the cable at both ends; <kbd>Windows</kbd>+<kbd>P</kbd> again; ask which input their system is on</td></tr>
+    <tr><td>The beamers show the laptop screen, code and all</td><td>Windows is on Duplicate: choose Extend, then put the <code>projector()</code> window on the beamer screen</td></tr>
+    <tr><td>The image is cut off or shrunk</td><td>The beamer or their system scales the input: "just scan", "1:1" or "native"; send 1920 x 1080</td></tr>
+    <tr><td>Circles are ovals</td><td>Plan A: the beamer aspect, set 16:9. Plan B: their system does not stretch each third to a full beamer</td></tr>
+    <tr><td>One beamer looks purple or warmer</td><td>Same colour mode on all three; lower its "colour" or "tint" while the blue patches are up</td></tr>
+    <tr><td>The image stutters or shows a line</td><td>Their system and the laptop disagree on refresh: set the beamer screen to 60 Hz in Windows display settings</td></tr>
+    <tr><td><code>projector()</code> does nothing</td><td>Firefox blocked the pop-up: allow it from the icon in the address bar and run it again</td></tr>
+    <tr><td>Plan B: a beamer shows the wrong third</td><td>Ask them to swap the outputs, or swap your code: o1 is always the left third</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

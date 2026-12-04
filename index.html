@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydra 0pent0cl0se</title>
+<link rel="icon" href="app/0pent0cl0se.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/codemirror/codemirror.css">
+<link rel="stylesheet" href="app/kit.css">
+<link rel="stylesheet" href="app/fonts.css">
+<script src="vendor/hydra-synth.js"></script>
+<script src="vendor/p5.min.js"></script>
+<script src="vendor/codemirror/codemirror.js"></script>
+<script src="vendor/codemirror/javascript.js"></script>
+</head>
+<body>
+<canvas id="hydra"></canvas>
+<div id="p5-layer" aria-hidden="true"></div>
+<div id="editor"></div>
+
+<div id="err" role="status" aria-live="polite" hidden></div>
+
+<section id="meter" aria-label="sound panel">
+  <div class="f-head"><b>a.fft</b><span class="f-vals" id="f-vals">0 0 0 0</span></div>
+  <canvas id="a-bins" width="400" height="120"></canvas>
+  <div class="f-row"><span>cutoff</span><fs-slider id="f-cutoff" min="0" max="15" step="0.1" wheel jump aria-label="cutoff" title="drag; Shift = fine; wheel = one step; double-click = default"></fs-slider><input type="text" inputmode="decimal" class="f-num" id="f-cutoff-v" aria-label="cutoff" spellcheck="false" autocomplete="off"></div>
+  <div class="f-row"><span>scale</span><fs-slider id="f-scale" min="0.5" max="30" step="0.5" wheel jump aria-label="scale" title="drag; Shift = fine; wheel = one step; double-click = default"></fs-slider><input type="text" inputmode="decimal" class="f-num" id="f-scale-v" aria-label="scale" spellcheck="false" autocomplete="off"></div>
+  <div class="f-row"><span>smooth</span><fs-slider id="f-smooth" min="0" max="0.95" step="0.05" wheel jump aria-label="smooth" title="drag; Shift = fine; wheel = one step; double-click = default"></fs-slider><input type="text" inputmode="decimal" class="f-num" id="f-smooth-v" aria-label="smooth" spellcheck="false" autocomplete="off"></div>
+  <div class="f-row"><span>calm</span><fs-slider id="f-calm" min="0" max="1" step="0.05" wheel jump aria-label="calm" title="0 = quick and flashy, 1 = slow swells; double-click = default"></fs-slider><input type="text" inputmode="decimal" class="f-num" id="f-calm-v" aria-label="calm" spellcheck="false" autocomplete="off"></div>
+  <div class="f-row"><span>bins</span><fs-slider id="f-bins" min="1" max="24" step="1" wheel jump aria-label="bins" title="drag; Shift = fine; wheel = one step; double-click = default"></fs-slider><input type="text" inputmode="decimal" class="f-num" id="f-bins-v" aria-label="bins" spellcheck="false" autocomplete="off"></div>
+  <div class="m-src" id="m-src">no audio</div>
+</section>
+
+<aside id="cheats" aria-label="cheatsheet"></aside>
+
+<div id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="s-panel">
+    <h1 id="start-title">Hydra 0pent0cl0se</h1>
+    <label class="s-label" for="s-input">audio input</label>
+    <select id="s-input"><option value="">default input</option></select>
+    <p class="s-status" id="s-status" aria-live="polite"></p>
+    <button type="button" id="s-go">Start</button>
+    <p class="s-drop">or drop an audio file to rehearse</p>
+    <button type="button" class="s-link" id="s-silent">Start without audio</button>
+  </div>
+</div>
+
+<div id="black" aria-hidden="true"></div>
+
+<script src="app/ui.js"></script>
+<script src="app/audio.js"></script>
+<script src="app/kit.js"></script>
+<script src="app/accent.js"></script>
+<script src="app/fungi.js"></script>
+<script src="app/living.js"></script>
+<script src="app/algo.js"></script>
+<script src="app/diagrams.js"></script>
+<script src="app/tech.js"></script>
+<script src="app/esoteric.js"></script>
+<script src="app/matter.js"></script>
+<script src="app/models.js"></script>
+<script src="app/shaders.js"></script>
+<script src="app/plates.js"></script>
+<script src="app/build.js"></script>
+<script src="app/vibes1.js"></script>
+<script src="app/vibes2.js"></script>
+<script src="app/vibes3.js"></script>
+<script src="app/flat.js"></script>
+<script src="app/effects.js"></script>
+<script src="app/sliders.js"></script>
+<script src="app/strudel.js"></script>
+<script src="app/libs.js"></script>
+<script src="vendor/hydra-libs/hydra-blend.js"></script>
+<script src="vendor/hydra-libs/hydra-fractals.js"></script>
+<script src="vendor/hydra-libs/hydra-colorspaces.js"></script>
+<script src="vendor/hydra-libs/hydra-convolutions.js"></script>
+<script src="vendor/hydra-libs/hydra-gradientmap.js"></script>
+<script src="vendor/hydra-libs/hydra-glsl.js"></script>
+<script src="vendor/hydra-libs/hydra-swizzle.js"></script>
+<script src="vendor/hydra-libs/antlia-shapes.js"></script>
+<script src="app/libs.js"></script>
+<script src="app/worlds.js"></script>
+<script src="app/pages.js"></script>
+<script src="app/overlays.js"></script>
+<script src="app/cut.js"></script>
+<script src="app/polish.js"></script>
+<script src="app/snippets.js"></script>
+<script src="app/fonts.js"></script>
+<script src="app/functions.js"></script>
+<script src="app/suggest.js"></script>
+<script src="app/cheats.js"></script>
+<script src="app/live.js"></script>
+<script src="app/three.js"></script>
+<script src="app/lock.js"></script>
+</body>
+</html>

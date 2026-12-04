@@ -1,0 +1,5122 @@
+{
+ "about": "Everything in 0pent0cl0se-library.pdf. Scenes come from scenes/index.json; the rest is listed here. 'thumb' says how docs/tutorial/shots.mjs makes the picture (code, wait in ms, seek [seconds, source]). Pictures: scenes/thumbs/<prefix>-<name>.jpg (p = primitive, e = effect, v = footage).",
+ "groups": [
+  {
+   "title": "Primitives: fungi",
+   "note": "Drawn shapes. They start a chain, like osc(). Every parameter goes from 0 to 1 and starts at 0.5; the last one, react, is how much the music moves it.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "fur",
+     "call": "fur(amount, hair, react)",
+     "what": "dense mould fur; leaves trails on o0",
+     "params": "amount sparse to dense · hair short to long · react denser on the bass",
+     "example": "fur(0.8, 1)",
+     "thumb": {
+      "code": "fur().out()",
+      "wait": 2500
+     }
+    }
+   ],
+   "tab": "fungi",
+   "dim": "2d"
+  },
+  {
+   "title": "Primitives: fungi, 3D",
+   "note": "Drawn shapes. They start a chain, like osc(). Every parameter goes from 0 to 1 and starts at 0.5; the last one, react, is how much the music moves it.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "spores",
+     "call": "spores(amount, rise, react)",
+     "what": "a cloud of spores in depth",
+     "params": "amount few to many · rise falling, still at 0.5, rising · react how much the sound moves it",
+     "example": "spores(0.7, 0.4)",
+     "thumb": {
+      "code": "spores().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "net",
+     "call": "net(links, wiggle, react)",
+     "what": "flying through a net of threads",
+     "params": "links few to many · wiggle straight to wild · react how much the sound moves it",
+     "example": "net(0.7, 0.4)",
+     "thumb": {
+      "code": "net().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "gills",
+     "call": "gills(count, size, react)",
+     "what": "one mushroom seen from below",
+     "params": "count 24 to 74 gills · size small to large cap · react how much the sound moves it",
+     "example": "gills(0.7, 0.4)",
+     "thumb": {
+      "code": "gills().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "rings",
+     "call": "rings(count, size, react)",
+     "what": "a fairy ring",
+     "params": "count 1 to 3 rings · size small to large caps · react how much the sound moves it",
+     "example": "rings(0.7, 0.4)",
+     "thumb": {
+      "code": "rings().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "coral",
+     "call": "coral(branch, amount, react)",
+     "what": "coral fungus with blue tips",
+     "params": "branch closed to open · amount 2 to 10 clumps · react how much the sound moves it",
+     "example": "coral(0.7, 0.4)",
+     "thumb": {
+      "code": "coral().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "puff",
+     "call": "puff(size, amount, react)",
+     "what": "warty puffballs",
+     "params": "size small to large · amount 3 to 11 · react how much the sound moves it",
+     "example": "puff(0.7, 0.4)",
+     "thumb": {
+      "code": "puff().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "bracket",
+     "call": "bracket(count, size, react)",
+     "what": "bracket fungi on a trunk",
+     "params": "count 5 to 16 · size small to large · react how much the sound moves it",
+     "example": "bracket(0.7, 0.4)",
+     "thumb": {
+      "code": "bracket().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "colonies",
+     "call": "colonies(count, size, react)",
+     "what": "mould growing in rings",
+     "params": "count few to many · size small to large · react how much the sound moves it",
+     "example": "colonies(0.7, 0.4)",
+     "thumb": {
+      "code": "colonies().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "glow",
+     "call": "glow(size, count, react)",
+     "what": "glowing mushrooms at night",
+     "params": "size small to large caps · count 5 to 34 · react how much the sound moves it",
+     "example": "glow(0.7, 0.4)",
+     "thumb": {
+      "code": "glow().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "pores",
+     "call": "pores(count, size, react)",
+     "what": "a field of pores",
+     "params": "count few to many · size small to large holes · react how much the sound moves it",
+     "example": "pores(0.7, 0.4)",
+     "thumb": {
+      "code": "pores().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "caps",
+     "call": "caps(count, size, react)",
+     "what": "a troop of mushrooms",
+     "params": "count 5 to 34 · size small to large caps · react how much the sound moves it",
+     "example": "caps(0.7, 0.4)",
+     "thumb": {
+      "code": "caps().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "lichen",
+     "call": "lichen(spread, crust, react)",
+     "what": "lichen with a blue rim",
+     "params": "spread little to almost all · crust coarse to fine · react how much the sound moves it",
+     "example": "lichen(0.7, 0.4)",
+     "thumb": {
+      "code": "lichen().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "tab": "fungi",
+   "dim": "3d"
+  },
+  {
+   "title": "Single fungi",
+   "note": "One fungus alone on black, all around in 3D. Parameters go from 0 to 1.",
+   "prefix": "p",
+   "tab": "fungi",
+   "dim": "3d",
+   "items": [
+    {
+     "name": "amanita",
+     "call": "amanita(spread, skin, react)",
+     "what": "cap with warts, skirt and cup",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "amanita(0.3, 0.7)",
+     "thumb": {
+      "code": "amanita().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "morel",
+     "call": "morel(spread, skin, react)",
+     "what": "a cap of pits",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "morel(0.3, 0.7)",
+     "thumb": {
+      "code": "morel().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "chanterelle",
+     "call": "chanterelle(spread, skin, react)",
+     "what": "a wavy trumpet with ridges",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "chanterelle(0.3, 0.7)",
+     "thumb": {
+      "code": "chanterelle().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "inkcap",
+     "call": "inkcap(spread, skin, react)",
+     "what": "a cap that melts into drops",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "inkcap(0.3, 0.7)",
+     "thumb": {
+      "code": "inkcap().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "stinkhorn",
+     "call": "stinkhorn(spread, skin, react)",
+     "what": "a net skirt hanging from the head",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "stinkhorn(0.3, 0.7)",
+     "thumb": {
+      "code": "stinkhorn().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "birdsnest",
+     "call": "birdsnest(spread, skin, react)",
+     "what": "small cups with eggs inside",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "birdsnest(0.3, 0.7)",
+     "thumb": {
+      "code": "birdsnest().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "earthstar",
+     "call": "earthstar(spread, skin, react)",
+     "what": "a star that puffs spores",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "earthstar(0.3, 0.7)",
+     "thumb": {
+      "code": "earthstar().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "enoki",
+     "call": "enoki(spread, skin, react)",
+     "what": "a bunch of long thin stems",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "enoki(0.3, 0.7)",
+     "thumb": {
+      "code": "enoki().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "oyster",
+     "call": "oyster(spread, skin, react)",
+     "what": "shelves with gills below",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "oyster(0.3, 0.7)",
+     "thumb": {
+      "code": "oyster().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "lionsmane",
+     "call": "lionsmane(spread, skin, react)",
+     "what": "a ball of long soft teeth",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "lionsmane(0.3, 0.7)",
+     "thumb": {
+      "code": "lionsmane().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "cordyceps",
+     "call": "cordyceps(spread, skin, react)",
+     "what": "clubs growing out of a caterpillar",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "cordyceps(0.3, 0.7)",
+     "thumb": {
+      "code": "cordyceps().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "boletus",
+     "call": "boletus(spread, skin, react)",
+     "what": "a thick foot and pores below the cap",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "boletus(0.3, 0.7)",
+     "thumb": {
+      "code": "boletus().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "parasol",
+     "call": "parasol(spread, skin, react)",
+     "what": "a tall flat cap with scales",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "parasol(0.3, 0.7)",
+     "thumb": {
+      "code": "parasol().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "clathrus",
+     "call": "clathrus(spread, skin, react)",
+     "what": "arms opening like fingers",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "clathrus(0.3, 0.7)",
+     "thumb": {
+      "code": "clathrus().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "jellyear",
+     "call": "jellyear(spread, skin, react)",
+     "what": "soft folded ears",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "jellyear(0.3, 0.7)",
+     "thumb": {
+      "code": "jellyear().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "truffle",
+     "call": "truffle(spread, skin, react)",
+     "what": "cut in half, with veins inside",
+     "params": "spread whole to apart · skin 0 real, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "truffle(0.3, 0.7)",
+     "thumb": {
+      "code": "truffle().out()",
+      "wait": 3000
+     }
+    }
+   ]
+  },
+  {
+   "title": "Primitives: living",
+   "note": "Simulations that keep growing in the background and keep their state when you run code again.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "grow",
+     "call": "grow(speed, branch, react)",
+     "what": "a mycelium growing from spores; blue pulses on the kicks",
+     "params": "speed 0.05 to 5 px a frame · branch rare to bushy · react loudness speeds it, the mids branch it · also grow.spore(x, y), grow.pulse(), grow.reset()",
+     "example": "grow(1, 1)",
+     "thumb": {
+      "code": "grow.reset(); grow().out()",
+      "wait": 9000
+     }
+    },
+    {
+     "name": "physarum",
+     "call": "physarum(swell, angle, react)",
+     "what": "a slime mould network reaching for food",
+     "params": "swell thin to thick veins · angle long veins to a fine mesh · react the bass thickens, kicks drop food · also physarum.feed(x, y), physarum.reset()",
+     "example": "physarum(_, 0.2)",
+     "thumb": {
+      "code": "physarum.reset(); physarum().out()",
+      "wait": 8000
+     }
+    }
+   ],
+   "tab": "fungi",
+   "dim": "2d"
+  },
+  {
+   "title": "Primitives: diagrams",
+   "note": "Grids, scopes, automata, networks and the code itself as data. life, graph, wave, glyphs and coral are drawn on their own canvases (s17 to s21) and keep their state; they pause when nothing shows them.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "life",
+     "call": "life(density, speed, react)",
+     "what": "Conway's Game of Life on a 200 x 113 board, new cells blue",
+     "params": "density 0 only what kicks seed, 1 about 12 % alive · speed 1.5 to 40 generations a second · react kicks seed gliders and other patterns · also life.seed('acorn', 0.5, 0.5), life.reset()",
+     "example": "life(0.3, 0.5, 1)",
+     "thumb": {
+      "code": "life.reset(); life().out()",
+      "wait": 5000
+     }
+    },
+    {
+     "name": "glyphs",
+     "call": "glyphs(size, speed, react)",
+     "what": "the running code as a wall of characters, the last edit in blue",
+     "params": "size 7 to 26 px · speed 0 still to 4 lines a second · react the bass lights more characters",
+     "example": "glyphs(0.3, 0)",
+     "thumb": {
+      "code": "glyphs().out()",
+      "wait": 2500
+     }
+    }
+   ],
+   "tab": "diagrams",
+   "dim": "2d"
+  },
+  {
+   "title": "Primitives: diagrams, 3D",
+   "note": "Grids, scopes, automata, networks and the code itself as data. life, graph, wave, glyphs and coral are drawn on their own canvases (s17 to s21) and keep their state; they pause when nothing shows them.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "grid",
+     "call": "grid(cells, tilt, react)",
+     "what": "a cube of lines with waves through it",
+     "params": "cells 5 to 23 · tilt straight to turned · react how much the sound moves it",
+     "example": "grid(0.7, 0.4)",
+     "thumb": {
+      "code": "grid().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "scan",
+     "call": "scan(lines, width, react)",
+     "what": "a landscape read by a scanner",
+     "params": "lines 30 to 200 · width thin to wide bar · react how much the sound moves it",
+     "example": "scan(0.7, 0.4)",
+     "thumb": {
+      "code": "scan().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "radar",
+     "call": "radar(count, speed, react)",
+     "what": "a radar over a landscape",
+     "params": "count 6 to 46 signals · speed slow to fast · react how much the sound moves it",
+     "example": "radar(0.7, 0.4)",
+     "thumb": {
+      "code": "radar().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "wave",
+     "call": "wave(waves, lines, react)",
+     "what": "the spectrum as a moving landscape",
+     "params": "waves few to many · lines 24 to 84 · react how much the sound moves it",
+     "example": "wave(0.7, 0.4)",
+     "thumb": {
+      "code": "wave().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "graph",
+     "call": "graph(nodes, links, react)",
+     "what": "a network in space",
+     "params": "nodes 10 to 60 · links few to many · react how much the sound moves it",
+     "example": "graph(0.7, 0.4)",
+     "thumb": {
+      "code": "graph().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "bars",
+     "call": "bars(count, height, react)",
+     "what": "the spectrum as towers",
+     "params": "count 25 to 169 towers · height low to high · react how much the sound moves it",
+     "example": "bars(0.7, 0.4)",
+     "thumb": {
+      "code": "bars().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "tab": "diagrams",
+   "dim": "3d"
+  },
+  {
+   "title": "Primitives: diagrams (p5)",
+   "note": "Drawn with p5.js, each on its own canvas and source (s29 to s43). They keep their state and rest when nothing shows them.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "flow",
+     "call": "flow(count, curl, react)",
+     "what": "particles following a flow field, like a wind map, trails fading",
+     "params": "count 200 to 3000 particles · curl 0 broad currents, 1 tight eddies · react the bass speeds them up, kicks turn some blue",
+     "example": "flow(0.4, 0.7)",
+     "thumb": {
+      "code": "flow().out()",
+      "wait": 4000
+     }
+    },
+    {
+     "name": "matrix",
+     "call": "matrix(size, density, react)",
+     "what": "a heat map of a network with numbered rows and columns; the strongest link outlined in blue",
+     "params": "size 8 to 32 rows · density sparse to full · react how much the sound feeds its rows",
+     "example": "matrix(0.4, 0.6, 1)",
+     "thumb": {
+      "code": "matrix().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "plot",
+     "call": "plot(points, spread, react)",
+     "what": "a scatter plot of spore sizes with a fitted line and its band; kicks add measurements in blue",
+     "params": "points 20 to 400 · spread tight to scattered · react the points jitter on the bass",
+     "example": "plot(0.5, 0.3)",
+     "thumb": {
+      "code": "plot().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "polar",
+     "call": "polar(rings, hold, react)",
+     "what": "the spectrum (a.fft) as a polar chart, older traces fading, the peaks held in blue",
+     "params": "rings 3 to 10 · hold peaks fall fast to slowly · react the gain: 0 small, 1 large",
+     "example": "polar(0.5, 0.8)",
+     "thumb": {
+      "code": "polar().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "chord",
+     "call": "chord(groups, links, react)",
+     "what": "a chord diagram of fungal orders: arcs round a circle, ribbons between them; kicks light a ribbon",
+     "params": "groups 5 to 14 orders · links few to many ribbons · react the bass turns it faster",
+     "example": "chord(0.5, 0.6)",
+     "thumb": {
+      "code": "chord().out()",
+      "wait": 4000
+     }
+    },
+    {
+     "name": "arc",
+     "call": "arc(nodes, links, react)",
+     "what": "an arc diagram: numbered nodes on a line, arcs between them drawn as they grow",
+     "params": "nodes 12 to 60 · links sparse to dense · react the arcs grow faster and taller, kicks light some blue",
+     "example": "arc(0.4, 0.5)",
+     "thumb": {
+      "code": "arc().out()",
+      "wait": 4000
+     }
+    },
+    {
+     "name": "sankey",
+     "call": "sankey(stages, mix, react)",
+     "what": "flows between columns, from spores to fruit bodies; kicks light one flow",
+     "params": "stages 2 to 6 columns · mix straight flows to everything mixed · react the flows thicken",
+     "example": "sankey(0.6, 0.3)",
+     "thumb": {
+      "code": "sankey().out()",
+      "wait": 4000
+     }
+    },
+    {
+     "name": "isotype",
+     "call": "isotype(rows, per, react)",
+     "what": "a pictogram chart in the Isotype manner: rows of small mushroom signs counting specimens; kicks recount a row",
+     "params": "rows 3 to 8 genera · per 8 to 32 signs a row · react the counts swell on the bass",
+     "example": "isotype(0.5, 0.4)",
+     "thumb": {
+      "code": "isotype().out()",
+      "wait": 4000
+     }
+    }
+   ],
+   "tab": "diagrams",
+   "dim": "2d"
+  },
+  {
+   "title": "Primitives: diagrams (p5), 3D",
+   "note": "Drawn with p5.js, each on its own canvas and source (s29 to s43). They keep their state and rest when nothing shows them.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "spiral",
+     "call": "spiral(count, angle, react)",
+     "what": "a sunflower head of spheres",
+     "params": "count 200 to 1400 · angle 0.5 the golden angle · react how much the sound moves it",
+     "example": "spiral(0.7, 0.4)",
+     "thumb": {
+      "code": "spiral().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "contour",
+     "call": "contour(lines, scale, react)",
+     "what": "contour lines standing in space",
+     "params": "lines 8 to 34 · scale broad to small hills · react how much the sound moves it",
+     "example": "contour(0.7, 0.4)",
+     "thumb": {
+      "code": "contour().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "orbit",
+     "call": "orbit(bodies, speed, react)",
+     "what": "planets on tilted orbits",
+     "params": "bodies 3 to 11 · speed slow to fast · react how much the sound moves it",
+     "example": "orbit(0.7, 0.4)",
+     "thumb": {
+      "code": "orbit().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "tab": "diagrams",
+   "dim": "3d"
+  },
+  {
+   "title": "Primitives: tech",
+   "note": "Drawn with p5.js (s44 to s56).",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "cables",
+     "call": "cables(count, sag, react)",
+     "what": "patch cables hanging between two rows of sockets; the bass swings them",
+     "params": "count 4 to 30 cables · sag tight to hanging low · react how far each band swings its cables; kicks replug one",
+     "example": "cables(0.7, 0.4)",
+     "thumb": {
+      "code": "cables().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "circuit",
+     "call": "circuit(traces, speed, react)",
+     "what": "a circuit board; signals run along the traces, kicks send blue ones",
+     "params": "traces 12 to 72 · speed slow to fast signals · react the bass speeds the signals up; kicks send blue ones",
+     "example": "circuit(0.7, 0.4)",
+     "thumb": {
+      "code": "circuit().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "logic",
+     "call": "logic(lanes, speed, react)",
+     "what": "a timing diagram; each lane is one band of the sound, on or off",
+     "params": "lanes 3 to 16 · speed slow to fast · react how easily the bands switch their lanes on; kicks draw a blue line",
+     "example": "logic(0.7, 0.4)",
+     "thumb": {
+      "code": "logic().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "ridge",
+     "call": "ridge(lines, height, react)",
+     "what": "the spectrum as a stack of mountain lines, the newest in front",
+     "params": "lines 10 to 50 · height low to high peaks · react how much the spectrum lifts the lines; a kick turns one blue",
+     "example": "ridge(0.7, 0.4)",
+     "thumb": {
+      "code": "ridge().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "lissa",
+     "call": "lissa(x, y, react)",
+     "what": "a Lissajous figure on a scope; x and y set the two frequencies, the sound bends it",
+     "params": "x 1 to 9, the sideways frequency · y 2 to 10, the up and down frequency · react the bass speeds and bends it; kicks turn it blue",
+     "example": "lissa(0.7, 0.4)",
+     "thumb": {
+      "code": "lissa().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "wire",
+     "call": "wire(form, spin, react)",
+     "what": "a solid in wireframe: tetrahedron, cube, octahedron, dodecahedron, icosahedron, torus",
+     "params": "form tetrahedron, cube, octahedron, dodecahedron, icosahedron, torus · spin slow to fast · react the bass swells and spins it; kicks turn it blue",
+     "example": "wire(0.7, 0.4)",
+     "thumb": {
+      "code": "wire().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "smith",
+     "call": "smith(lines, drift, react)",
+     "what": "a Smith chart, the radio engineer's map; the sound draws a blue curve on it",
+     "params": "lines few to many · drift slow to fast · react how far the bands push the blue curve",
+     "example": "smith(0.7, 0.4)",
+     "thumb": {
+      "code": "smith().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "dials",
+     "call": "dials(count, spread, react)",
+     "what": "a panel of knobs, each turned by a band of the sound",
+     "params": "count few to many · spread all at zero to all different · react how far each band turns its knobs; a kick lights one",
+     "example": "dials(0.7, 0.4)",
+     "thumb": {
+      "code": "dials().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "magnet",
+     "call": "magnet(poles, lines, react)",
+     "what": "magnetic field lines between moving poles; the bass pushes the poles",
+     "params": "poles 2 to 6 · lines few to many · react the bass pushes the poles apart; kicks light lines",
+     "example": "magnet(0.7, 0.4)",
+     "thumb": {
+      "code": "magnet().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "steps",
+     "call": "steps(rows, columns, react)",
+     "what": "a step sequencer; the playhead runs, the sound writes the steps",
+     "params": "rows 3 to 12 · columns 8, 16, 24 or 32 · react how much the sound writes the steps; a kick marks a column blue",
+     "example": "steps(0.7, 0.4)",
+     "thumb": {
+      "code": "steps().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "tab": "cyber",
+   "dim": "2d"
+  },
+  {
+   "title": "Primitives: tech, 3D",
+   "note": "Drawn with p5.js (s44 to s56).",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "neural",
+     "call": "neural(layers, size, react)",
+     "what": "a neural network in space, signals running through",
+     "params": "layers 3 to 7 · size small to large · react how much the sound moves it",
+     "example": "neural(0.7, 0.4)",
+     "thumb": {
+      "code": "neural().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "tab": "cyber",
+   "dim": "3d"
+  },
+  {
+   "title": "Primitives: charts",
+   "note": "Drawn with p5.js (s57 to s61). The values are the sound or chance, not real data.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "sunburst",
+     "call": "sunburst(rings, parts, react)",
+     "what": "rings split into smaller and smaller parts, each swelling with a band",
+     "params": "rings 2 to 6 · parts few to many · react how far the bands push the outer ring; a kick lights a part",
+     "example": "sunburst(0.7, 0.4)",
+     "thumb": {
+      "code": "sunburst().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "treemap",
+     "call": "treemap(parts, border, react)",
+     "what": "a rectangle cut into rectangles that trade area with the sound",
+     "params": "parts 6 to 60 · border thin to thick · react how much area the bands take; a kick lights a part",
+     "example": "treemap(0.7, 0.4)",
+     "thumb": {
+      "code": "treemap().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "parallel",
+     "call": "parallel(axes, lines, react)",
+     "what": "parallel coordinates; threads cross a row of axes, the sound lifts each axis",
+     "params": "axes 3 to 12 · lines 15 to 100 · react how far the bands lift the axes; a kick lights a group",
+     "example": "parallel(0.7, 0.4)",
+     "thumb": {
+      "code": "parallel().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "stream",
+     "call": "stream(layers, waves, react)",
+     "what": "a stream graph; each layer is a band of the sound flowing by",
+     "params": "layers 3 to 11 · waves calm to choppy · react how much the bands thicken their layers; a kick lights one",
+     "example": "stream(0.7, 0.4)",
+     "thumb": {
+      "code": "stream().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "candle",
+     "call": "candle(count, swing, react)",
+     "what": "a candlestick chart of the loudness",
+     "params": "count 15 to 70 candles · swing calm to wild · react the bass makes it jump; a kick turns a candle blue",
+     "example": "candle(0.7, 0.4)",
+     "thumb": {
+      "code": "candle().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "tab": "diagrams",
+   "dim": "2d"
+  },
+  {
+   "title": "Primitives: esoteric",
+   "note": "Drawn with p5.js (s62 to s73).",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "sigil",
+     "call": "sigil(letters, speed, react)",
+     "what": "the first letters of your code drawn as one line over a wheel of letters",
+     "params": "letters 4 to 20 · speed slow to fast · react the bass draws faster; a kick jumps ahead",
+     "example": "sigil(0.7, 0.4)",
+     "thumb": {
+      "code": "sigil().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "zodiac",
+     "call": "zodiac(points, aspects, react)",
+     "what": "an astrological wheel; points move on the sound, lines join them (not a real chart)",
+     "params": "points 4 to 12 · aspects few to many joining lines · react the bands swell the points and the bass turns the wheel; kicks turn the lines blue",
+     "example": "zodiac(0.7, 0.4)",
+     "thumb": {
+      "code": "zodiac().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "sefirot",
+     "call": "sefirot(width, glow, react)",
+     "what": "the Tree of Life: ten spheres, 22 paths; kicks run down it",
+     "params": "width narrow to wide · glow 0 to 4 rings round each sphere · react the bands open the rings; a kick runs down the tree",
+     "example": "sefirot(0.7, 0.4)",
+     "thumb": {
+      "code": "sefirot().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "metatron",
+     "call": "metatron(rings, lines, react)",
+     "what": "circles on a hexagon, every centre joined to every other",
+     "params": "rings 1 to 3 · lines few to all · react the bands swell the circles and the bass turns it; kicks light lines",
+     "example": "metatron(0.7, 0.4)",
+     "thumb": {
+      "code": "metatron().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "star",
+     "call": "star(points, skip, react)",
+     "what": "star polygons inside each other: pentagram, heptagram and on to 13 points",
+     "params": "points 5 to 13 · skip blunt to sharp · react the bands swell the tips and the bass turns it; kicks turn the outer star blue",
+     "example": "star(0.7, 0.4)",
+     "thumb": {
+      "code": "star().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "moons",
+     "call": "moons(count, speed, react)",
+     "what": "the phases of the moon round a circle; the bass swells them",
+     "params": "count 8 to 28 · speed of the middle moon · react the bands swell the phases, the bass the middle moon; a kick lights one",
+     "example": "moons(0.7, 0.4)",
+     "thumb": {
+      "code": "moons().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "iching",
+     "call": "iching(columns, change, react)",
+     "what": "a wall of the 64 hexagrams; bands and kicks turn lines from broken to whole",
+     "params": "columns 1 to 8 · change still to restless · react the bands widen the lines and the bass changes them; a kick throws a new hexagram",
+     "example": "iching(0.7, 0.4)",
+     "thumb": {
+      "code": "iching().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "runes",
+     "call": "runes(size, change, react)",
+     "what": "a wall of invented signs, each a few strokes; the sound rewrites them",
+     "params": "size small to large · change still to restless · react the bass rewrites signs; a kick lights a row",
+     "example": "runes(0.7, 0.4)",
+     "thumb": {
+      "code": "runes().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "seal",
+     "call": "seal(rings, text, react)",
+     "what": "a magic circle: turning rings of your code's letters around a polygon",
+     "params": "rings 2 to 6 · text sparse to dense letters · react the bass turns the rings and opens the middle; kicks light a ring",
+     "example": "seal(0.7, 0.4)",
+     "thumb": {
+      "code": "seal().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "eye",
+     "call": "eye(rays, open, react)",
+     "what": "an eye in a triangle with rays; the sound drives the rays, the bass opens the pupil",
+     "params": "rays 24 to 120 · open almost shut to wide · react the bands drive the rays, the bass the pupil; kicks turn them blue",
+     "example": "eye(0.7, 0.4)",
+     "thumb": {
+      "code": "eye().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "kamea",
+     "call": "kamea(size, speed, react)",
+     "what": "a magic square (3, 5, 7 or 9 a side) with the line that visits its numbers in order",
+     "params": "size 3, 5, 7 or 9 a side · speed slow to fast · react the bass runs the line faster; a kick jumps one number",
+     "example": "kamea(0.7, 0.4)",
+     "thumb": {
+      "code": "kamea().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "geomancy",
+     "call": "geomancy(columns, change, react)",
+     "what": "the sixteen figures of geomancy, one or two dots in four rows",
+     "params": "columns 2 to 12 · change still to restless · react the bands swell the dots and the bass changes them; a kick throws a new figure",
+     "example": "geomancy(0.7, 0.4)",
+     "thumb": {
+      "code": "geomancy().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "tab": "esoteric",
+   "dim": "2d"
+  },
+  {
+   "title": "Primitives: patterns",
+   "note": "Drawn on the graphics card (GLSL): sharp at any size, light to run.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "chladni",
+     "call": "chladni(n, m, react)",
+     "what": "sand figures on a ringing plate",
+     "params": "n 1 to 8 · m 1 to 7 more than n · react the bass changes the figure and thickens the sand; kicks show a blue line",
+     "example": "chladni(0.7, 0.4)",
+     "thumb": {
+      "code": "chladni().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "moire",
+     "call": "moire(lines, shift, react)",
+     "what": "two fans of rings sliding over each other",
+     "params": "lines coarse to fine · shift centres close to far · react the bass pulls the centres apart; kicks fill the overlaps blue",
+     "example": "moire(0.7, 0.4)",
+     "thumb": {
+      "code": "moire().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "truchet",
+     "call": "truchet(tiles, width, react)",
+     "what": "quarter circles on tiles that flip with the sound",
+     "params": "tiles large to small · width thin to thick · react the bass flips tiles; kicks turn some blue",
+     "example": "truchet(0.7, 0.4)",
+     "thumb": {
+      "code": "truchet().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "tunnel",
+     "call": "tunnel(rings, twist, react)",
+     "what": "flat rings and spokes going inward",
+     "params": "rings few to many spokes · twist none to strong · react the bass pulls you in; kicks turn rings blue",
+     "example": "tunnel(0.7, 0.4)",
+     "thumb": {
+      "code": "tunnel().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "flower",
+     "call": "flower(size, width, react)",
+     "what": "the flower of life, overlapping circles on a triangle grid",
+     "params": "size small to large circles · width thin to thick · react the bass thickens the lines; a kick sends a blue ring out",
+     "example": "flower(0.7, 0.4)",
+     "thumb": {
+      "code": "flower().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "mandala",
+     "call": "mandala(petals, layers, react)",
+     "what": "rings of petals turning against each other",
+     "params": "petals 4 to 18 · layers 2 to 8 · react the bass turns the rings; a kick runs outwards in blue",
+     "example": "mandala(0.7, 0.4)",
+     "thumb": {
+      "code": "mandala().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "ripple",
+     "call": "ripple(sources, waves, react)",
+     "what": "waves from several points crossing each other",
+     "params": "sources 2 to 7 · waves long to short · react the bass pushes the waves; kicks turn the crests blue",
+     "example": "ripple(0.7, 0.4)",
+     "thumb": {
+      "code": "ripple().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "weave",
+     "call": "weave(threads, gap, react)",
+     "what": "threads over and under each other; the bass pulls them",
+     "params": "threads thick to fine · gap tight to open · react the bass pulls the threads; kicks turn some rows blue",
+     "example": "weave(0.7, 0.4)",
+     "thumb": {
+      "code": "weave().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "gasket",
+     "call": "gasket(depth, spin, react)",
+     "what": "the Sierpinski triangle folding in on itself",
+     "params": "depth 2 to 8 folds · spin left, still at 0.5, right · react the bass brings it closer; a kick sweeps it in blue",
+     "example": "gasket(0.7, 0.4)",
+     "thumb": {
+      "code": "gasket().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "tab": "patterns",
+   "dim": "2d"
+  },
+  {
+   "title": "Footage",
+   "note": "Clips from footage\\, in grey. clip('name') plays any clip raw and in colour (also your own files); credits in footage\\CREDITS.md.",
+   "prefix": "v",
+   "items": [
+    {
+     "name": "hyphae",
+     "call": "hyphae(contrast, react)",
+     "file": "hyphae.webm",
+     "what": "Candida hyphae growing, microscope, 70 s",
+     "params": "contrast soft to hard · react how blue the threads turn",
+     "example": "hyphae(1, 0)",
+     "thumb": {
+      "code": "hyphae().out()",
+      "wait": 2500,
+      "seek": [
+       50,
+       "s2"
+      ]
+     }
+    },
+    {
+     "name": "slime",
+     "call": "slime(contrast, react)",
+     "file": "slime.webm",
+     "what": "slime mould veins spreading, 64 s",
+     "params": "contrast soft to hard · react the veins warp",
+     "example": "slime(_, 1)",
+     "thumb": {
+      "code": "slime().out()",
+      "wait": 2500,
+      "seek": [
+       40,
+       "s3"
+      ]
+     }
+    },
+    {
+     "name": "dish",
+     "call": "dish(contrast)",
+     "file": "slime-dish.webm",
+     "what": "slime mould spreading across a dish, 29 s",
+     "params": "contrast soft to hard",
+     "example": "dish(0.8)",
+     "thumb": {
+      "code": "dish().out()",
+      "wait": 2500,
+      "seek": [
+       20,
+       "s4"
+      ]
+     }
+    },
+    {
+     "name": "veins",
+     "call": "veins(contrast)",
+     "file": "slime-micro.webm",
+     "what": "slime mould channels pulsing, microscope, 21 s",
+     "params": "contrast soft to hard",
+     "example": "veins(0.8)",
+     "thumb": {
+      "code": "veins().out()",
+      "wait": 2500,
+      "seek": [
+       10,
+       "s5"
+      ]
+     }
+    },
+    {
+     "name": "berries",
+     "call": "berries(contrast, react)",
+     "file": "strawberry-mould.webm",
+     "what": "grey mould takes a bowl of strawberries, 21 s",
+     "params": "contrast soft to hard · react it breathes in",
+     "example": "berries(_, 1)",
+     "thumb": {
+      "code": "berries().out()",
+      "wait": 2500,
+      "seek": [
+       19,
+       "s13"
+      ]
+     }
+    },
+    {
+     "name": "shiitake",
+     "call": "shiitake(contrast, react)",
+     "file": "shiitake.webm",
+     "what": "shiitake growing from a block, 22 s",
+     "params": "contrast soft to hard · react the caps swell",
+     "example": "shiitake(0.7, 1)",
+     "thumb": {
+      "code": "shiitake().out()",
+      "wait": 2500,
+      "seek": [
+       20,
+       "s14"
+      ]
+     }
+    },
+    {
+     "name": "crust",
+     "call": "crust(contrast, react)",
+     "file": "lichen-micro.webm",
+     "what": "lichen crust under a microscope, 46 s (CC BY-SA)",
+     "params": "contrast soft to hard · react the plates shift",
+     "example": "crust(0.6)",
+     "thumb": {
+      "code": "crust().out()",
+      "wait": 2500,
+      "seek": [
+       30,
+       "s15"
+      ]
+     }
+    },
+    {
+     "name": "nucleus",
+     "call": "nucleus(contrast, react)",
+     "file": "spore-confocal.webm",
+     "what": "one spore cut through by a confocal microscope, nuclei as dots, 52 s",
+     "params": "contrast dim to bright (the clip is dark) · react it swells",
+     "example": "nucleus(0.8)",
+     "thumb": {
+      "code": "nucleus().out()",
+      "wait": 2500,
+      "seek": [
+       26,
+       "s16"
+      ]
+     }
+    },
+    {
+     "name": "honey",
+     "call": "honey(contrast, react)",
+     "file": "honey.webm",
+     "what": "honey fungus at the foot of an oak, close-ups, 61 s (CC BY-SA)",
+     "params": "contrast soft to hard · react the caps breathe in",
+     "example": "honey(0.8)",
+     "thumb": {
+      "code": "honey().out()",
+      "wait": 2500,
+      "seek": [
+       45,
+       "s22"
+      ]
+     }
+    },
+    {
+     "name": "sponge",
+     "call": "sponge(contrast, react)",
+     "file": "sponge.webm",
+     "what": "cauliflower fungus, folded like a brain, 63 s (CC BY-SA)",
+     "params": "contrast soft to hard · react the folds warp",
+     "example": "sponge(_, 1)",
+     "thumb": {
+      "code": "sponge().out()",
+      "wait": 2500,
+      "seek": [
+       45,
+       "s23"
+      ]
+     }
+    },
+    {
+     "name": "antler",
+     "call": "antler(contrast, react)",
+     "file": "antler.webm",
+     "what": "coral fungus, upright branches on dark ground, 61 s (CC BY-SA)",
+     "params": "contrast soft to hard · react the branches sway",
+     "example": "antler(0.8)",
+     "thumb": {
+      "code": "antler().out()",
+      "wait": 2500,
+      "seek": [
+       48,
+       "s24"
+      ]
+     }
+    },
+    {
+     "name": "maze",
+     "call": "maze(contrast, react)",
+     "file": "maze.webm",
+     "what": "a maze generated by Kruskal's algorithm, white on black, 41 s (CC BY-SA)",
+     "params": "contrast soft to hard · react it zooms in",
+     "example": "maze()",
+     "thumb": {
+      "code": "maze().out()",
+      "wait": 2500,
+      "seek": [
+       38,
+       "s25"
+      ]
+     }
+    },
+    {
+     "name": "fractal",
+     "call": "fractal(contrast, react)",
+     "file": "fractal.webm",
+     "what": "a cluster branching by diffusion (DLA), 17 s (CC BY-SA)",
+     "params": "contrast soft to hard · react it breathes",
+     "example": "fractal()",
+     "thumb": {
+      "code": "fractal().out()",
+      "wait": 2500,
+      "seek": [
+       12,
+       "s27"
+      ]
+     }
+    }
+   ],
+   "tab": "footage"
+  },
+  {
+   "title": "Particles and matter",
+   "tab": "particles",
+   "note": "Drawn on the graphics card at screen size. The bands move parts, the bass pushes, kicks turn parts blue, the arrow keys turn it.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "silk",
+     "call": "silk(lines, wave, react)",
+     "what": "glowing threads",
+     "params": "lines 14 to 60 · wave calm to wild · react how much the sound moves it",
+     "example": "silk(0.7, 0.3)",
+     "thumb": {
+      "code": "silk().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "marble",
+     "call": "marble(scale, lines, react)",
+     "what": "flowing veins",
+     "params": "scale large to small · lines few to many · react how much the sound moves it",
+     "example": "marble(0.7, 0.3)",
+     "thumb": {
+      "code": "marble().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "aura",
+     "call": "aura(size, rays, react)",
+     "what": "an eclipse with a corona",
+     "params": "size small to large · rays broad to fine · react how much the sound moves it",
+     "example": "aura(0.7, 0.3)",
+     "thumb": {
+      "code": "aura().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "dim": "2d"
+  },
+  {
+   "title": "Particles and matter, 3D",
+   "tab": "particles",
+   "note": "Drawn on the graphics card at screen size. The bands move parts, the bass pushes, kicks turn parts blue, the arrow keys turn it.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "swarm",
+     "call": "swarm(detail, spread, react)",
+     "what": "a breathing ball of 160 000 particles",
+     "params": "detail smooth to rough · spread tight to wide · react how much the sound moves it",
+     "example": "swarm(0.7, 0.3)",
+     "thumb": {
+      "code": "swarm().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "helix",
+     "call": "helix(turns, twist, react)",
+     "what": "a knotted tube of particles",
+     "params": "turns 2 to 7 · twist few to many · react how much the sound moves it",
+     "example": "helix(0.7, 0.3)",
+     "thumb": {
+      "code": "helix().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "galaxy",
+     "call": "galaxy(arms, wind, react)",
+     "what": "a turning spiral galaxy",
+     "params": "arms 2 to 6 · wind open to tight · react how much the sound moves it",
+     "example": "galaxy(0.7, 0.3)",
+     "thumb": {
+      "code": "galaxy().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "dunes",
+     "call": "dunes(scale, height, react)",
+     "what": "a landscape of particles",
+     "params": "scale wide to fine · height low to high · react how much the sound moves it",
+     "example": "dunes(0.7, 0.3)",
+     "thumb": {
+      "code": "dunes().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "cloth",
+     "call": "cloth(folds, depth, react)",
+     "what": "a hanging veil",
+     "params": "folds few to many · depth flat to deep · react how much the sound moves it",
+     "example": "cloth(0.7, 0.3)",
+     "thumb": {
+      "code": "cloth().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "chrome",
+     "call": "chrome(spread, rough, react)",
+     "what": "liquid metal",
+     "params": "spread together to apart · rough smooth to spiky · react how much the sound moves it",
+     "example": "chrome(0.7, 0.3)",
+     "thumb": {
+      "code": "chrome().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "dim": "3d"
+  },
+  {
+   "title": "Gothic",
+   "tab": "gothic",
+   "note": "Drawn on the graphics card at screen size. The bands move parts, the bass pushes, kicks turn parts blue, the arrow keys turn it.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "rose",
+     "call": "rose(petals, glass, react)",
+     "what": "a rose window, lit by the bands",
+     "params": "petals 8 to 16 · glass large to small panes · react how much the sound moves it",
+     "example": "rose(0.7, 0.3)",
+     "thumb": {
+      "code": "rose().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "lancet",
+     "call": "lancet(count, height, react)",
+     "what": "a wall of pointed windows",
+     "params": "count few to many · height short to tall · react how much the sound moves it",
+     "example": "lancet(0.7, 0.3)",
+     "thumb": {
+      "code": "lancet().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "vault",
+     "call": "vault(size, ribs, react)",
+     "what": "a fan vault seen from below",
+     "params": "size large to small · ribs few to many · react how much the sound moves it",
+     "example": "vault(0.7, 0.3)",
+     "thumb": {
+      "code": "vault().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "filigree",
+     "call": "filigree(zoom, detail, react)",
+     "what": "lace of circles without end",
+     "params": "zoom close to far · detail fine to open · react how much the sound moves it",
+     "example": "filigree(0.7, 0.3)",
+     "thumb": {
+      "code": "filigree().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "dim": "2d"
+  },
+  {
+   "title": "Gothic, 3D",
+   "tab": "gothic",
+   "note": "Drawn on the graphics card at screen size. The bands move parts, the bass pushes, kicks turn parts blue, the arrow keys turn it.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "nave",
+     "call": "nave(width, height, react)",
+     "what": "flying through a cathedral of particles",
+     "params": "width narrow to wide · height low to high · react how much the sound moves it",
+     "example": "nave(0.7, 0.3)",
+     "thumb": {
+      "code": "nave().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "tower",
+     "call": "tower(floors, curve, react)",
+     "what": "an openwork spire",
+     "params": "floors 5 to 12 · curve straight to curved · react how much the sound moves it",
+     "example": "tower(0.7, 0.3)",
+     "thumb": {
+      "code": "tower().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "crown",
+     "call": "crown(strands, twist, react)",
+     "what": "a crown of thorns",
+     "params": "strands 5 to 11 · twist loose to tight · react how much the sound moves it",
+     "example": "crown(0.7, 0.3)",
+     "thumb": {
+      "code": "crown().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "reliquary",
+     "call": "reliquary(height, detail, react)",
+     "what": "an endless carved hall",
+     "params": "height low to high · detail smooth to fine · react how much the sound moves it",
+     "example": "reliquary(0.7, 0.3)",
+     "thumb": {
+      "code": "reliquary().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "dim": "3d"
+  },
+  {
+   "title": "Gothic plates",
+   "tab": "gothic",
+   "note": "Figures cut out of old prints, public domain or CC0 (plates/CREDITS.md). They stand in relief and turn with the arrow keys.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "tracery",
+     "call": "tracery(zoom, dust, react)",
+     "what": "designs for Gothic tracery",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "tracery(0.7, 0.3)",
+     "thumb": {
+      "code": "tracery().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "cathedral",
+     "call": "cathedral(zoom, dust, react)",
+     "what": "a cathedral interior, Viollet-le-Duc",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "cathedral(0.7, 0.3)",
+     "thumb": {
+      "code": "cathedral().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "demons",
+     "call": "demons(zoom, dust, react)",
+     "what": "Schongauer, Saint Anthony tormented by demons",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "demons(0.7, 0.3)",
+     "thumb": {
+      "code": "demons().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "dim": "3d"
+  },
+  {
+   "title": "Medieval",
+   "tab": "medieval",
+   "note": "Drawn on the graphics card at screen size. The bands move parts, the bass pushes, kicks turn parts blue, the arrow keys turn it.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "knot",
+     "call": "knot(loops, width, react)",
+     "what": "an interlaced knot",
+     "params": "loops few to many · width thin to thick · react how much the sound moves it",
+     "example": "knot(0.7, 0.3)",
+     "thumb": {
+      "code": "knot().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "dim": "2d"
+  },
+  {
+   "title": "Medieval, 3D",
+   "tab": "medieval",
+   "note": "Drawn on the graphics card at screen size. The bands move parts, the bass pushes, kicks turn parts blue, the arrow keys turn it.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "chalice",
+     "call": "chalice(width, lobes, react)",
+     "what": "a chalice with rising dust",
+     "params": "width narrow to wide · lobes 4 to 12 · react how much the sound moves it",
+     "example": "chalice(0.7, 0.3)",
+     "thumb": {
+      "code": "chalice().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "seraph",
+     "call": "seraph(feathers, length, react)",
+     "what": "six wings round an eye",
+     "params": "feathers few to many · length short to long · react how much the sound moves it",
+     "example": "seraph(0.7, 0.3)",
+     "thumb": {
+      "code": "seraph().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "dim": "3d"
+  },
+  {
+   "title": "Plates",
+   "tab": "medieval",
+   "note": "Figures cut out of old prints, public domain or CC0 (plates/CREDITS.md). They stand in relief and turn with the arrow keys.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "melencolia",
+     "call": "melencolia(zoom, dust, react)",
+     "what": "Durer, Melencolia I",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "melencolia(0.7, 0.3)",
+     "thumb": {
+      "code": "melencolia().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "riders",
+     "call": "riders(zoom, dust, react)",
+     "what": "Durer, The Four Horsemen",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "riders(0.7, 0.3)",
+     "thumb": {
+      "code": "riders().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "elders",
+     "call": "elders(zoom, dust, react)",
+     "what": "Durer, Saint John and the elders",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "elders(0.7, 0.3)",
+     "thumb": {
+      "code": "elders().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "interlace",
+     "call": "interlace(zoom, dust, react)",
+     "what": "Durer, The First Knot",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "interlace(0.7, 0.3)",
+     "thumb": {
+      "code": "interlace().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "trumpets",
+     "call": "trumpets(zoom, dust, react)",
+     "what": "Holbein, The trumpeters of Death",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "trumpets(0.7, 0.3)",
+     "thumb": {
+      "code": "trumpets().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "arms",
+     "call": "arms(zoom, dust, react)",
+     "what": "Holbein, The coat of arms of Death",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "arms(0.7, 0.3)",
+     "thumb": {
+      "code": "arms().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "angels",
+     "call": "angels(zoom, dust, react)",
+     "what": "Hildegard of Bingen, choirs of angels",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "angels(0.7, 0.3)",
+     "thumb": {
+      "code": "angels().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "kells",
+     "call": "kells(zoom, dust, react)",
+     "what": "the Book of Kells",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "kells(0.7, 0.3)",
+     "thumb": {
+      "code": "kells().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "zodiacman",
+     "call": "zodiacman(zoom, dust, react)",
+     "what": "the Anatomical Man",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "zodiacman(0.7, 0.3)",
+     "thumb": {
+      "code": "zodiacman().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "heavens",
+     "call": "heavens(zoom, dust, react)",
+     "what": "Cellarius, the Ptolemaic heavens",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "heavens(0.7, 0.3)",
+     "thumb": {
+      "code": "heavens().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "spheres",
+     "call": "spheres(zoom, dust, react)",
+     "what": "Cellarius, the spheres",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "spheres(0.7, 0.3)",
+     "thumb": {
+      "code": "spheres().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "bones",
+     "call": "bones(zoom, dust, react)",
+     "what": "Vesalius, a skeleton",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "bones(0.7, 0.3)",
+     "thumb": {
+      "code": "bones().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "shells",
+     "call": "shells(zoom, dust, react)",
+     "what": "Haeckel, shells",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "shells(0.7, 0.3)",
+     "thumb": {
+      "code": "shells().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "medusa",
+     "call": "medusa(zoom, dust, react)",
+     "what": "Haeckel, jellyfish",
+     "params": "zoom whole to close · dust sharp print to particles · react how much the sound raises and lights it",
+     "example": "medusa(0.7, 0.3)",
+     "thumb": {
+      "code": "medusa().out()",
+      "wait": 3500
+     }
+    }
+   ],
+   "dim": "3d"
+  },
+  {
+   "title": "Strudel",
+   "tab": "strudel",
+   "note": "The pictures Strudel draws, from the notes heard in the sound. With _ in front, as a chain method, they appear inside the code: osc(10)._punchcard().out()",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "punchcard",
+     "call": "punchcard(time, steps, react)",
+     "what": "notes as punched cells, one row a pitch",
+     "params": "time short to long · steps 16 to 64 · react how much the sound moves it",
+     "example": "punchcard(0.7, 0.3)",
+     "thumb": {
+      "code": "punchcard().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "pianoroll",
+     "call": "pianoroll(time, head, react)",
+     "what": "notes rolling by",
+     "params": "time short to long · head line in the middle to right · react how much the sound moves it",
+     "example": "pianoroll(0.7, 0.3)",
+     "thumb": {
+      "code": "pianoroll().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "wordfall",
+     "call": "wordfall(time, width, react)",
+     "what": "note names falling",
+     "params": "time short to long · width thin to wide · react how much the sound moves it",
+     "example": "wordfall(0.7, 0.3)",
+     "thumb": {
+      "code": "wordfall().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "pitchwheel",
+     "call": "pitchwheel(size, hold, react)",
+     "what": "the twelve notes on a circle",
+     "params": "size small to large · hold short to long · react how much the sound moves it",
+     "example": "pitchwheel(0.7, 0.3)",
+     "thumb": {
+      "code": "pitchwheel().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "scope",
+     "call": "scope(time, width, react)",
+     "what": "the waveform, standing still",
+     "params": "time short to long · width thin to thick · react how tall",
+     "example": "scope(0.7, 0.3)",
+     "thumb": {
+      "code": "scope().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "spectrum",
+     "call": "spectrum(time, floor, react)",
+     "what": "the spectrum falling by",
+     "params": "time short to long · floor all to only loud · react how bright",
+     "example": "spectrum(0.7, 0.3)",
+     "thumb": {
+      "code": "spectrum().out()",
+      "wait": 3500
+     }
+    }
+   ]
+  },
+  {
+   "title": "Strudel, inside the code",
+   "tab": "strudel",
+   "note": "Added to any chain; they do not change the image.",
+   "prefix": "p",
+   "items": [
+    {
+     "name": "_punchcard",
+     "call": "._punchcard(a, b, react)",
+     "insert": "._punchcard()",
+     "what": "the punchcard, drawn under its line of code",
+     "params": "the same numbers as on the whole screen",
+     "example": "osc(10)._punchcard()",
+     "thumb": {
+      "code": "osc(10)._punchcard().out()",
+      "wait": 2000
+     }
+    },
+    {
+     "name": "_pianoroll",
+     "call": "._pianoroll(a, b, react)",
+     "insert": "._pianoroll()",
+     "what": "the pianoroll, drawn under its line of code",
+     "params": "the same numbers as on the whole screen",
+     "example": "osc(10)._pianoroll()",
+     "thumb": {
+      "code": "osc(10)._pianoroll().out()",
+      "wait": 2000
+     }
+    },
+    {
+     "name": "_wordfall",
+     "call": "._wordfall(a, b, react)",
+     "insert": "._wordfall()",
+     "what": "the wordfall, drawn under its line of code",
+     "params": "the same numbers as on the whole screen",
+     "example": "osc(10)._wordfall()",
+     "thumb": {
+      "code": "osc(10)._wordfall().out()",
+      "wait": 2000
+     }
+    },
+    {
+     "name": "_pitchwheel",
+     "call": "._pitchwheel(a, b, react)",
+     "insert": "._pitchwheel()",
+     "what": "the pitchwheel, drawn under its line of code",
+     "params": "the same numbers as on the whole screen",
+     "example": "osc(10)._pitchwheel()",
+     "thumb": {
+      "code": "osc(10)._pitchwheel().out()",
+      "wait": 2000
+     }
+    },
+    {
+     "name": "_spiral",
+     "call": "._spiral(a, b, react)",
+     "insert": "._spiral()",
+     "what": "the spiral, drawn under its line of code",
+     "params": "the same numbers as on the whole screen",
+     "example": "osc(10)._spiral()",
+     "thumb": {
+      "code": "osc(10)._spiral().out()",
+      "wait": 2000
+     }
+    },
+    {
+     "name": "_scope",
+     "call": "._scope(a, b, react)",
+     "insert": "._scope()",
+     "what": "the scope, drawn under its line of code",
+     "params": "the same numbers as on the whole screen",
+     "example": "osc(10)._scope()",
+     "thumb": {
+      "code": "osc(10)._scope().out()",
+      "wait": 2000
+     }
+    },
+    {
+     "name": "_spectrum",
+     "call": "._spectrum(a, b, react)",
+     "insert": "._spectrum()",
+     "what": "the spectrum, drawn under its line of code",
+     "params": "the same numbers as on the whole screen",
+     "example": "osc(10)._spectrum()",
+     "thumb": {
+      "code": "osc(10)._spectrum().out()",
+      "wait": 2000
+     }
+    }
+   ]
+  },
+  {
+   "title": "Worlds",
+   "note": "Full-screen. Parameters go from 0 to 1; the last one, react, is how much the sound moves it.",
+   "prefix": "p",
+   "tab": "worlds",
+   "dim": "3d",
+   "items": [
+    {
+     "name": "cave",
+     "call": "cave(crystals, speed, react)",
+     "what": "a flight through a cave of crystals",
+     "params": "crystals few to many · speed slow to fast · react how much the sound moves it",
+     "example": "cave(0.8, 0.2)",
+     "thumb": {
+      "code": "cave().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "archive",
+     "call": "archive(open, speed, react)",
+     "what": "drawers without end; they open with the sound",
+     "params": "open closed to open · speed slow to fast · react how much the sound moves it",
+     "example": "archive(0.8, 0.2)",
+     "thumb": {
+      "code": "archive().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "flood",
+     "call": "flood(waves, speed, react)",
+     "what": "black liquid metal that rises with the bass",
+     "params": "waves wide to small · speed slow to fast · react how much the sound moves it",
+     "example": "flood(0.7, 0.3)",
+     "thumb": {
+      "code": "flood().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "cells",
+     "call": "cells(size, speed, react)",
+     "what": "a flight inside living tissue",
+     "params": "size large to small cells · speed slow to fast · react how much the sound moves it",
+     "example": "cells(0.2, 0.5)",
+     "thumb": {
+      "code": "cells().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "lidar",
+     "call": "lidar(place, speed, react)",
+     "what": "a place scanned as points",
+     "params": "place 0 forest, 0.5 nave, 1 street · speed slow to fast · react how much the sound moves it",
+     "example": "lidar(0.5, 0.4)",
+     "thumb": {
+      "code": "lidar().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "erode",
+     "call": "erode(height, rain, react)",
+     "what": "a landscape slowly eaten by water",
+     "params": "height flat to steep · rain little to a lot · react how much the sound moves it",
+     "example": "erode(0.8)",
+     "thumb": {
+      "code": "erode().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "flock",
+     "call": "flock(spread, speed, react)",
+     "what": "points that swarm like birds",
+     "params": "spread tight to wide · speed slow to fast · react how much the sound moves it",
+     "example": "flock(0.6, 0.5)",
+     "thumb": {
+      "code": "flock().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "datamesh",
+     "call": "datamesh(spread, turn, react)",
+     "what": "your code as a structure in space",
+     "params": "spread tight to wide · turn still to fast · react how much the sound moves it",
+     "example": "datamesh(0.7)",
+     "thumb": {
+      "code": "datamesh().out()",
+      "wait": 3500
+     }
+    }
+   ]
+  },
+  {
+   "title": "Worlds: 2D",
+   "note": "Full-screen. Parameters go from 0 to 1; the last one, react, is how much the sound moves it.",
+   "prefix": "p",
+   "tab": "worlds",
+   "dim": "2d",
+   "items": [
+    {
+     "name": "coraline",
+     "call": "coraline(pattern, speed, react)",
+     "what": "a chemical pattern that keeps growing",
+     "params": "pattern worms to dots · speed slow to fast · react how much the sound moves it",
+     "example": "coraline(0.8)",
+     "thumb": {
+      "code": "coraline().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "fluid",
+     "call": "fluid(swirl, ink, react)",
+     "what": "smoke and ink pushed by the kick",
+     "params": "swirl calm to wild · ink thin to thick · react how much the sound moves it",
+     "example": "fluid(0.8, 0.3)",
+     "thumb": {
+      "code": "fluid().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "index",
+     "call": "index(size, speed, react)",
+     "what": "huge archive cards and numbers",
+     "params": "size large to small · speed still to fast · react how much the sound moves it",
+     "example": "index(0.6, 0.2)",
+     "thumb": {
+      "code": "index().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "redact",
+     "call": "redact(size, speed, react)",
+     "what": "text covered and uncovered by the sound",
+     "params": "size large to small · speed still to fast · react how much the sound moves it",
+     "example": "redact(0.2, 0.3)",
+     "thumb": {
+      "code": "redact().out()",
+      "wait": 3500
+     }
+    }
+   ]
+  },
+  {
+   "title": "Overlays",
+   "note": "Thin and mostly black, to lie over something else: archive().add(reticle()).out()",
+   "prefix": "p",
+   "tab": "overlays",
+   "dim": "2d",
+   "items": [
+    {
+     "name": "reticle",
+     "call": "reticle(scale, flow, react)",
+     "what": "boxes that follow moving targets",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(reticle()).out()",
+     "thumb": {
+      "code": "reticle().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "viewfinder",
+     "call": "viewfinder(scale, flow, react)",
+     "what": "a camera frame with focus points and clock",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(viewfinder()).out()",
+     "thumb": {
+      "code": "viewfinder().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "crosshair",
+     "call": "crosshair(scale, flow, react)",
+     "what": "lines across the screen with coordinates",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(crosshair()).out()",
+     "thumb": {
+      "code": "crosshair().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "callouts",
+     "call": "callouts(scale, flow, react)",
+     "what": "notes pointing at things",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(callouts()).out()",
+     "thumb": {
+      "code": "callouts().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "ruler",
+     "call": "ruler(scale, flow, react)",
+     "what": "rulers on the four sides",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(ruler()).out()",
+     "thumb": {
+      "code": "ruler().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "meters",
+     "call": "meters(scale, flow, react)",
+     "what": "columns of lights on both sides",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(meters()).out()",
+     "thumb": {
+      "code": "meters().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "timecode",
+     "call": "timecode(scale, flow, react)",
+     "what": "a large running clock",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(timecode()).out()",
+     "thumb": {
+      "code": "timecode().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "compass",
+     "call": "compass(scale, flow, react)",
+     "what": "turning rings with degrees",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(compass()).out()",
+     "thumb": {
+      "code": "compass().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "terminal",
+     "call": "terminal(scale, flow, react)",
+     "what": "a log that types itself",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(terminal()).out()",
+     "thumb": {
+      "code": "terminal().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "ticker",
+     "call": "ticker(scale, flow, react)",
+     "what": "lines of words running across",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(ticker()).out()",
+     "thumb": {
+      "code": "ticker().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "plexus",
+     "call": "plexus(scale, flow, react)",
+     "what": "points that join when close",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(plexus()).out()",
+     "thumb": {
+      "code": "plexus().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "raster",
+     "call": "raster(scale, flow, react)",
+     "what": "an old screen with a rolling bar",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(raster()).out()",
+     "thumb": {
+      "code": "raster().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "glitch",
+     "call": "glitch(scale, flow, react)",
+     "what": "blocks of broken picture",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(glitch()).out()",
+     "thumb": {
+      "code": "glitch().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "register",
+     "call": "register(scale, flow, react)",
+     "what": "printer's marks and a grey scale",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(register()).out()",
+     "thumb": {
+      "code": "register().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "panels",
+     "call": "panels(scale, flow, react)",
+     "what": "small frames with numbers",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(panels()).out()",
+     "thumb": {
+      "code": "panels().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "tuner",
+     "call": "tuner(scale, flow, react)",
+     "what": "radio scales with a needle",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "archive().add(tuner()).out()",
+     "thumb": {
+      "code": "tuner().out()",
+      "wait": 3000
+     }
+    }
+   ]
+  },
+  {
+   "title": "Effects: image",
+   "tab": "effects",
+   "note": "For any chain. halftone, dither and ascii go last, before .melt() or .out().",
+   "prefix": "e",
+   "items": [
+    {
+     "name": "halftone",
+     "call": ".halftone(size, soft, react)",
+     "what": "printed dots",
+     "params": "size fine to coarse · soft hard to soft dots · react kicks turn bright dots blue",
+     "example": "chrome().halftone(0.7, 0.4)",
+     "thumb": {
+      "code": "chrome().halftone().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "dither",
+     "call": ".dither(size, levels, react)",
+     "what": "one-bit dots",
+     "params": "size fine to coarse · levels 1 to 4 greys · react kicks turn it blue",
+     "example": "chrome().dither(0.7, 0.4)",
+     "thumb": {
+      "code": "chrome().dither().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "ascii",
+     "call": ".ascii(size, contrast, react)",
+     "what": "written in signs",
+     "params": "size fine to coarse · contrast low to high · react kicks turn it blue",
+     "example": "chrome().ascii(0.7, 0.4)",
+     "thumb": {
+      "code": "chrome().ascii().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "slice",
+     "call": ".slice(count, amount, react)",
+     "what": "strips that jump sideways",
+     "params": "count few to many · amount small to large · react the bass jumps them",
+     "example": "chrome().slice(0.7, 0.4)",
+     "thumb": {
+      "code": "chrome().slice().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "streak",
+     "call": ".streak(amount, length, react)",
+     "what": "pixels pulled into streaks",
+     "params": "amount few to all rows · length short to long · react the bass pulls",
+     "example": "chrome().streak(0.7, 0.4)",
+     "thumb": {
+      "code": "chrome().streak().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "trails",
+     "call": ".trails(length, zoom, react)",
+     "what": "light that stays behind (on o0)",
+     "params": "length short to long · zoom inward to outward · react the bass zooms",
+     "example": "chrome().trails(0.7, 0.4)",
+     "thumb": {
+      "code": "chrome().trails().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "lens",
+     "call": ".lens(count, amount, react)",
+     "what": "glass drops in front of the picture",
+     "params": "count 1 to 9 · amount weak to strong · react they swell on the kicks",
+     "example": "marble().lens(0.8)",
+     "thumb": {
+      "code": "marble().lens().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "shatter",
+     "call": ".shatter(pieces, amount, react)",
+     "what": "breaks the picture into pieces",
+     "params": "pieces large to small · amount weak to strong · react the kick breaks it more",
+     "example": "city().shatter(0.7)",
+     "thumb": {
+      "code": "city().shatter().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "datamosh",
+     "call": ".datamosh(amount, blocks, react)",
+     "what": "melts like a broken video (on o0)",
+     "params": "amount weak to strong · blocks large to small · react the bass pushes the blocks",
+     "example": "galaxy().datamosh(0.8)",
+     "thumb": {
+      "code": "galaxy().datamosh().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "pixelsort",
+     "call": ".pixelsort(length, amount, react, up)",
+     "what": "pixels slide into lines",
+     "params": "length short to long · amount few to all lines · react the bass sorts more · up 0 across, 1 up",
+     "example": "cave().pixelsort(0.8)",
+     "thumb": {
+      "code": "cave().pixelsort().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "depth",
+     "call": ".depth(height, angle, react)",
+     "what": "turns a flat picture into a relief",
+     "params": "height low to high · angle straight to slanted · react the bass raises it",
+     "example": "damask().depth(0.8)",
+     "thumb": {
+      "code": "damask().depth().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "echo",
+     "call": ".echo(time, zoom, react)",
+     "what": "copies that fade in time",
+     "params": "time short to long · zoom same size to larger · react the bass makes them brighter",
+     "example": "butterfly().echo(0.8)",
+     "thumb": {
+      "code": "butterfly().echo().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "track",
+     "call": ".track(count, size, react)",
+     "what": "boxes on the bright parts",
+     "params": "count few to many · size small to large · react the bass widens them, kicks turn some blue",
+     "example": "face().track(0.7)",
+     "thumb": {
+      "code": "face().track().out()",
+      "wait": 3500
+     }
+    },
+    {
+     "name": "cut",
+     "call": ".cut(size, x, y, turn)",
+     "what": "the model alone, no black background",
+     "params": "size 1 as it is, 0.5 half · x left to right, -1 to 1 · y down to up, -1 to 1 · turn 1 = a full turn · lay it on top with .layer()",
+     "example": "archive().layer(amanita().cut(0.6, 0.4, 0))",
+     "thumb": {
+      "code": "archive().layer(amanita().cut(0.9)).out()",
+      "wait": 5500
+     }
+    }
+   ]
+  },
+  {
+   "title": "fungi: 2D",
+   "tab": "fungi",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "threads",
+     "call": "threads(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "threads(0.7, 0.2)",
+     "thumb": {
+      "code": "threads().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "gillwork",
+     "call": "gillwork(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "gillwork(0.7, 0.2)",
+     "thumb": {
+      "code": "gillwork().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "sporeprint",
+     "call": "sporeprint(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "sporeprint(0.7, 0.2)",
+     "thumb": {
+      "code": "sporeprint().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "y2k: 2D",
+   "tab": "y2k",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "pills",
+     "call": "pills(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "pills(0.7, 0.2)",
+     "thumb": {
+      "code": "pills().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "halo",
+     "call": "halo(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "halo(0.7, 0.2)",
+     "thumb": {
+      "code": "halo().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "sparkle",
+     "call": "sparkle(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "sparkle(0.7, 0.2)",
+     "thumb": {
+      "code": "sparkle().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "y2k: 3D",
+   "tab": "y2k",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "nova",
+     "call": "nova(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "nova(0.4, 0.7)",
+     "thumb": {
+      "code": "nova().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "blob",
+     "call": "blob(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "blob(0.4, 0.7)",
+     "thumb": {
+      "code": "blob().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "gel",
+     "call": "gel(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "gel(0.4, 0.7)",
+     "thumb": {
+      "code": "gel().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "butterfly",
+     "call": "butterfly(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "butterfly(0.4, 0.7)",
+     "thumb": {
+      "code": "butterfly().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "disc",
+     "call": "disc(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "disc(0.4, 0.7)",
+     "thumb": {
+      "code": "disc().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "flare",
+     "call": "flare(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "flare(0.4, 0.7)",
+     "thumb": {
+      "code": "flare().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "planet",
+     "call": "planet(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "planet(0.4, 0.7)",
+     "thumb": {
+      "code": "planet().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "cyber: 2D",
+   "tab": "cyber",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "sweep",
+     "call": "sweep(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "sweep(0.7, 0.2)",
+     "thumb": {
+      "code": "sweep().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "digits",
+     "call": "digits(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "digits(0.7, 0.2)",
+     "thumb": {
+      "code": "digits().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "traces",
+     "call": "traces(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "traces(0.7, 0.2)",
+     "thumb": {
+      "code": "traces().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "strips",
+     "call": "strips(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "strips(0.7, 0.2)",
+     "thumb": {
+      "code": "strips().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "hud",
+     "call": "hud(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "hud(0.7, 0.2)",
+     "thumb": {
+      "code": "hud().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "cyber: 3D",
+   "tab": "cyber",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "server",
+     "call": "server(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "server(0.4, 0.7)",
+     "thumb": {
+      "code": "server().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "warp",
+     "call": "warp(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "warp(0.4, 0.7)",
+     "thumb": {
+      "code": "warp().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "face",
+     "call": "face(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "face(0.4, 0.7)",
+     "thumb": {
+      "code": "face().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "spine",
+     "call": "spine(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "spine(0.4, 0.7)",
+     "thumb": {
+      "code": "spine().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "target",
+     "call": "target(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "target(0.4, 0.7)",
+     "thumb": {
+      "code": "target().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "chip",
+     "call": "chip(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "chip(0.4, 0.7)",
+     "thumb": {
+      "code": "chip().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "alien: 2D",
+   "tab": "alien",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "cipher",
+     "call": "cipher(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "cipher(0.7, 0.2)",
+     "thumb": {
+      "code": "cipher().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "pods",
+     "call": "pods(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "pods(0.7, 0.2)",
+     "thumb": {
+      "code": "pods().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "signal",
+     "call": "signal(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "signal(0.7, 0.2)",
+     "thumb": {
+      "code": "signal().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "alien: 3D",
+   "tab": "alien",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "crop",
+     "call": "crop(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "crop(0.4, 0.7)",
+     "thumb": {
+      "code": "crop().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "xeno",
+     "call": "xeno(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "xeno(0.4, 0.7)",
+     "thumb": {
+      "code": "xeno().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "tentacles",
+     "call": "tentacles(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "tentacles(0.4, 0.7)",
+     "thumb": {
+      "code": "tentacles().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "ufo",
+     "call": "ufo(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "ufo(0.4, 0.7)",
+     "thumb": {
+      "code": "ufo().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "world",
+     "call": "world(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "world(0.4, 0.7)",
+     "thumb": {
+      "code": "world().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "history: 2D",
+   "tab": "history",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "meander",
+     "call": "meander(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "meander(0.7, 0.2)",
+     "thumb": {
+      "code": "meander().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "papyrus",
+     "call": "papyrus(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "papyrus(0.7, 0.2)",
+     "thumb": {
+      "code": "papyrus().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "cuneiform",
+     "call": "cuneiform(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "cuneiform(0.7, 0.2)",
+     "thumb": {
+      "code": "cuneiform().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "history: 3D",
+   "tab": "history",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "bust",
+     "call": "bust(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "bust(0.4, 0.7)",
+     "thumb": {
+      "code": "bust().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "column",
+     "call": "column(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "column(0.4, 0.7)",
+     "thumb": {
+      "code": "column().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "coins",
+     "call": "coins(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "coins(0.4, 0.7)",
+     "thumb": {
+      "code": "coins().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "hiero",
+     "call": "hiero(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "hiero(0.4, 0.7)",
+     "thumb": {
+      "code": "hiero().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "amphora",
+     "call": "amphora(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "amphora(0.4, 0.7)",
+     "thumb": {
+      "code": "amphora().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "helmet",
+     "call": "helmet(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "helmet(0.4, 0.7)",
+     "thumb": {
+      "code": "helmet().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "tablet",
+     "call": "tablet(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "tablet(0.4, 0.7)",
+     "thumb": {
+      "code": "tablet().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "maps: 2D",
+   "tab": "maps",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "topo",
+     "call": "topo(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "topo(0.7, 0.2)",
+     "thumb": {
+      "code": "topo().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "streets",
+     "call": "streets(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "streets(0.7, 0.2)",
+     "thumb": {
+      "code": "streets().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "atlas",
+     "call": "atlas(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "atlas(0.7, 0.2)",
+     "thumb": {
+      "code": "atlas().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "maps: 3D",
+   "tab": "maps",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "globe",
+     "call": "globe(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "globe(0.4, 0.7)",
+     "thumb": {
+      "code": "globe().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "terrain",
+     "call": "terrain(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "terrain(0.4, 0.7)",
+     "thumb": {
+      "code": "terrain().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "starmap",
+     "call": "starmap(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "starmap(0.4, 0.7)",
+     "thumb": {
+      "code": "starmap().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "metro",
+     "call": "metro(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "metro(0.4, 0.7)",
+     "thumb": {
+      "code": "metro().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "city",
+     "call": "city(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "city(0.4, 0.7)",
+     "thumb": {
+      "code": "city().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "anatomy: 2D",
+   "tab": "anatomy",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "tissue",
+     "call": "tissue(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "tissue(0.7, 0.2)",
+     "thumb": {
+      "code": "tissue().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "vessels",
+     "call": "vessels(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "vessels(0.7, 0.2)",
+     "thumb": {
+      "code": "vessels().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "ecg",
+     "call": "ecg(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "ecg(0.7, 0.2)",
+     "thumb": {
+      "code": "ecg().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "anatomy: 3D",
+   "tab": "anatomy",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "heart",
+     "call": "heart(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "heart(0.4, 0.7)",
+     "thumb": {
+      "code": "heart().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "brain",
+     "call": "brain(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "brain(0.4, 0.7)",
+     "thumb": {
+      "code": "brain().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "ribs",
+     "call": "ribs(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "ribs(0.4, 0.7)",
+     "thumb": {
+      "code": "ribs().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "eyeball",
+     "call": "eyeball(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "eyeball(0.4, 0.7)",
+     "thumb": {
+      "code": "eyeball().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "nerves",
+     "call": "nerves(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "nerves(0.4, 0.7)",
+     "thumb": {
+      "code": "nerves().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "insects: 2D",
+   "tab": "insects",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "wings",
+     "call": "wings(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "wings(0.7, 0.2)",
+     "thumb": {
+      "code": "wings().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "comb",
+     "call": "comb(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "comb(0.7, 0.2)",
+     "thumb": {
+      "code": "comb().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "ants",
+     "call": "ants(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "ants(0.7, 0.2)",
+     "thumb": {
+      "code": "ants().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "insects: 3D",
+   "tab": "insects",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "moth",
+     "call": "moth(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "moth(0.4, 0.7)",
+     "thumb": {
+      "code": "moth().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "beetle",
+     "call": "beetle(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "beetle(0.4, 0.7)",
+     "thumb": {
+      "code": "beetle().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "flies",
+     "call": "flies(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "flies(0.4, 0.7)",
+     "thumb": {
+      "code": "flies().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "cobweb",
+     "call": "cobweb(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "cobweb(0.4, 0.7)",
+     "thumb": {
+      "code": "cobweb().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "hive",
+     "call": "hive(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "hive(0.4, 0.7)",
+     "thumb": {
+      "code": "hive().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "sea: 2D",
+   "tab": "sea",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "scales",
+     "call": "scales(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "scales(0.7, 0.2)",
+     "thumb": {
+      "code": "scales().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "tide",
+     "call": "tide(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "tide(0.7, 0.2)",
+     "thumb": {
+      "code": "tide().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "bubbles",
+     "call": "bubbles(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "bubbles(0.7, 0.2)",
+     "thumb": {
+      "code": "bubbles().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "sea: 3D",
+   "tab": "sea",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "jelly",
+     "call": "jelly(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "jelly(0.4, 0.7)",
+     "thumb": {
+      "code": "jelly().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "angler",
+     "call": "angler(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "angler(0.4, 0.7)",
+     "thumb": {
+      "code": "angler().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "nautilus",
+     "call": "nautilus(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "nautilus(0.4, 0.7)",
+     "thumb": {
+      "code": "nautilus().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "sonar",
+     "call": "sonar(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "sonar(0.4, 0.7)",
+     "thumb": {
+      "code": "sonar().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "whale",
+     "call": "whale(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "whale(0.4, 0.7)",
+     "thumb": {
+      "code": "whale().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "minerals: 2D",
+   "tab": "minerals",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "agate",
+     "call": "agate(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "agate(0.7, 0.2)",
+     "thumb": {
+      "code": "agate().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "facets",
+     "call": "facets(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "facets(0.7, 0.2)",
+     "thumb": {
+      "code": "facets().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "minerals: 3D",
+   "tab": "minerals",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "crystal",
+     "call": "crystal(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "crystal(0.4, 0.7)",
+     "thumb": {
+      "code": "crystal().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "geode",
+     "call": "geode(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "geode(0.4, 0.7)",
+     "thumb": {
+      "code": "geode().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "meteor",
+     "call": "meteor(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "meteor(0.4, 0.7)",
+     "thumb": {
+      "code": "meteor().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "machines: 2D",
+   "tab": "machines",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "blueprint",
+     "call": "blueprint(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "blueprint(0.7, 0.2)",
+     "thumb": {
+      "code": "blueprint().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "cogs",
+     "call": "cogs(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "cogs(0.7, 0.2)",
+     "thumb": {
+      "code": "cogs().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "rivets",
+     "call": "rivets(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "rivets(0.7, 0.2)",
+     "thumb": {
+      "code": "rivets().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "machines: 3D",
+   "tab": "machines",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "gears",
+     "call": "gears(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "gears(0.4, 0.7)",
+     "thumb": {
+      "code": "gears().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "clock",
+     "call": "clock(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "clock(0.4, 0.7)",
+     "thumb": {
+      "code": "clock().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "engine",
+     "call": "engine(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "engine(0.4, 0.7)",
+     "thumb": {
+      "code": "engine().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "turbine",
+     "call": "turbine(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "turbine(0.4, 0.7)",
+     "thumb": {
+      "code": "turbine().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "space: 2D",
+   "tab": "space",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "starfield",
+     "call": "starfield(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "starfield(0.7, 0.2)",
+     "thumb": {
+      "code": "starfield().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "startrail",
+     "call": "startrail(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "startrail(0.7, 0.2)",
+     "thumb": {
+      "code": "startrail().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "craters",
+     "call": "craters(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "craters(0.7, 0.2)",
+     "thumb": {
+      "code": "craters().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "space: 3D",
+   "tab": "space",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "blackhole",
+     "call": "blackhole(arms, size, react)",
+     "what": "3D",
+     "params": "arms loose to tight · size of the turn speed · react how much the sound moves it",
+     "example": "blackhole(0.8, 0.3)",
+     "thumb": {
+      "code": "blackhole().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "satellite",
+     "call": "satellite(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "satellite(0.4, 0.7)",
+     "thumb": {
+      "code": "satellite().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "lunar",
+     "call": "lunar(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "lunar(0.4, 0.7)",
+     "thumb": {
+      "code": "lunar().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "rocket",
+     "call": "rocket(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "rocket(0.4, 0.7)",
+     "thumb": {
+      "code": "rocket().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "esoteric: 2D",
+   "tab": "esoteric",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "arcana",
+     "call": "arcana(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "arcana(0.7, 0.2)",
+     "thumb": {
+      "code": "arcana().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "orrery",
+     "call": "orrery(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "orrery(0.7, 0.2)",
+     "thumb": {
+      "code": "orrery().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "esoteric: 3D",
+   "tab": "esoteric",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "oracle",
+     "call": "oracle(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "oracle(0.4, 0.7)",
+     "thumb": {
+      "code": "oracle().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "candles",
+     "call": "candles(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "candles(0.4, 0.7)",
+     "thumb": {
+      "code": "candles().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "planchette",
+     "call": "planchette(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "planchette(0.4, 0.7)",
+     "thumb": {
+      "code": "planchette().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "brutalist: 2D",
+   "tab": "brutalist",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "facade",
+     "call": "facade(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "facade(0.7, 0.2)",
+     "thumb": {
+      "code": "facade().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "plan",
+     "call": "plan(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "plan(0.7, 0.2)",
+     "thumb": {
+      "code": "plan().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "formwork",
+     "call": "formwork(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "formwork(0.7, 0.2)",
+     "thumb": {
+      "code": "formwork().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "brutalist: 3D",
+   "tab": "brutalist",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "blocks",
+     "call": "blocks(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "blocks(0.4, 0.7)",
+     "thumb": {
+      "code": "blocks().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "stairs",
+     "call": "stairs(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "stairs(0.4, 0.7)",
+     "thumb": {
+      "code": "stairs().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "corridor",
+     "call": "corridor(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "corridor(0.4, 0.7)",
+     "thumb": {
+      "code": "corridor().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "baroque: 2D",
+   "tab": "baroque",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "damask",
+     "call": "damask(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "damask(0.7, 0.2)",
+     "thumb": {
+      "code": "damask().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "lace",
+     "call": "lace(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "lace(0.7, 0.2)",
+     "thumb": {
+      "code": "lace().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "engrave",
+     "call": "engrave(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "engrave(0.7, 0.2)",
+     "thumb": {
+      "code": "engrave().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "baroque: 3D",
+   "tab": "baroque",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "frame",
+     "call": "frame(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "frame(0.4, 0.7)",
+     "thumb": {
+      "code": "frame().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "drapery",
+     "call": "drapery(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "drapery(0.4, 0.7)",
+     "thumb": {
+      "code": "drapery().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "angel",
+     "call": "angel(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "angel(0.4, 0.7)",
+     "thumb": {
+      "code": "angel().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "chandelier",
+     "call": "chandelier(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "chandelier(0.4, 0.7)",
+     "thumb": {
+      "code": "chandelier().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "botanical: 2D",
+   "tab": "botanical",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "leaves",
+     "call": "leaves(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "leaves(0.7, 0.2)",
+     "thumb": {
+      "code": "leaves().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "pollen",
+     "call": "pollen(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "pollen(0.7, 0.2)",
+     "thumb": {
+      "code": "pollen().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "botanical: 3D",
+   "tab": "botanical",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "flytrap",
+     "call": "flytrap(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "flytrap(0.4, 0.7)",
+     "thumb": {
+      "code": "flytrap().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "orchid",
+     "call": "orchid(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "orchid(0.4, 0.7)",
+     "thumb": {
+      "code": "orchid().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "roots",
+     "call": "roots(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "roots(0.4, 0.7)",
+     "thumb": {
+      "code": "roots().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "fern",
+     "call": "fern(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "fern(0.4, 0.7)",
+     "thumb": {
+      "code": "fern().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "seeds",
+     "call": "seeds(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "seeds(0.4, 0.7)",
+     "thumb": {
+      "code": "seeds().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "metal: 2D",
+   "tab": "metal",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "thorns",
+     "call": "thorns(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "thorns(0.7, 0.2)",
+     "thumb": {
+      "code": "thorns().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "chainmail",
+     "call": "chainmail(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "chainmail(0.7, 0.2)",
+     "thumb": {
+      "code": "chainmail().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "litany",
+     "call": "litany(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "litany(0.7, 0.2)",
+     "thumb": {
+      "code": "litany().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "metal: 3D",
+   "tab": "metal",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "spikes",
+     "call": "spikes(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "spikes(0.4, 0.7)",
+     "thumb": {
+      "code": "spikes().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "chains",
+     "call": "chains(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "chains(0.4, 0.7)",
+     "thumb": {
+      "code": "chains().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "tribal",
+     "call": "tribal(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "tribal(0.4, 0.7)",
+     "thumb": {
+      "code": "tribal().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "word",
+     "call": "word('text', spread, skin, react)",
+     "insert": "word('fungi')",
+     "what": "any text in 3D blackletter",
+     "params": "text in quotes · spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "word('nox', 0, 0.7)",
+     "thumb": {
+      "code": "word().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "rave: 2D",
+   "tab": "rave",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "leds",
+     "call": "leds(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "leds(0.7, 0.2)",
+     "thumb": {
+      "code": "leds().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "beams",
+     "call": "beams(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "beams(0.7, 0.2)",
+     "thumb": {
+      "code": "beams().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "interference",
+     "call": "interference(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "interference(0.7, 0.2)",
+     "thumb": {
+      "code": "interference().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "rave: 3D",
+   "tab": "rave",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "lasers",
+     "call": "lasers(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "lasers(0.4, 0.7)",
+     "thumb": {
+      "code": "lasers().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "strobe",
+     "call": "strobe(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "strobe(0.4, 0.7)",
+     "thumb": {
+      "code": "strobe().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "speakers",
+     "call": "speakers(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "speakers(0.4, 0.7)",
+     "thumb": {
+      "code": "speakers().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "smoke",
+     "call": "smoke(width, swirl, react)",
+     "what": "3D",
+     "params": "width of the source · swirl · react how much the sound moves it",
+     "example": "smoke(0.8, 0.3)",
+     "thumb": {
+      "code": "smoke().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "disco",
+     "call": "disco(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "disco(0.4, 0.7)",
+     "thumb": {
+      "code": "disco().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "archive: 2D",
+   "tab": "archive",
+   "dim": "2d",
+   "note": "Flat, full-screen, light lines on black, for layering with .add(), .layer() or .mask().",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "ledger",
+     "call": "ledger(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "ledger(0.7, 0.2)",
+     "thumb": {
+      "code": "ledger().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "film",
+     "call": "film(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "film(0.7, 0.2)",
+     "thumb": {
+      "code": "film().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "scratches",
+     "call": "scratches(scale, flow, react)",
+     "what": "flat, full-screen",
+     "params": "scale large to fine · flow still to fast · react how much the sound moves it",
+     "example": "scratches(0.7, 0.2)",
+     "thumb": {
+      "code": "scratches().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "archive: 3D",
+   "tab": "archive",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "microfilm",
+     "call": "microfilm(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "microfilm(0.4, 0.7)",
+     "thumb": {
+      "code": "microfilm().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "cards",
+     "call": "cards(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "cards(0.4, 0.7)",
+     "thumb": {
+      "code": "cards().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "drawers",
+     "call": "drawers(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "drawers(0.4, 0.7)",
+     "thumb": {
+      "code": "drawers().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "xray",
+     "call": "xray(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "xray(0.4, 0.7)",
+     "thumb": {
+      "code": "xray().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "patterns: 3D",
+   "tab": "patterns",
+   "dim": "3d",
+   "note": "Built in the browser. Kicks turn parts blue, the bands move parts, the arrow keys turn it.",
+   "prefix": "p",
+   "vibe": 1,
+   "items": [
+    {
+     "name": "menger",
+     "call": "menger(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "menger(0.4, 0.7)",
+     "thumb": {
+      "code": "menger().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "gyroid",
+     "call": "gyroid(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "gyroid(0.4, 0.7)",
+     "thumb": {
+      "code": "gyroid().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "hilbert",
+     "call": "hilbert(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "hilbert(0.4, 0.7)",
+     "thumb": {
+      "code": "hilbert().out()",
+      "wait": 2500
+     }
+    },
+    {
+     "name": "lattice",
+     "call": "lattice(spread, skin, react)",
+     "what": "3D",
+     "params": "spread whole to apart · skin 0 stone, 0.35 chrome, 0.7 x-ray, 1 particles · react how much the sound moves it",
+     "example": "lattice(0.4, 0.7)",
+     "thumb": {
+      "code": "lattice().out()",
+      "wait": 2500
+     }
+    }
+   ]
+  },
+  {
+   "title": "Libraries: blending",
+   "tab": "libraries",
+   "note": "From hyper-hydra by geikha, GPL-3 (vendor/hydra-libs).",
+   "prefix": "l",
+   "items": [
+    {
+     "name": "screen",
+     "call": ".screen(image, amount)",
+     "what": "lightens, like two projectors",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".screen(o1, 0.7)",
+     "thumb": {
+      "code": "agate().screen(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".screen(o1)"
+    },
+    {
+     "name": "overlay",
+     "call": ".overlay(image, amount)",
+     "what": "more contrast",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".overlay(o1, 0.7)",
+     "thumb": {
+      "code": "agate().overlay(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".overlay(o1)"
+    },
+    {
+     "name": "softLight",
+     "call": ".softLight(image, amount)",
+     "what": "soft contrast",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".softLight(o1, 0.7)",
+     "thumb": {
+      "code": "agate().softLight(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".softLight(o1)"
+    },
+    {
+     "name": "hardLight",
+     "call": ".hardLight(image, amount)",
+     "what": "strong contrast",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".hardLight(o1, 0.7)",
+     "thumb": {
+      "code": "agate().hardLight(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".hardLight(o1)"
+    },
+    {
+     "name": "colorDodge",
+     "call": ".colorDodge(image, amount)",
+     "what": "burns out the bright parts",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".colorDodge(o1, 0.7)",
+     "thumb": {
+      "code": "agate().colorDodge(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".colorDodge(o1)"
+    },
+    {
+     "name": "colorBurn",
+     "call": ".colorBurn(image, amount)",
+     "what": "deepens the dark parts",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".colorBurn(o1, 0.7)",
+     "thumb": {
+      "code": "agate().colorBurn(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".colorBurn(o1)"
+    },
+    {
+     "name": "linearBurn",
+     "call": ".linearBurn(image, amount)",
+     "what": "darker",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".linearBurn(o1, 0.7)",
+     "thumb": {
+      "code": "agate().linearBurn(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".linearBurn(o1)"
+    },
+    {
+     "name": "linearDodge",
+     "call": ".linearDodge(image, amount)",
+     "what": "adds",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".linearDodge(o1, 0.7)",
+     "thumb": {
+      "code": "agate().linearDodge(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".linearDodge(o1)"
+    },
+    {
+     "name": "linearLight",
+     "call": ".linearLight(image, amount)",
+     "what": "adds and burns",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".linearLight(o1, 0.7)",
+     "thumb": {
+      "code": "agate().linearLight(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".linearLight(o1)"
+    },
+    {
+     "name": "vividLight",
+     "call": ".vividLight(image, amount)",
+     "what": "burns and dodges",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".vividLight(o1, 0.7)",
+     "thumb": {
+      "code": "agate().vividLight(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".vividLight(o1)"
+    },
+    {
+     "name": "pinLight",
+     "call": ".pinLight(image, amount)",
+     "what": "replaces bright and dark",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".pinLight(o1, 0.7)",
+     "thumb": {
+      "code": "agate().pinLight(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".pinLight(o1)"
+    },
+    {
+     "name": "hardMix",
+     "call": ".hardMix(image, amount)",
+     "what": "pure black and white",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".hardMix(o1, 0.7)",
+     "thumb": {
+      "code": "agate().hardMix(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".hardMix(o1)"
+    },
+    {
+     "name": "lighten",
+     "call": ".lighten(image, amount)",
+     "what": "keeps the brighter",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".lighten(o1, 0.7)",
+     "thumb": {
+      "code": "agate().lighten(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".lighten(o1)"
+    },
+    {
+     "name": "darken",
+     "call": ".darken(image, amount)",
+     "what": "keeps the darker",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".darken(o1, 0.7)",
+     "thumb": {
+      "code": "agate().darken(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".darken(o1)"
+    },
+    {
+     "name": "multiply",
+     "call": ".multiply(image, amount)",
+     "what": "darkens",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".multiply(o1, 0.7)",
+     "thumb": {
+      "code": "agate().multiply(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".multiply(o1)"
+    },
+    {
+     "name": "divide",
+     "call": ".divide(image, amount)",
+     "what": "divides",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".divide(o1, 0.7)",
+     "thumb": {
+      "code": "agate().divide(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".divide(o1)"
+    },
+    {
+     "name": "subtract",
+     "call": ".subtract(image, amount)",
+     "what": "takes away",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".subtract(o1, 0.7)",
+     "thumb": {
+      "code": "agate().subtract(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".subtract(o1)"
+    },
+    {
+     "name": "difference",
+     "call": ".difference(image, amount)",
+     "what": "the difference",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".difference(o1, 0.7)",
+     "thumb": {
+      "code": "agate().difference(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".difference(o1)"
+    },
+    {
+     "name": "exclusion",
+     "call": ".exclusion(image, amount)",
+     "what": "a softer difference",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".exclusion(o1, 0.7)",
+     "thumb": {
+      "code": "agate().exclusion(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".exclusion(o1)"
+    },
+    {
+     "name": "negation",
+     "call": ".negation(image, amount)",
+     "what": "inverted difference",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".negation(o1, 0.7)",
+     "thumb": {
+      "code": "agate().negation(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".negation(o1)"
+    },
+    {
+     "name": "reflect",
+     "call": ".reflect(image, amount)",
+     "what": "shines",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".reflect(o1, 0.7)",
+     "thumb": {
+      "code": "agate().reflect(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".reflect(o1)"
+    },
+    {
+     "name": "average",
+     "call": ".average(image, amount)",
+     "what": "half and half",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".average(o1, 0.7)",
+     "thumb": {
+      "code": "agate().average(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".average(o1)"
+    },
+    {
+     "name": "add2",
+     "call": ".add2(image, amount)",
+     "what": "adds, stops at white",
+     "params": "image a second image · amount 0 none to 1 full",
+     "example": ".add2(o1, 0.7)",
+     "thumb": {
+      "code": "agate().add2(orrery()).out()",
+      "wait": 3000
+     },
+     "insert": ".add2(o1)"
+    }
+   ]
+  },
+  {
+   "title": "Libraries: mirrors",
+   "tab": "libraries",
+   "note": "From hyper-hydra by geikha, GPL-3 (vendor/hydra-libs).",
+   "prefix": "l",
+   "items": [
+    {
+     "name": "mirrorX",
+     "call": ".mirrorX(position, coverage)",
+     "what": "left and right",
+     "params": "position where the mirror is · coverage how much is mirrored",
+     "example": ".mirrorX(0.1)",
+     "thumb": {
+      "code": "heart().mirrorX().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "mirrorY",
+     "call": ".mirrorY(position, coverage)",
+     "what": "top and bottom",
+     "params": "position where the mirror is · coverage how much is mirrored",
+     "example": ".mirrorY(0.1)",
+     "thumb": {
+      "code": "heart().mirrorY().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "mirrorX2",
+     "call": ".mirrorX2(position, coverage)",
+     "what": "the other half",
+     "params": "position where the mirror is · coverage how much is mirrored",
+     "example": ".mirrorX2(0.1)",
+     "thumb": {
+      "code": "heart().mirrorX2().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "mirrorY2",
+     "call": ".mirrorY2(position, coverage)",
+     "what": "the other half",
+     "params": "position where the mirror is · coverage how much is mirrored",
+     "example": ".mirrorY2(0.1)",
+     "thumb": {
+      "code": "heart().mirrorY2().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "mirrorWrap",
+     "call": ".mirrorWrap()",
+     "what": "repeats as mirrors",
+     "params": "no parameters",
+     "example": ".scale(0.5).mirrorWrap()",
+     "thumb": {
+      "code": "heart().scale(0.5).mirrorWrap().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "inversion",
+     "call": ".inversion()",
+     "what": "turned inside out",
+     "params": "no parameters",
+     "example": ".inversion()",
+     "thumb": {
+      "code": "tissue().inversion().out()",
+      "wait": 3000
+     }
+    }
+   ]
+  },
+  {
+   "title": "Libraries: filters",
+   "tab": "libraries",
+   "note": "From hyper-hydra by geikha, GPL-3 (vendor/hydra-libs). They go after an image.",
+   "prefix": "l",
+   "items": [
+    {
+     "name": "sharpen",
+     "call": ".sharpen(amount, size, strength)",
+     "what": "sharper",
+     "params": "amount how much · size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".sharpen()",
+     "thumb": {
+      "code": "angel().sharpen().out()",
+      "wait": 3000
+     },
+     "insert": ".sharpen()"
+    },
+    {
+     "name": "sharpenMore",
+     "call": ".sharpenMore(amount, size, strength)",
+     "what": "much sharper",
+     "params": "amount how much · size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".sharpenMore()",
+     "thumb": {
+      "code": "angel().sharpenMore().out()",
+      "wait": 3000
+     },
+     "insert": ".sharpenMore()"
+    },
+    {
+     "name": "lineSharpen",
+     "call": ".lineSharpen(amount, size, strength)",
+     "what": "sharper lines",
+     "params": "amount how much · size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".lineSharpen()",
+     "thumb": {
+      "code": "angel().lineSharpen().out()",
+      "wait": 3000
+     },
+     "insert": ".lineSharpen()"
+    },
+    {
+     "name": "emboss",
+     "call": ".emboss(amount, size, strength)",
+     "what": "pressed metal",
+     "params": "amount how much · size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".emboss()",
+     "thumb": {
+      "code": "angel().emboss().out()",
+      "wait": 3000
+     },
+     "insert": ".emboss()"
+    },
+    {
+     "name": "edge",
+     "call": ".edge(size, strength)",
+     "what": "only the edges",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".edge()",
+     "thumb": {
+      "code": "angel().edge().out()",
+      "wait": 3000
+     },
+     "insert": ".edge()"
+    },
+    {
+     "name": "sobelX",
+     "call": ".sobelX(size, strength)",
+     "what": "upright edges",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".sobelX()",
+     "thumb": {
+      "code": "angel().sobelX().out()",
+      "wait": 3000
+     },
+     "insert": ".sobelX()"
+    },
+    {
+     "name": "sobelY",
+     "call": ".sobelY(size, strength)",
+     "what": "level edges",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".sobelY()",
+     "thumb": {
+      "code": "angel().sobelY().out()",
+      "wait": 3000
+     },
+     "insert": ".sobelY()"
+    },
+    {
+     "name": "sobelDiagonal",
+     "call": ".sobelDiagonal(size, strength)",
+     "what": "slanted edges",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".sobelDiagonal()",
+     "thumb": {
+      "code": "angel().sobelDiagonal().out()",
+      "wait": 3000
+     },
+     "insert": ".sobelDiagonal()"
+    },
+    {
+     "name": "prewittX",
+     "call": ".prewittX(size, strength)",
+     "what": "soft upright edges",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".prewittX()",
+     "thumb": {
+      "code": "angel().prewittX().out()",
+      "wait": 3000
+     },
+     "insert": ".prewittX()"
+    },
+    {
+     "name": "prewittY",
+     "call": ".prewittY(size, strength)",
+     "what": "soft level edges",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".prewittY()",
+     "thumb": {
+      "code": "angel().prewittY().out()",
+      "wait": 3000
+     },
+     "insert": ".prewittY()"
+    },
+    {
+     "name": "boxBlur",
+     "call": ".boxBlur(size, strength)",
+     "what": "blurred",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".boxBlur()",
+     "thumb": {
+      "code": "angel().boxBlur().out()",
+      "wait": 3000
+     },
+     "insert": ".boxBlur()"
+    },
+    {
+     "name": "blur5",
+     "call": ".blur5(size, strength)",
+     "what": "more blurred",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".blur5()",
+     "thumb": {
+      "code": "angel().blur5().out()",
+      "wait": 3000
+     },
+     "insert": ".blur5()"
+    },
+    {
+     "name": "blur7",
+     "call": ".blur7(size, strength)",
+     "what": "very blurred",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".blur7()",
+     "thumb": {
+      "code": "angel().blur7().out()",
+      "wait": 3000
+     },
+     "insert": ".blur7()"
+    },
+    {
+     "name": "horizontalBlur",
+     "call": ".horizontalBlur(size, strength)",
+     "what": "blurred sideways",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".horizontalBlur()",
+     "thumb": {
+      "code": "angel().horizontalBlur().out()",
+      "wait": 3000
+     },
+     "insert": ".horizontalBlur()"
+    },
+    {
+     "name": "verticalBlur",
+     "call": ".verticalBlur(size, strength)",
+     "what": "blurred up and down",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".verticalBlur()",
+     "thumb": {
+      "code": "angel().verticalBlur().out()",
+      "wait": 3000
+     },
+     "insert": ".verticalBlur()"
+    },
+    {
+     "name": "diagonalBlur",
+     "call": ".diagonalBlur(size, strength)",
+     "what": "blurred at a slant",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".diagonalBlur()",
+     "thumb": {
+      "code": "angel().diagonalBlur().out()",
+      "wait": 3000
+     },
+     "insert": ".diagonalBlur()"
+    },
+    {
+     "name": "lineBlur",
+     "call": ".lineBlur(size, strength)",
+     "what": "blurred lines",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".lineBlur()",
+     "thumb": {
+      "code": "angel().lineBlur().out()",
+      "wait": 3000
+     },
+     "insert": ".lineBlur()"
+    },
+    {
+     "name": "blur",
+     "what": "a little blurred",
+     "thumb": {
+      "wait": 3000,
+      "code": "angel().blur().out()"
+     },
+     "call": ".blur(size, strength)",
+     "params": "size how far it looks, 1 is normal · strength 1 is normal",
+     "example": ".blur()",
+     "insert": ".blur()"
+    }
+   ]
+  },
+  {
+   "title": "Libraries: colour and code",
+   "tab": "libraries",
+   "note": "From hyper-hydra by geikha, GPL-3 (vendor/hydra-libs).",
+   "prefix": "l",
+   "items": [
+    {
+     "name": "lookupX",
+     "call": ".lookupX(o1)",
+     "what": "takes its colours from an output",
+     "params": "o1 the output with the colours",
+     "example": ".lookupX(o1)",
+     "thumb": {
+      "code": "osc(6, 0, 1.4).color(0.6, 0.6, 1).out(o1)\n\nagate().lookupX(o1).out()",
+      "wait": 3000
+     },
+     "insert": ".lookupX(o1)"
+    },
+    {
+     "name": "glsl",
+     "call": "glsl('...')",
+     "what": "an image from your own GLSL",
+     "params": "code ends in a vec4",
+     "example": "glsl('vec4(_st, 1.0, 1.0)')",
+     "thumb": {
+      "code": "glsl('vec4(vec3(sin(_st.x * 60.0) * sin(_st.y * 40.0)), 1.0)').out()",
+      "wait": 3000
+     }
+    }
+   ]
+  },
+  {
+   "title": "Libraries: shapes",
+   "tab": "libraries",
+   "note": "From hydra-antlia by geikha, GPL-3 (vendor/hydra-libs).",
+   "prefix": "l",
+   "items": [
+    {
+     "name": "circle",
+     "call": "circle(size, smooth)",
+     "what": "a round circle",
+     "params": "size small to large · smooth hard to soft edge",
+     "example": "circle(0.5)",
+     "thumb": {
+      "code": "circle().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "square",
+     "call": "square(size, smooth)",
+     "what": "a true square",
+     "params": "size small to large · smooth hard to soft edge",
+     "example": "square(0.5)",
+     "thumb": {
+      "code": "square().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "triangle",
+     "call": "triangle(size, smooth)",
+     "what": "a triangle",
+     "params": "size small to large · smooth hard to soft edge",
+     "example": "triangle(0.5)",
+     "thumb": {
+      "code": "triangle().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "rectangle",
+     "call": "rectangle(size, smooth)",
+     "what": "a rectangle",
+     "params": "size small to large · smooth hard to soft edge",
+     "example": "rectangle(0.5)",
+     "thumb": {
+      "code": "rectangle().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "horiz",
+     "call": "horiz(size, smooth)",
+     "what": "a level bar",
+     "params": "size small to large · smooth hard to soft edge",
+     "example": "horiz(0.5)",
+     "thumb": {
+      "code": "horiz().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "vert",
+     "call": "vert(size, smooth)",
+     "what": "an upright bar",
+     "params": "size small to large · smooth hard to soft edge",
+     "example": "vert(0.5)",
+     "thumb": {
+      "code": "vert().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "leftdiag",
+     "call": "leftdiag(size, smooth)",
+     "what": "a slanted bar",
+     "params": "size small to large · smooth hard to soft edge",
+     "example": "leftdiag(0.5)",
+     "thumb": {
+      "code": "leftdiag().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "rightdiag",
+     "call": "rightdiag(size, smooth)",
+     "what": "a slanted bar",
+     "params": "size small to large · smooth hard to soft edge",
+     "example": "rightdiag(0.5)",
+     "thumb": {
+      "code": "rightdiag().out()",
+      "wait": 3000
+     }
+    },
+    {
+     "name": "quad",
+     "call": "quad(i)",
+     "what": "one quarter of the screen",
+     "params": "i 0 to 3: which quarter",
+     "example": "quad(2)",
+     "thumb": {
+      "code": "quad(1).out()",
+      "wait": 3000
+     }
+    }
+   ]
+  }
+ ]
+}

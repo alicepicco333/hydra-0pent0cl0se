@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="app/0pent0cl0se.svg" type="image/svg+xml">
+<title>Hydra 0pent0cl0se projector</title>
+<style>
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url('vendor/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 700; src: url('vendor/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: fill; background: #000; }
+  /* the code, as on the laptop: one dark band per line */
+  #code {
+    position: fixed; inset: 0; margin: 0; padding: 20px 24px; overflow: hidden;
+    font: 400 clamp(16px, 1.4vw, 32px)/1.4 'JetBrains Mono', monospace; color: #D5D6DB;
+    font-variant-ligatures: none; white-space: pre-wrap; pointer-events: none;
+  }
+  #code span { background: rgba(14, 14, 16, 0.88); padding: 0.04em 0; }
+  #code .c { color: #B4B5BB; font-style: normal; }
+  #code[hidden] { display: none; }
+  #dim, #black { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  #dim { transition: opacity 0.4s; }
+  #black { transition-property: opacity; transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  #hint {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    font: 12px 'JetBrains Mono', monospace; color: #D5D6DB; background: rgba(14, 14, 16, 0.9);
+    padding: 6px 12px; border-left: 3px solid #1A1AFF; transition: opacity 0.6s;
+  }
+</style>
+</head>
+<body>
+<video id="v" autoplay muted playsinline></video>
+<pre id="code" hidden></pre>
+<div id="dim"></div>
+<div id="black"></div>
+<div id="hint">drag this window to the projector, then double-click for fullscreen</div>
+<script>
+  // Driven by the kit window (app/live.js): it hands over the canvas stream, the code and the blackout.
+  ;(() => {
+    const v = document.getElementById('v')
+    const code = document.getElementById('code')
+    const dim = document.getElementById('dim')
+    const black = document.getElementById('black')
+    const hint = document.getElementById('hint')
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    const line = l => {
+      const i = l.indexOf('//')
+      return i < 0 ? `<span>${esc(l) || ' '}</span>` : `<span>${esc(l.slice(0, i))}<i class="c">${esc(l.slice(i))}</i></span>`
+    }
+    window.__proj = {
+      setStream (stream) { v.srcObject = stream; v.play().catch(() => {}) },
+      setCode (text, show) { code.innerHTML = String(text).split('\n').map(line).join('\n'); code.hidden = !show },
+      setBlack (on, seconds) { black.style.transitionDuration = (seconds || 0) + 's'; black.style.opacity = on ? 1 : 0 },
+      setDim (opacity) { dim.style.opacity = opacity }
+    }
+    document.addEventListener('dblclick', () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+      else document.documentElement.requestFullscreen().catch(() => {})
+    })
+    setTimeout(() => { hint.style.opacity = 0 }, 5000)
+    document.addEventListener('mousemove', () => { hint.style.opacity = 1; clearTimeout(window.__h); window.__h = setTimeout(() => { hint.style.opacity = 0 }, 2500) })
+    if (window.opener && window.opener.__fungal && window.opener.__fungal.projectorReady) window.opener.__fungal.projectorReady(window)
+  })()
+</script>
+</body>
+</html>
