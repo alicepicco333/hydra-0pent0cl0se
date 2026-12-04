@@ -431,7 +431,7 @@
   }
 
   F.live = {
-    quantDelay, waiting,
+    quantDelay, waiting, flag: setFlag, hasSnap: n => Object.prototype.hasOwnProperty.call(allSnaps(), n),
     toggleProjectorCode () { if (!projOk()) return false; projCode = !projCode; pushCode(); return true },
     renderAll,
     beat, getStream, beatPos, midiState, midi,

@@ -92,14 +92,19 @@
   // drop(0.3).kaleid() is a chain, not a whole run: the brackets after the word must close only at the end
   const balanced = s => { let d = 0; for (const c of s) { if (c === '(') d++; else if (c === ')' && --d < 0) return false } return d === 0 }
   const before = F.preprocess
-  F.preprocess = (code, from) => {
+  function wordLines (code) {
     const lines = code.split('\n')
     const next = i => { for (let k = i + 1; k < lines.length; k++) if (lines[k].trim()) return lines[k].trim(); return '' }
-    code = lines.map((line, i) => {
+    return lines.map((line, i) => {
       const m = /^(\s*)([a-z][a-z0-9_]*)\s*(?:\((.*)\))?\s*;?\s*(\/\/.*)?$/.exec(line)
       if (!m || !S.list[m[2]] || next(i).startsWith('.') || !balanced(m[3] || '')) return line
       return `${m[1]}play(${JSON.stringify(m[2])}${m[3] && m[3].trim() ? ', ' + m[3] : ''})`
     }).join('\n')
+  }
+  S.lines = wordLines
+  S.codeOf = codeOf
+  F.preprocess = (code, from) => {
+    code = wordLines(code)
     return before ? before(code, from) : code
   }
 
@@ -198,10 +203,14 @@
         s.type = 'range'; s.min = 0; s.max = Math.max(1, Math.abs(p.def) * 2); s.step = 'any'
         s.value = v.panel[p.name] !== undefined ? v.panel[p.name] : p.def
         out.textContent = (+s.value).toFixed(2)
+        const label = sk.word + ' $' + p.name
+        const setTo = x => { v.panel[p.name] = x * s.max; s.value = v.panel[p.name]; out.textContent = (+s.value).toFixed(2) }
+        if (F.live && F.live.bind) F.live.bind(label, setTo)
         s.addEventListener('input', () => { v.panel[p.name] = +s.value; out.textContent = (+s.value).toFixed(2) })
         s.addEventListener('dblclick', () => { delete v.panel[p.name]; s.value = p.def; out.textContent = (+p.def).toFixed(2) })
         s.title = 'double-click: back to ' + p.def
-        if (F.live && F.live.learn) { s.addEventListener('contextmenu', e => { e.preventDefault(); F.live.learn(x => { s.value = x * s.max; s.dispatchEvent(new Event('input')) }, '$' + p.name) }) }
+        s.title += '; right-click: follow a MIDI knob'
+        if (F.live && F.live.learn) s.addEventListener('contextmenu', e => { e.preventDefault(); F.live.learn(setTo, label) })
         l.append(h('span', null, '$' + p.name), s, out)
         box.append(l)
       }

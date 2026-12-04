@@ -583,3 +583,35 @@ html.view-only #render-grid { display: none !important; }
 #media .m-params { display: grid; gap: 4px; padding: 4px 0 8px 16px; }
 #media .m-params label { display: grid; grid-template-columns: 110px 1fr 50px; gap: 8px; align-items: center; }
 #media .m-val { text-align: right; color: var(--dim); }
+
+
+/* prep editor, variations, macro knobs, autopilot (app/perform.js) */
+#prep, #mutate, #macros, #autopilot { font: 12px/1.45 var(--mono); color: var(--grey); font-variant-ligatures: none; }
+#prep { position: fixed; right: var(--gap); bottom: var(--gap); z-index: 5; width: min(440px, calc(100vw - var(--gap) * 2)); background: rgba(14, 14, 16, 0.96); border: 1px solid var(--hair); }
+#prep[hidden], #mutate[hidden], #macros[hidden], #autopilot[hidden] { display: none; }
+#prep button, #mutate button { font: inherit; color: var(--grey); background: var(--line-bg); border: 1px solid var(--hair); border-radius: 0; padding: 2px 8px; cursor: pointer; }
+#prep button:hover, #mutate button:hover { border-color: var(--grey); }
+#prep button:focus-visible, #mutate button:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 1px; }
+#prep .p-go, #mutate .p-go { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+#prep .p-bar, #mutate .p-bar { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--hair); background: var(--ink); }
+#prep .p-bar b, #mutate .p-bar b { font-weight: 400; letter-spacing: 0.06em; }
+.p-dim { color: var(--dim); }
+#prep .p-close, #mutate .p-close { margin-left: auto; }
+#prep .p-ed .CodeMirror { height: auto; max-height: 30vh; font: 13px/1.45 var(--mono); background: transparent; }
+#prep .p-ed .CodeMirror-scroll { max-height: 30vh; }
+#prep .p-view { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-top: 1px solid var(--hair); }
+#prep .p-msg { padding: 4px 8px; color: var(--dim); }
+.p-bad { color: #ff8a8a !important; }
+#mutate { position: fixed; inset: var(--gap); z-index: 6; overflow: auto; background: rgba(14, 14, 16, 0.97); border: 1px solid var(--hair); }
+#mutate .mu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 10px; }
+#mutate .mu-cell { margin: 0; }
+#mutate .mu-cell canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--hair); }
+#mutate figcaption { display: flex; gap: 8px; align-items: center; padding-top: 6px; }
+#macros { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); z-index: 4; display: flex; gap: 10px; padding: 6px 10px; background: rgba(14, 14, 16, 0.9); border: 1px solid var(--hair); }
+html.code-hidden #macros, html.code-hidden #prep { display: none; }
+#macros label { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--dim); }
+#macros input { width: 64px; accent-color: var(--blue); }
+#autopilot { position: fixed; left: var(--gap); bottom: var(--gap); z-index: 4; padding: 2px 8px; color: var(--dim); background: rgba(14, 14, 16, 0.9); border: 1px solid var(--hair); }
+#autopilot.on { color: var(--on-blue); background: var(--blue); border-color: var(--blue); }
+@media (prefers-reduced-motion: no-preference) { #autopilot.on { animation: ap-pulse 2.4s ease-in-out infinite; } }
+@keyframes ap-pulse { 50% { opacity: 0.6; } }

@@ -466,6 +466,7 @@
   const startEl = $('#start')
   function onKey (e) {
     if (e.isComposing) return
+    if (F.onKeyFirst && F.onKeyFirst(e)) return            // app/perform.js: the prep editor and scene keys
     // Firefox shows its menu bar on a lone Alt tap; keep the keyboard on the page during a set
     if (e.key === 'Alt') { e.preventDefault(); return }
     const ctrl = isMac ? e.metaKey : e.ctrlKey
