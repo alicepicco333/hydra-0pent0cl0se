@@ -31,7 +31,7 @@
     ['md', '.modulate(noise(${3}), ${0.1})', 'warp the image with noise'],
     ['ml', '.melt().out()', 'dissolve in, to the screen']
   ]
-  const KEY = 'fungal-set.snippets'
+  const KEY = '0pent0cl0se.snippets'
   let own = {}
   try { own = JSON.parse(localStorage.getItem(KEY) || 'null') || {} } catch (e) { own = {} }
   const table = () => {

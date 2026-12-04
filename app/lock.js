@@ -7,8 +7,8 @@
   let locked = false
   const say = t => { if (F.report) F.report(t) }
   const ask = (what, beacon) => beacon
-    ? navigator.sendBeacon('/__' + what)
-    : fetch('/__' + what, { method: 'POST' }).then(async r => { if (!r.ok) throw new Error(await r.text()) })
+    ? navigator.sendBeacon('/__' + what + '?t=' + (F.api.tokenNow() || ''))
+    : F.api.post('/__' + what)
 
   async function lock () {
     if (locked) return

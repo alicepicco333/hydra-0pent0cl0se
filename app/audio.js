@@ -8,7 +8,7 @@
 
   const RAW = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
   const PREFERRED = /scarlett|focusrite/i
-  const INPUT_KEY = 'fungal-set.input'
+  const INPUT_KEY = '0pent0cl0se.input'
   const AUDIO_EXT = /\.(mp3|wav|ogg|oga|opus|m4a|aac|flac|webm|aif|aiff)$/i
 
   const storage = {
@@ -444,7 +444,7 @@
   }
 
   // the panel's settings are remembered in this browser
-  const FFT_KEY = 'fungal-set.fft.v2'        // v2: 12-bin defaults (older saved 4-bin settings are not read)
+  const FFT_KEY = '0pent0cl0se.fft.v2'        // v2: 12-bin defaults (older saved 4-bin settings are not read)
   let ready = false
   let saveTimer = null
   const save = () => { saveTimer = null; storage.set(FFT_KEY, JSON.stringify({ cutoff: a.cutoff, scale: a.scale, smooth: a.smooth, calm: a.calm, bins: a.bins.length })) }

@@ -293,7 +293,7 @@
   }
 
   // ---------- snapshots ----------
-  const SNAP_KEY = 'fungal-set.snaps'
+  const SNAP_KEY = '0pent0cl0se.snaps'
   const allSnaps = () => store.get(SNAP_KEY) || {}
   const showSnaps = () => { if (F.cheats && F.cheats.setSnaps) F.cheats.setSnaps(allSnaps()) }
   function snap (name) {

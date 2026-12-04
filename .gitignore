@@ -3,3 +3,19 @@ test/shots/
 *.log
 .claude/
 references/
+
+# your own files and the server's state: never in the repository
+.state/
+trash/
+sketches/*
+!sketches/README.md
+footage/*
+!footage/README.md
+images/*
+!images/README.md
+models/*
+!models/README.md
+sounds/*
+!sounds/README.md
+browser-profile/
+dist/

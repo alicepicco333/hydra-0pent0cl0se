@@ -6,7 +6,7 @@
   const cm = F.cm
   // name -> [family, how much larger it needs to be to read as well as the normal one]
   const FONTS = { mono: [null, 1], gothic: ['code-gothic', 1.25], fraktur: ['code-fraktur', 1.25], pirata: ['code-pirata', 1.3], grenze: ['code-grenze', 1.2], rocker: ['code-rocker', 1.1], jacquard: ['code-jacquard', 1.35], jacquarda: ['code-jacquarda', 1.4], uncial: ['code-uncial', 1.05], medieval: ['code-medieval', 1.1], pixel: ['code-pixel', 1.25], major: ['code-major', 0.95], space: ['code-space', 1], syne: ['code-syne', 1.05] }
-  const KEY = 'fungal-set.font'
+  const KEY = '0pent0cl0se.font'
   let now = 'mono'
   function font (name) {
     const list = Object.keys(FONTS)

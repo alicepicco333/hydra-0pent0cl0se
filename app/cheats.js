@@ -11,7 +11,7 @@
     ['F8', 'next font'], ['F7', 'suggestions on / off'], ['F9', 'fullscreen lock, Esc out'], ['Ctrl+Shift+H', 'hide code'], [".accent('red')", 'accent of one element'], ['calm', 'sound panel: softer reactions'], ['Alt+arrows', 'turn the 3D (code hidden: arrows)'], ['F6', 'which model the arrows turn'], ['Alt+Home', 'centre the 3D'], ['Ctrl+S', 'save']]
   const WORDS = ['slider()', 'pick(1, 2, 3)', 'toggle(0)', '() => a.fft[0]', '() => mic.low', '() => mic.mid', '() => mic.high', '() => mic.kick', '() => mic.grown', 'fit(slider(), 1, 100)', 'pulse()', 'phase(8)', '.melt()', 'meltTime = 3', 'blackout(3)', 'projector()', 'three().out()', 'timer()', 'rec()', 'shot()', 'res(1)', 'limiter(false)', 'library()']
   const TABS = ['keys', 'functions', 'worlds', 'overlays', 'fungi', 'diagrams', 'cyber', 'esoteric', 'patterns', 'gothic', 'medieval', 'particles', 'y2k', 'alien', 'history', 'maps', 'anatomy', 'insects', 'sea', 'minerals', 'machines', 'space', 'brutalist', 'baroque', 'botanical', 'metal', 'rave', 'archive', 'libraries', 'strudel', 'footage', 'effects', 'fonts']
-  const KEY = 'fungal-set.cheats'
+  const KEY = '0pent0cl0se.cheats'
   const load = () => { try { return JSON.parse(window.localStorage.getItem(KEY)) || {} } catch (e) { return {} } }
   const save = () => { try { window.localStorage.setItem(KEY, JSON.stringify({ tab: state.tab })) } catch (e) { /* private mode */ } }
   const state = { open: false, tab: load().tab }

@@ -5,7 +5,7 @@
 ;(() => {
   'use strict'
   const F = window.__fungal || {}
-  const KEY = 'fungal-set.accent', BLUE = '#1a1aff'
+  const KEY = '0pent0cl0se.accent', BLUE = '#1a1aff'
   // base = the colour; mid, hi = a little lighter; w = how far each channel is from dark; the 255 lists are for p5
   const A = F.accent = { hex: BLUE, css: '#3d3dff', base: [0, 0, 0], mid: [0, 0, 0], hi: [0, 0, 0], w: [0, 0, 0], base255: [0, 0, 0], hi255: [0, 0, 0] }
   const listeners = []

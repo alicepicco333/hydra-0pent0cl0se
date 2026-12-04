@@ -1,53 +1,148 @@
-// Hydra 0pent0cl0se static server. Zero dependencies, Node 22+.
-//   node server.mjs          serve this folder on http://127.0.0.1:5190 (or the next free port up to 5199)
-//   node server.mjs --open   same, then open the page in Firefox (default browser if Firefox is not found)
+// Hydra 0pent0cl0se local server. Zero dependencies, Node 22+. It only ever talks to this computer.
+//   node server.mjs                     serve this folder on http://127.0.0.1:5290 (or the next free port up to 5299)
+//   node server.mjs --open              same, then open the page (Chrome or Edge, else Firefox, else the default browser)
+//   node server.mjs --open --firefox    open it in Firefox
+//   node server.mjs --open --portable   the browser keeps its settings next to this folder (for a USB stick)
+//
+// Security (SECURITY.md):
+//   - listens on 127.0.0.1 only, and every request must be addressed to it by name (stops DNS rebinding);
+//   - pages get a Content Security Policy: nothing is loaded from, or sent to, another site;
+//   - anything that writes (add, rename, remove, approve, lock) needs this page's own origin and a token made at
+//     launch, which other sites cannot read;
+//   - your files (sketches, footage, images, models, sounds) are served as data, never as pages;
+//   - the libraries in vendor/ must match their fingerprints in vendor/CHECKSUMS.txt, or they are not served.
 import http from 'node:http'
 import fs from 'node:fs'
+import fsp from 'node:fs/promises'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const HOST = '127.0.0.1'
-const PORTS = [5190, 5191, 5192, 5193, 5194, 5195, 5196, 5197, 5198, 5199]
-const ID = 'Hydra 0pent0cl0se ' + ROOT          // answered on /__fungal-set so a second launch can find the first
+const PORTS = [5290, 5291, 5292, 5293, 5294, 5295, 5296, 5297, 5298, 5299]
+const ID = 'Hydra 0pent0cl0se ' + crypto.createHash('sha256').update(ROOT).digest('hex').slice(0, 16)   // never the path
+const TOKEN = crypto.randomBytes(24).toString('hex')
+const MAX_UPLOAD = Number(process.env.OPENTOCLOSE_MAX_MB || 2048) * 1024 * 1024
+let PORT = 0
 
 const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.md': 'text/plain; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.woff2': 'font/woff2',
-  '.png': 'image/png',
-  '.webp': 'image/webp', '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.pdf': 'application/pdf',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
-  '.mp3': 'audio/mpeg',
-  '.wav': 'audio/wav',
-  '.ogg': 'audio/ogg',
-  '.m4a': 'audio/mp4',
-  '.webm': 'video/webm',
-  '.ogv': 'video/ogg',
-  '.mp4': 'video/mp4',
-  '.m4v': 'video/mp4',
-  '.mov': 'video/quicktime'
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.md': 'text/plain; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.pdf': 'application/pdf', '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.oga': 'audio/ogg',
+  '.opus': 'audio/ogg', '.flac': 'audio/flac', '.m4a': 'audio/mp4', '.webm': 'video/webm', '.ogv': 'video/ogg',
+  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.obj': 'text/plain; charset=utf-8',
+  '.stl': 'application/octet-stream'
 }
 
-function send (res, code, text) {
-  res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' })
+// ---------- your files ----------
+// kind: [folder, extensions]. A file's kind comes from its extension.
+const KINDS = {
+  sketch: ['sketches', ['.js', '.txt']],
+  video: ['footage', ['.mp4', '.webm', '.m4v', '.mov', '.ogv']],
+  image: ['images', ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']],
+  model: ['models', ['.obj', '.stl']],
+  sound: ['sounds', ['.wav', '.mp3', '.ogg', '.oga', '.opus', '.flac', '.m4a']]
+}
+const USER_DIRS = new Set(Object.values(KINDS).map(k => k[0]).concat('trash'))
+const kindOf = ext => Object.keys(KINDS).find(k => KINDS[k][1].includes(ext))
+const STATE = path.join(ROOT, '.state')                       // dot folder: never served
+const UNTRUSTED = path.join(STATE, 'untrusted.json')           // sketches added through the page and not approved yet
+for (const [dir] of Object.values(KINDS)) fs.mkdirSync(path.join(ROOT, dir), { recursive: true })
+fs.mkdirSync(STATE, { recursive: true })
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return d } }
+const untrusted = new Set(readJson(UNTRUSTED, []))
+const saveUntrusted = () => fs.writeFileSync(UNTRUSTED, JSON.stringify([...untrusted], null, 1))
+
+// a name the page can use as a word: a-z, 0-9 and _, starting with a letter, 40 characters at most
+const RESERVED_WIN = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/
+function cleanWord (s) {
+  let w = String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+  if (!/^[a-z]/.test(w)) w = 'x' + w
+  w = w.slice(0, 40).replace(/_+$/, '')
+  if (RESERVED_WIN.test(w)) w += '_'
+  return w || 'x'
+}
+function freeName (dir, word, ext) {
+  for (let i = 1; i < 1000; i++) {
+    const name = (i === 1 ? word : word + i) + ext
+    if (!fs.existsSync(path.join(dir, name))) return name
+  }
+  throw new Error('too many files with this name')
+}
+function listMedia () {
+  const out = {}
+  for (const [kind, [dir, exts]] of Object.entries(KINDS)) {
+    const full = path.join(ROOT, dir)
+    out[kind] = fs.readdirSync(full, { withFileTypes: true })
+      .filter(d => d.isFile() && exts.includes(path.extname(d.name).toLowerCase()) && !d.name.startsWith('.'))
+      .map(d => {
+        const st = fs.statSync(path.join(full, d.name)), rel = dir + '/' + d.name
+        return { file: rel, word: cleanWord(path.basename(d.name, path.extname(d.name))), size: st.size, at: st.mtimeMs, trusted: kind !== 'sketch' || !untrusted.has(rel) }
+      })
+      .sort((a, b) => a.word.localeCompare(b.word))
+  }
+  return out
+}
+// a file named by the page: one of your folders, a clean name, an allowed extension
+function userFile (rel) {
+  const parts = String(rel || '').split('/')
+  if (parts.length !== 2) return null
+  const [dir, name] = parts, ext = path.extname(name).toLowerCase(), kind = kindOf(ext)
+  if (!kind || KINDS[kind][0] !== dir || !/^[A-Za-z0-9_][A-Za-z0-9_ .-]{0,80}$/.test(name) || name.includes('..')) return null
+  return { dir, name, ext, full: path.join(ROOT, dir, name) }
+}
+
+// ---------- fingerprints of the libraries ----------
+const badVendor = new Set()
+{
+  const list = path.join(ROOT, 'vendor', 'CHECKSUMS.txt')
+  const text = fs.existsSync(list) ? fs.readFileSync(list, 'utf8') : ''
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^([0-9a-f]{64})\s+\*?(.+)$/.exec(line.trim())
+    if (!m) continue
+    const rel = m[2].replace(/\\/g, '/')
+    let real = 'missing'
+    try { real = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex') } catch { /* missing */ }
+    if (real !== m[1]) badVendor.add(rel)
+  }
+}
+
+// ---------- headers ----------
+const CSP_PAGE = [
+  "default-src 'self'", "script-src 'self' 'unsafe-eval'", "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:", "media-src 'self' blob: mediastream:", "font-src 'self' data:",
+  "connect-src 'self'", "worker-src 'self' blob:", "frame-src 'self'", "child-src 'self' blob:",
+  "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self'"
+].join('; ')
+// the preview box for sketches that are not approved yet: an origin of its own, no network, no storage
+const CSP_SANDBOX = [
+  'sandbox allow-scripts', "default-src 'none'", "script-src 'self' 'unsafe-eval'", "style-src 'unsafe-inline'",
+  "img-src 'self' data: blob:", "connect-src 'none'", "frame-ancestors 'self'"
+].join('; ')
+// your own files: data only, never a page that runs
+const CSP_DATA = "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'"
+
+function send (res, code, text, type = 'text/plain; charset=utf-8') {
+  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
   res.end(text)
 }
+const json = (res, obj, code = 200) => send(res, code, JSON.stringify(obj), 'application/json; charset=utf-8')
 
-// F9 in the kit: lock.ps1 holds back the keys that leave the browser, until Esc (Windows only)
+// every request must be addressed to this server by name, so another site cannot point its own name at it
+const hostOk = req => req.headers.host === `${HOST}:${PORT}` || req.headers.host === `localhost:${PORT}`
+// private reads: only from this page (browsers say where a request comes from)
+const sameSite = req => !req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin'
+// writes: this page's origin, and the token
+const writeOk = (req, url) => req.headers.origin === 'http://' + req.headers.host && (req.headers['x-token'] === TOKEN || (url.pathname === '/__unlock' && url.searchParams.get('t') === TOKEN)) && sameSite(req)   // sendBeacon (unlock as the page closes) cannot set a header
+
+// ---------- F9 lock (Windows only): lock.ps1 holds back the keys that leave the browser, until Esc ----------
 let locker = null
-let waiting = null                                         // the answer to the page's lock request
-function warm () {                                         // started with the page, so that F9 is immediate
+let waiting = null
+function warm () {
   if (process.platform !== 'win32' || locker) return
   const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'lock.ps1')]
   if (process.env.FUNGAL_LOCK_DRY) args.push('-Dry')
@@ -74,32 +169,151 @@ function lock (res) {
   locker.stdin.write('lock\n')
 }
 
-const server = http.createServer((req, res) => {
-  if (req.method === 'POST' && (req.url === '/__lock' || req.url === '/__unlock')) {
-    if (req.headers.origin !== 'http://' + req.headers.host || !/^127\.0\.0\.1:\d+$/.test(req.headers.host)) return send(res, 403, 'forbidden')   // only this page
-    if (req.url === '/__lock') return lock(res)
-    unlock()
-    return send(res, 200, 'unlocked')
+// ---------- live updates: the page hears when a file is added, changed or removed ----------
+const listeners = new Set()
+let pending = null
+function changed () {
+  clearTimeout(pending)
+  pending = setTimeout(() => { for (const r of listeners) r.write('data: changed\n\n') }, 150)
+}
+for (const [dir] of Object.values(KINDS)) { try { fs.watch(path.join(ROOT, dir), changed) } catch { /* no watching here */ } }
+setInterval(() => { for (const r of listeners) r.write(': keep\n\n') }, 20000).unref()
+
+// ---------- writes ----------
+async function readBody (req, limit = 1e6) {
+  let n = 0; const parts = []
+  for await (const c of req) { n += c.length; if (n > limit) throw new Error('too large'); parts.push(c) }
+  return JSON.parse(Buffer.concat(parts).toString('utf8') || '{}')
+}
+async function upload (req, res, q) {
+  const given = String(q.get('name') || ''), ext = path.extname(given).toLowerCase(), kind = kindOf(ext)
+  if (!kind) return send(res, 415, `files ending in ${ext || '(nothing)'} cannot be added`)
+  const size = Number(req.headers['content-length'])
+  if (!(size > 0)) return send(res, 411, 'the size of the file is missing')
+  if (size > MAX_UPLOAD) return send(res, 413, `the file is larger than ${Math.round(MAX_UPLOAD / 1048576)} MB`)
+  const dir = path.join(ROOT, KINDS[kind][0])
+  try { const s = await fsp.statfs(dir); if (s.bavail * s.bsize < size + 512 * 1048576) return send(res, 507, 'not enough free space on the disk') } catch { /* statfs not available */ }
+  const word = cleanWord(path.basename(given, path.extname(given)))
+  const tmp = path.join(STATE, 'upload-' + crypto.randomBytes(8).toString('hex'))
+  let n = 0
+  try {
+    await new Promise((resolve, reject) => {
+      const out = fs.createWriteStream(tmp, { flags: 'wx' })
+      req.on('data', c => { n += c.length; if (n > size) { req.destroy(); reject(new Error('the file is larger than it said')) } })
+      req.on('error', reject); req.on('aborted', () => reject(new Error('the upload stopped'))); out.on('error', reject); out.on('finish', resolve)
+      req.pipe(out)
+    })
+    if (n !== size) throw new Error('the upload stopped before the end')
+    const name = freeName(dir, word, ext)
+    await fsp.rename(tmp, path.join(dir, name))
+    const rel = KINDS[kind][0] + '/' + name
+    if (kind === 'sketch') { untrusted.add(rel); saveUntrusted() }     // code added through the page waits for approval
+    changed()
+    return json(res, { file: rel, word: path.basename(name, ext), kind, trusted: kind !== 'sketch' })
+  } catch (e) {
+    fsp.rm(tmp, { force: true }).catch(() => {})
+    return send(res, 400, e.message || 'the upload failed')
+  }
+}
+async function act (req, res, what) {
+  let body
+  try { body = await readBody(req) } catch { return send(res, 400, 'bad request') }
+  const f = userFile(body.file)
+  if (!f || !fs.existsSync(f.full)) return send(res, 404, 'no such file')
+  const rel = f.dir + '/' + f.name
+  if (what === 'trust') { untrusted.delete(rel); saveUntrusted(); changed(); return json(res, { file: rel, trusted: true }) }
+  if (what === 'remove') {                                     // never deleted at once: moved to trash/
+    const trash = path.join(ROOT, 'trash'); fs.mkdirSync(trash, { recursive: true })
+    const to = freeName(trash, cleanWord(path.basename(f.name, f.ext)), f.ext)
+    await fsp.rename(f.full, path.join(trash, to)); untrusted.delete(rel); saveUntrusted(); changed()
+    return json(res, { file: rel, trash: 'trash/' + to })
+  }
+  if (what === 'rename') {
+    const name = freeName(path.join(ROOT, f.dir), cleanWord(body.word), f.ext)
+    await fsp.rename(f.full, path.join(ROOT, f.dir, name))
+    const to = f.dir + '/' + name
+    if (untrusted.delete(rel)) { untrusted.add(to); saveUntrusted() }
+    changed()
+    return json(res, { file: to, word: path.basename(name, f.ext) })
+  }
+  return send(res, 404, 'not found')
+}
+async function newSketch (req, res) {                          // made in the page by you (mutate, the prep editor): trusted
+  let body
+  try { body = await readBody(req, 200000) } catch { return send(res, 400, 'bad request') }
+  const code = String(body.code || '')
+  if (!code.trim()) return send(res, 400, 'empty')
+  const dir = path.join(ROOT, 'sketches'), name = freeName(dir, cleanWord(body.word || 'sketch'), '.js')
+  await fsp.writeFile(path.join(dir, name), code, { flag: 'wx' })
+  changed()
+  return json(res, { file: 'sketches/' + name, word: path.basename(name, '.js'), trusted: true })
+}
+
+// ---------- requests ----------
+const server = http.createServer(async (req, res) => {
+  if (!hostOk(req)) return send(res, 403, 'forbidden')
+  let url
+  try { url = new URL(req.url, 'http://x') } catch { return send(res, 400, 'bad request') }
+  const route = url.pathname
+
+  if (req.method === 'POST') {
+    if (!writeOk(req, url)) return send(res, 403, 'forbidden')
+    try {
+      if (route === '/__lock') return lock(res)
+      if (route === '/__unlock') { unlock(); return send(res, 200, 'unlocked') }
+      if (route === '/__upload') return await upload(req, res, url.searchParams)
+      if (route === '/__new') return await newSketch(req, res)
+      if (route === '/__trust') return await act(req, res, 'trust')
+      if (route === '/__remove') return await act(req, res, 'remove')
+      if (route === '/__rename') return await act(req, res, 'rename')
+    } catch (e) { return send(res, 500, e.message || 'failed') }
+    return send(res, 404, 'not found')
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'method not allowed')
+
+  if (route === '/__0pent0cl0se') return send(res, 200, ID)
+  if (route.startsWith('/__')) {
+    if (!sameSite(req)) return send(res, 403, 'forbidden')
+    if (route === '/__token') return send(res, 200, TOKEN)
+    if (route === '/__media') return json(res, listMedia())
+    if (route === '/__health') return json(res, { vendor: [...badVendor], maxUpload: MAX_UPLOAD })
+    if (route === '/__events') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
+      res.write(': hello\n\n'); listeners.add(res); req.on('close', () => listeners.delete(res))
+      return
+    }
+    return send(res, 404, 'not found')
+  }
+
   let rel
-  try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname) } catch { return send(res, 400, 'bad request') }
-  if (rel === '/__fungal-set') return send(res, 200, ID)
+  try { rel = decodeURIComponent(route) } catch { return send(res, 400, 'bad request') }
   if (rel.includes('\0')) return send(res, 400, 'bad request')
   if (rel.endsWith('/')) rel += 'index.html'
   if (rel === '/index.html') warm()
-  // no dotfiles or dot folders (.git, .claude)
+  // no dotfiles or dot folders (.git, .state, .claude)
   if (rel.split(/[\\/]/).some(part => part.startsWith('.') && part !== '')) return send(res, 404, 'not found')
   const file = path.resolve(ROOT, '.' + path.sep + rel)
   if (file !== ROOT && !file.startsWith(ROOT + path.sep)) return send(res, 403, 'forbidden')
+  const relRoot = path.relative(ROOT, file).split(path.sep).join('/')
+  const top = relRoot.split('/')[0], ext = path.extname(file).toLowerCase()
+  const isUser = USER_DIRS.has(top)
+  if (isUser && (!TYPES[ext] || ['.html', '.mjs', '.css'].includes(ext))) return send(res, 404, 'not found')
+  if (badVendor.has(relRoot)) return send(res, 500, `${relRoot} does not match its fingerprint in vendor/CHECKSUMS.txt: it was changed, so it is not used`)
 
   fs.stat(file, (err, st) => {
-    if (err || !st.isFile()) return send(res, 404, 'not found')   // directories are never listed
+    if (err || !st.isFile()) return send(res, 404, 'not found')   // folders are never listed
     const headers = {
-      'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
+      // sketches and models are read as text by the page, never run as scripts by the browser
+      'Content-Type': isUser && ['.js', '.txt', '.obj'].includes(ext) ? 'text/plain; charset=utf-8' : (TYPES[ext] || 'application/octet-stream'),
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
       'Accept-Ranges': 'bytes'
+    }
+    if (isUser) headers['Content-Security-Policy'] = CSP_DATA
+    else if (ext === '.html') {
+      headers['Content-Security-Policy'] = relRoot === 'sandbox.html' ? CSP_SANDBOX : CSP_PAGE
+      headers['X-Frame-Options'] = 'SAMEORIGIN'
     }
     let start = 0, end = st.size - 1, code = 200
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '')
@@ -124,7 +338,7 @@ const server = http.createServer((req, res) => {
 // Is a Hydra 0pent0cl0se server for this same folder already answering on this port?
 function probe (port) {
   return new Promise(resolve => {
-    const r = http.get({ host: HOST, port, path: '/__fungal-set', timeout: 800 }, res => {
+    const r = http.get({ host: HOST, port, path: '/__0pent0cl0se', timeout: 800 }, res => {
       let body = ''
       res.on('data', d => { body += d })
       res.on('end', () => resolve(body === ID))
@@ -144,56 +358,75 @@ function listen (port) {
   })
 }
 
-// Firefox first: classic installs, then the Microsoft Store app alias, then the default browser.
+// ---------- the browser ----------
+const exists = p => { try { fs.lstatSync(p); return true } catch { return false } }
+function chromiumPath () {
+  const env = process.env
+  if (process.platform === 'win32') {
+    const dirs = [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA].filter(Boolean)
+    for (const p of [['Google', 'Chrome', 'Application', 'chrome.exe'], ['Microsoft', 'Edge', 'Application', 'msedge.exe']]) {
+      for (const d of dirs) { const f = path.join(d, ...p); if (exists(f)) return f }
+    }
+    return null
+  }
+  const list = process.platform === 'darwin'
+    ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge', '/Applications/Chromium.app/Contents/MacOS/Chromium']
+    : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', '/usr/bin/microsoft-edge']
+  return list.find(exists) || null
+}
 function firefoxPath () {
   const env = process.env
-  const candidates = [
+  const candidates = process.platform === 'win32' ? [
     env.ProgramFiles && path.join(env.ProgramFiles, 'Mozilla Firefox', 'firefox.exe'),
     env['ProgramFiles(x86)'] && path.join(env['ProgramFiles(x86)'], 'Mozilla Firefox', 'firefox.exe'),
     env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Mozilla Firefox', 'firefox.exe'),
-    env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Microsoft', 'WindowsApps', 'firefox.exe')   // Store Firefox
-  ].filter(Boolean)
-  return candidates.find(p => { try { fs.lstatSync(p); return true } catch { return false } })
+    env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Microsoft', 'WindowsApps', 'firefox.exe')
+  ] : ['/Applications/Firefox.app/Contents/MacOS/firefox', '/usr/bin/firefox', '/snap/bin/firefox']
+  return candidates.filter(Boolean).find(exists)
 }
-
-// --fast: Chrome on the strong graphics card, with a profile of its own (the flag only works in a fresh browser)
-function fastPath () {
-  const env = process.env, dirs = [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA].filter(Boolean)
-  for (const d of dirs) { const p = path.join(d, 'Google', 'Chrome', 'Application', 'chrome.exe'); if (fs.existsSync(p)) return p }
-  return null
-}
-
 function openBrowser (url) {
-  const fast = process.argv.includes('--fast') && process.platform === 'win32' && fastPath()
-  if (fast) {
-    const profile = path.join(process.env.LOCALAPPDATA, 'fungal-set-browser')
-    const args = ['--force_high_performance_gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`, '--start-maximized', url]
-    if (process.env.FUNGAL_OPEN_DRY) { console.log('  (dry run) ' + fast + ' ' + args.join(' ')); return path.basename(fast) }
-    spawn(fast, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
-    return path.basename(fast)
-  }
-  if (process.platform !== 'win32') {
-    const cmd = process.platform === 'darwin' ? 'open' : 'xdg-open'
-    spawn(cmd, [url], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
-    return 'default browser'
+  const dry = process.env.FUNGAL_OPEN_DRY
+  const portable = process.argv.includes('--portable')
+  const chrome = !process.argv.includes('--firefox') && chromiumPath()
+  if (chrome) {
+    // a profile of its own (the flags below only work in a fresh browser); on a USB stick it stays on the stick
+    const home = process.env.LOCALAPPDATA || process.env.HOME || ROOT
+    const profile = portable ? path.join(ROOT, '..', 'browser-profile') : path.join(home, '0pent0cl0se-browser')
+    const args = ['--force_high_performance_gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`, '--start-maximized',
+      // long sets: never slow the page down when it is covered or in the background
+      '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', url]
+    if (dry) { console.log('  (dry run) ' + chrome + ' ' + args.join(' ')); return path.basename(chrome) }
+    spawn(chrome, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
+    return path.basename(chrome)
   }
   const ff = firefoxPath()
-  // `start "" "<exe>" <url>` goes through ShellExecute, which also launches Store app aliases.
+  if (process.platform !== 'win32') {
+    const [cmd, args] = ff ? [ff, [url]] : [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]]
+    if (!dry) spawn(cmd, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
+    return ff ? 'Firefox' : 'default browser'
+  }
   const line = ff ? `start "" "${ff}" ${url}` : `start "" ${url}`
-  if (process.env.FUNGAL_OPEN_DRY) { console.log('  (dry run) cmd.exe /d /c ' + line); return ff ? 'Firefox' : 'default browser' }
+  if (dry) { console.log('  (dry run) cmd.exe /d /c ' + line); return ff ? 'Firefox' : 'default browser' }
   spawn('cmd.exe', ['/d', '/c', line], { detached: true, stdio: 'ignore', windowsVerbatimArguments: true, windowsHide: true })
     .on('error', () => {}).unref()
   return ff ? 'Firefox' : 'default browser'
 }
 
 const wantOpen = process.argv.includes('--open')
+if (badVendor.size) {
+  console.log('')
+  console.log('  WARNING: these libraries do not match their fingerprints and will not be used:')
+  for (const f of badVendor) console.log('    ' + f)
+  console.log('  Put the original files back (vendor/LICENSES.md says where they come from).')
+}
 for (const port of PORTS) {
   try {
     await listen(port)
+    PORT = port
     const url = `http://${HOST}:${port}/`
     console.log('')
     console.log('  Hydra 0pent0cl0se is running at ' + url)
-    if (port !== PORTS[0]) console.log('  (port 5190 was busy: code saved in the browser on :5190 is not visible on :' + port + ')')
+    if (port !== PORTS[0]) console.log('  (port 5290 was busy: code saved in the browser on :5290 is not visible on :' + port + ')')
     if (wantOpen) console.log('  opening in ' + openBrowser(url))
     console.log('')
     console.log('  close this window to stop')
@@ -210,7 +443,7 @@ for (const port of PORTS) {
       process.exit(0)
     }
     if (port === PORTS[PORTS.length - 1]) {
-      console.error('  ports 5190-5199 are all busy; close other servers and try again')
+      console.error('  ports 5290-5299 are all busy; close other servers and try again')
       process.exit(1)
     }
   }

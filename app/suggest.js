@@ -5,7 +5,7 @@
   const F = window.__fungal || {}
   const cm = F.cm
   if (!cm) return
-  const KEY = 'fungal-set.suggest', MAX = 8
+  const KEY = '0pent0cl0se.suggest', MAX = 8
   let on = true
   try { on = window.localStorage.getItem(KEY) !== 'off' } catch (e) { /* private mode */ }
   const box = document.createElement('div')

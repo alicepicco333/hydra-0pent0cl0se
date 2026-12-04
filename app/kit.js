@@ -8,7 +8,7 @@
   const root = document.documentElement
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
 
-  const CODE_KEY = 'fungal-set.code'
+  const CODE_KEY = '0pent0cl0se.code'
   const storage = {
     get (k) { try { return window.localStorage.getItem(k) } catch (e) { return null } },
     set (k, v) { try { window.localStorage.setItem(k, v) } catch (e) { /* private mode or full: ignore */ } }
