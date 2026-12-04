@@ -1,5 +1,7 @@
 # Hydra 0pent0cl0se: plan for the open-source version
 
+Status of each part (done, partly, left): `docs/plan-status.md`.
+
 Goal: a free, local Hydra interface for long live-coding sets. You load your own ready-made sketches through the
 interface, and each one becomes a single word you can call, change and combine while you play.
 It runs on your own computer, offline, with no account and no cloud.
