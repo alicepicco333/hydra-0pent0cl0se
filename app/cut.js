@@ -22,4 +22,34 @@
     return window.fxCut(new Hidden(this), () => { mark(); return val(s) }, x, y, turn, L && L.solid ? 1 : 0)
   }
   if (F.effects) F.effects.push('cut')
+
+  // .material('metal'): a 3D model in another material, instead of its own: stone bone wet metal glass lines.
+  //   amanita().material('glass')   .material('default') or .material() = its own again
+  const MATERIALS = ['stone', 'bone', 'wet', 'metal', 'glass', 'lines']
+  proto.material = function (m) {
+    const first = this.transforms && this.transforms[0], tex = first && first.userArgs && first.userArgs[0], L = tex && tex.look
+    if (!L || !L.model) throw new Error(".material() works on 3D models, right after them: amanita().material('metal')")
+    if (m === undefined || m === null || m === '' || /^(default|own)$/i.test(String(m))) { L.mat = undefined; return this }
+    const k = typeof m === 'number' ? Math.round(m) : MATERIALS.indexOf(String(m).toLowerCase())
+    if (!(k >= 0 && k < MATERIALS.length)) throw new Error(`.material: "${m}" is not a material; use ${MATERIALS.join(', ')} or default`)
+    L.mat = k
+    return this
+  }
+  if (F.effects) F.effects.push('material')
+
+  // def: "the default" in any number slot, when you do not remember it: gills(def, 0.8)  osc(def, 0.1)
+  if (!('def' in window)) Object.defineProperty(window, 'def', { value: undefined, writable: false, enumerable: false })
+  // Hydra itself stops on an empty slot (osc(undefined, 0.1)): before a chain is compiled, each empty slot gets its default
+  const fill = (chain, seen = new Set()) => {
+    if (!chain || !chain.transforms || seen.has(chain)) return
+    seen.add(chain)
+    for (const t of chain.transforms) {
+      const inputs = (t.transform && t.transform.inputs) || []
+      if (!Array.isArray(t.userArgs)) continue
+      t.userArgs = t.userArgs.map((v, i) => (v === undefined || v === null) && inputs[i] && inputs[i].default !== undefined && !Number.isNaN(inputs[i].default) ? inputs[i].default : v)
+      for (const v of t.userArgs) if (v && v.transforms) fill(v, seen)
+    }
+  }
+  const glsl = proto.glsl
+  if (typeof glsl === 'function') proto.glsl = function (...x) { fill(this); return glsl.apply(this, x) }
 })()

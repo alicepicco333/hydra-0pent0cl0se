@@ -209,7 +209,7 @@
     L.build = build
     const texture = { look: L, getTexture: () => { L.seen = performance.now(); return L.fbo || black } }
     L.start = () => { if (!L.built) L.built = build(L); if (!L.fbo) { const [w, h] = size(L); L.fbo = regl.framebuffer({ color: regl.texture({ width: w, height: h, min: 'linear', mag: 'linear' }), ...(L.solid ? { depth: true, stencil: false } : { depthStencil: false }) }); if (!L.draw) L.draw = L.built; if (L.load) L.load() } }
-    const fn = (...args) => { L.args = args; L.start(); L.seen = performance.now(); return src(texture) }
+    const fn = (...args) => { L.args = args; L.mat = undefined; L.start(); L.seen = performance.now(); return src(texture) }
     fn.look = L
     return fn
   }

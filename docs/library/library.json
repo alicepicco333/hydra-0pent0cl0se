@@ -2430,6 +2430,17 @@
       "code": "archive().layer(amanita().cut(0.9)).out()",
       "wait": 5500
      }
+    },
+    {
+     "name": "material",
+     "call": ".material(name)",
+     "what": "a model in another material",
+     "params": "stone · bone · wet · metal · glass · lines; default = its own again",
+     "example": "amanita().material('metal')",
+     "thumb": {
+      "code": "amanita().material('metal').out()",
+      "wait": 5500
+     }
     }
    ]
   },

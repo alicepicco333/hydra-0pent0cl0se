@@ -297,7 +297,7 @@
       return () => {
         if (!buf) return
         ready()
-        const p = { buf, count, fbo: L.fbo, f: L.f, spin: o.spin === undefined ? 0.15 : o.spin, tilt: o.tilt === undefined ? 0.18 : o.tilt, turn: o.turn === undefined ? 2.4 : o.turn, cam: o.cam || 3.0, far: o.far || 14, fog: o.fog === undefined ? 0.3 : o.fog, grain: o.grain || 14, pt: 0, xr: 0, kind: KIND[name] || 0, whole: few ? 0 : 1, hole: L.cutting || 0 }
+        const p = { buf, count, fbo: L.fbo, f: L.f, spin: o.spin === undefined ? 0.15 : o.spin, tilt: o.tilt === undefined ? 0.18 : o.tilt, turn: o.turn === undefined ? 2.4 : o.turn, cam: o.cam || 3.0, far: o.far || 14, fog: o.fog === undefined ? 0.3 : o.fog, grain: o.grain || 14, pt: 0, xr: 0, kind: L.mat !== undefined ? L.mat : (KIND[name] || 0), whole: few ? 0 : 1, hole: L.cutting || 0 }
         for (const k of ['res', 'mouse', 't', 'sw', 'a', 'b', 'push', 'hit']) p[k] = un[k]()
         if (L.b < 0.72) solidCmd(p)
         if (L.b > 0.48 && L.b < 0.98) glowCmd({ ...p, xr: 1 })
@@ -305,8 +305,9 @@
       }
     })
     fn.look.prep0 = true
+    fn.look.model = true
     return fn
   }
   const kit = { TAU, sub, addv, cross, len, unit, mix, clamp, step, chance, hash, noise, fbm, smooth, sheet, spline, lathe, tube, ball, ring, prism, box, cone, gem, nets, smin, ell, cap, cut, text, gearShape }
-  F.build = { model, kit }
+  F.build = { model, kit, KIND }
 })()
