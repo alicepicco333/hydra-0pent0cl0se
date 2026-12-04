@@ -9,10 +9,26 @@
   @font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url('vendor/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
   @font-face { font-family: 'JetBrains Mono'; font-weight: 700; src: url('vendor/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
-  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: fill; background: #000; }
+  #stage { position: fixed; inset: 0; overflow: hidden; transform-origin: 0 0; background: #000; }
+  #wall { position: absolute; top: 0; height: 100%; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; background: #000; }
+  #blend-l, #blend-r { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+  #blend-l { left: 0; } #blend-r { right: 0; }
+  #blend-l[hidden], #blend-r[hidden], #grid[hidden], #handles[hidden] { display: none; }
+  #grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #grid line, #grid rect { stroke: #D5D6DB; stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+  #grid circle { stroke: #1A1AFF; stroke-width: 2; fill: none; vector-effect: non-scaling-stroke; }
+  #masks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #masks .m { fill: #000; }
+  #masks .d { fill: rgba(26, 26, 255, 0.35); stroke: #1A1AFF; stroke-width: 2; }
+  #masks circle { fill: #1A1AFF; }
+  html.setup #masks .m { fill: rgba(0, 0, 0, 0.85); stroke: #1A1AFF; stroke-width: 1; }
+  html.setup, html.setup body { cursor: crosshair; }
+  #handles button { position: fixed; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2px solid #1A1AFF; border-radius: 50%; background: rgba(14, 14, 16, 0.6); cursor: grab; padding: 0; }
+  #handles button:focus-visible { outline: 2px solid #D5D6DB; outline-offset: 2px; }
   /* the code, as on the laptop: one dark band per line */
   #code {
-    position: fixed; inset: 0; margin: 0; padding: 20px 24px; overflow: hidden;
+    position: absolute; inset: 0; margin: 0; padding: 20px 24px; overflow: hidden;
     font: 400 clamp(16px, 1.4vw, 32px)/1.4 'JetBrains Mono', monospace; color: #D5D6DB;
     font-variant-ligatures: none; white-space: pre-wrap; pointer-events: none;
   }
@@ -30,8 +46,22 @@
 </style>
 </head>
 <body>
-<video id="v" autoplay muted playsinline></video>
-<pre id="code" hidden></pre>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tone" color-interpolation-filters="sRGB"><feComponentTransfer>
+  <feFuncR id="fr" type="gamma" amplitude="1" exponent="1" offset="0"/><feFuncG id="fg" type="gamma" amplitude="1" exponent="1" offset="0"/><feFuncB id="fb" type="gamma" amplitude="1" exponent="1" offset="0"/>
+</feComponentTransfer></filter></svg>
+<div id="stage">
+  <div id="wall"><video id="v" autoplay muted playsinline></video></div>
+  <svg id="grid" viewBox="0 0 160 90" preserveAspectRatio="none" hidden>
+    <rect x="0.5" y="0.5" width="159" height="89"/>
+    <line x1="20" y1="0" x2="20" y2="90"/><line x1="40" y1="0" x2="40" y2="90"/><line x1="60" y1="0" x2="60" y2="90"/><line x1="80" y1="0" x2="80" y2="90"/><line x1="100" y1="0" x2="100" y2="90"/><line x1="120" y1="0" x2="120" y2="90"/><line x1="140" y1="0" x2="140" y2="90"/>
+    <line x1="0" y1="22.5" x2="160" y2="22.5"/><line x1="0" y1="45" x2="160" y2="45"/><line x1="0" y1="67.5" x2="160" y2="67.5"/>
+    <line x1="0" y1="0" x2="160" y2="90"/><line x1="160" y1="0" x2="0" y2="90"/><circle cx="80" cy="45" r="30"/>
+  </svg>
+  <div id="blend-l" hidden></div><div id="blend-r" hidden></div>
+  <pre id="code" hidden></pre>
+</div>
+<svg id="masks"></svg>
+<div id="handles" hidden><button type="button" aria-label="top left corner"></button><button type="button" aria-label="top right corner"></button><button type="button" aria-label="bottom right corner"></button><button type="button" aria-label="bottom left corner"></button></div>
 <div id="dim"></div>
 <div id="black"></div>
 <div id="hint">drag this window to the projector, then double-click for fullscreen</div>

@@ -548,6 +548,8 @@
         ? 'microphone access was refused: drop an audio file, or allow it in the address bar and reload'
         : 'audio input: ' + fmt(e)
     }
+    // the computer's own sound, through screen sharing (Chrome, Edge): works even without a microphone
+    if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && ![...sel.options].some(o => o.value === '__system')) sel.add(new Option('system sound (share screen audio)', '__system'))
   }
 
   function begin (startAudio) {
@@ -557,7 +559,7 @@
     try { startAudio() } catch (e) { report(e) }
     cm.focus()
   }
-  goBtn.addEventListener('click', () => begin(() => F.audio.useInput(sel.value)))
+  goBtn.addEventListener('click', () => begin(() => (sel.value === '__system' ? F.audio.useSystem() : F.audio.useInput(sel.value))))
   silentBtn.addEventListener('click', () => begin(() => {}))
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
     navigator.mediaDevices.addEventListener('devicechange', () => { if (!started) fillInputs(false) })

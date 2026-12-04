@@ -313,15 +313,20 @@
   function useFile (file) {
     if (!file) return false
     if (!isAudioFile(file)) { report(`${file.name} is not an audio file`); return false }
+    return playUrl(null, file.name, { file })
+  }
+  // a sound from sounds/ (or a dropped file): plays through the speakers and is analysed. loop = false: onEnd at the end
+  function playUrl (url, name, { file = null, loop = true, onEnd = null } = {}) {
     ++gen
     try { ensureCtx() } catch (e) { report('audio: ' + describe(e)); return false }
     stopSources()
     const el = new Audio()
-    el.loop = true
+    el.loop = loop
     el.preload = 'auto'
-    fileUrl = URL.createObjectURL(file)
-    el.src = fileUrl
+    if (file) { fileUrl = URL.createObjectURL(file); el.src = fileUrl } else el.src = url
     fileEl = el
+    if (onEnd) el.addEventListener('ended', () => { if (fileEl === el) onEnd() })
+    file = file || { name }
     try {
       node = ctx.createMediaElementSource(el)
       node.connect(an)
@@ -352,6 +357,67 @@
     stopSources()
     mic.source = 'none'
   }
+
+  // ---------- the computer's own sound ----------
+  // Browsers give the sound of the computer only through screen sharing: pick the screen (Windows, Chrome or Edge) or
+  // a tab, and tick "share system audio" / "share tab audio". The picture is not used and is stopped at once.
+  async function useSystem () {
+    const md = navigator.mediaDevices
+    if (!md || !md.getDisplayMedia) { report('this browser cannot share the computer\'s sound: use Chrome or Edge'); return false }
+    const my = ++gen
+    try { ensureCtx() } catch (e) { report('audio: ' + describe(e)); return false }
+    let s
+    try {
+      s = await md.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: 'include', selfBrowserSurface: 'exclude' })
+    } catch (e) {
+      report(e && e.name === 'NotAllowedError' ? 'sharing was cancelled' : 'system sound: ' + describe(e))
+      return false
+    }
+    s.getVideoTracks().forEach(t => t.stop())
+    const track = s.getAudioTracks()[0]
+    if (!track) { s.getTracks().forEach(t => t.stop()); report('no sound came with it: share again and tick "share system audio" (or "share tab audio")'); return false }
+    if (my !== gen) { track.stop(); return false }
+    stopSources()
+    const only = new MediaStream([track])
+    connectStream(only, track)
+    stream = only
+    resetLevels()
+    mic.source = 'system sound'
+    onLost(only, track, 'system sound')
+    if (ctx.state === 'suspended') resume()
+    return true
+  }
+  hide(mic, 'useSystem', () => useSystem())
+  window.systemSound = () => { useSystem(); return 'pick a screen or tab and tick "share audio"' }
+
+  // ---------- playlist: the files in sounds/, one after the other ----------
+  //   playlist()                 every sound in sounds/, in order        playlist(['intro', 'long_drone'])  these
+  //   playlist.next()  playlist.prev()  playlist.stop()       playlist(list, { shuffle: true, loop: false })
+  const PL = { list: [], i: -1, loop: true, shuffle: false }
+  const soundFiles = () => ((F.sketches && F.sketches.media && F.sketches.media.sound) || [])
+  function plGo (i) {
+    if (!PL.list.length) return false
+    if (i >= PL.list.length && !PL.loop) { PL.i = -1; stop(); report('playlist: the end'); return false }
+    PL.i = ((i % PL.list.length) + PL.list.length) % PL.list.length
+    const f = PL.list[PL.i]
+    return playUrl(f.file, f.word, { loop: PL.list.length === 1 && PL.loop, onEnd: () => plGo(PL.i + 1) })
+  }
+  function playlist (list, opts = {}) {
+    const all = soundFiles()
+    if (!all.length) { report('playlist: no sounds yet; drop .wav or .mp3 files on the page'); return false }
+    const pickF = w => all.find(f => f.word === String(w) || f.file === String(w) || f.file === 'sounds/' + w)
+    PL.list = list ? Array.from(list).map(w => pickF(w) || (report(`playlist: no sound called ${w}`), null)).filter(Boolean) : all.slice()
+    PL.loop = opts.loop !== false
+    if (opts.shuffle) for (let i = PL.list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [PL.list[i], PL.list[j]] = [PL.list[j], PL.list[i]] }
+    plGo(0)
+    return PL.list.map(f => f.word).join(' > ')
+  }
+  playlist.next = () => plGo(PL.i + 1)
+  playlist.prev = () => plGo(PL.i - 1)
+  playlist.stop = () => { PL.list = []; PL.i = -1; stop(); return 'stopped' }
+  playlist.now = () => (PL.i >= 0 && PL.list[PL.i] ? PL.list[PL.i].word : null)
+  window.playlist = playlist
+  F.playlist = { play: file => { const f = soundFiles().find(x => x.file === file); PL.list = f ? [f] : []; PL.loop = true; return plGo(0) } }
 
   hide(mic, 'useInput', want => useInput(want))
   hide(mic, 'useFile', file => useFile(file))
@@ -705,5 +771,5 @@
 
   // waveform(): the latest 512 samples of the input, -1 to 1, refreshed every frame (for drawn scopes like wave())
   const waveform = () => (anA && node ? td : null)
-  F.audio = { listInputs, preferred, useInput, useFile, isAudioFile, stop, setMeter, ensureCtx, meterOn: () => meterOn, waveform }
+  F.audio = { listInputs, preferred, useInput, useFile, useSystem, playUrl, isAudioFile, stop, setMeter, ensureCtx, meterOn: () => meterOn, waveform }
 })()

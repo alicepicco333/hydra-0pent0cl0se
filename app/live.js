@@ -83,33 +83,57 @@
   grid.querySelectorAll('.rg-o').forEach(b => { keepKeys(b); b.addEventListener('click', () => show(Number(b.dataset.o))) })
 
   // ---------- projector window ----------
-  let proj = null, projCode = true, dimLevel = 0
-  const projOk = () => proj && !proj.closed && proj.__proj
-  function pushCode () { if (projOk() && cm) proj.__proj.setCode(cm.getValue(), projCode) }
+  // projector() one window; projector(2) or projector(3): one per projector, side by side, with soft overlaps
+  // projector.setup() corners, masks (in the projector windows: S)   projector.look({ brightness: 0.9, gamma: 1.1, red: 0.95 }, 1)
+  // projector.overlap(0.15) the share of each window that overlaps the next   projector.reset(1)   projector(false) closes them
+  let projs = [], projCode = true, dimLevel = 0, overlap = 0.15
+  try { overlap = Number(JSON.parse(window.localStorage.getItem('0pent0cl0se.overlap'))) || 0.15 } catch (e) { /* default */ }
+  const alive = () => projs.filter(w => w && !w.closed && w.__proj)
+  const projOk = () => alive().length > 0
+  function pushCode () { if (cm) for (const w of alive()) w.__proj.setCode(cm.getValue(), projCode) }
   F.projectorReady = win => {
     if (!win || !win.__proj) return
+    const i = projs.indexOf(win)
+    win.__proj.setLayout({ index: Math.max(0, i), count: projs.length, overlap })
     win.__proj.setStream(getStream())
     win.__proj.setBlack(root.classList.contains('black'), 0)
     win.__proj.setDim(dimLevel)
-    proj = win
-    pushCode()
+    if (cm) win.__proj.setCode(cm.getValue(), projCode)
   }
   function projector (open) {
-    const isOpen = proj && !proj.closed
-    const want = open === undefined ? !isOpen : !!open
-    if (!want) { if (isOpen) proj.close(); proj = null; setFlag('proj'); return false }
-    if (isOpen) { proj.focus(); return true }
-    proj = window.open('projector.html', '0pent0cl0se-projector', 'popup=yes,width=1280,height=720')
-    if (!proj) { report('the projector window was blocked: allow pop-ups for this page (icon in the address bar), then run projector() again'); return false }
-    setFlag('proj', 'projector')
-    return true
+    const n = typeof open === 'number' ? Math.max(1, Math.min(3, Math.round(open))) : null
+    const isOpen = projs.some(w => w && !w.closed)
+    const want = n ? true : open === undefined ? !isOpen : !!open
+    if (!want) { for (const w of projs) if (w && !w.closed) w.close(); projs = []; setFlag('proj'); return false }
+    const count = n || Math.max(1, projs.length)
+    for (let i = count; i < projs.length; i++) if (projs[i] && !projs[i].closed) projs[i].close()
+    projs.length = count
+    for (let i = 0; i < count; i++) {
+      if (projs[i] && !projs[i].closed) continue
+      const w = window.open('projector.html', '0pent0cl0se-projector-' + (i + 1), `popup=yes,width=1280,height=720,left=${80 + i * 60},top=${80 + i * 60}`)
+      if (!w) { report('a projector window was blocked: allow pop-ups for this page (icon in the address bar), then run projector() again'); projs.length = i; break }
+      projs[i] = w
+    }
+    for (const w of alive()) F.projectorReady(w)
+    setFlag('proj', projs.length > 1 ? projs.length + ' projectors' : 'projector')
+    return projs.length
+  }
+  const each = (which, fn) => { const list = alive(); return (which ? [list[which - 1]].filter(Boolean) : list).map(fn) }
+  projector.setup = on => { each(0, w => w.__proj.setup(on)); return 'in each projector window: drag the corners; Shift+click masks; S when done' }
+  projector.look = (o = {}, which) => each(which, w => w.__proj.setLook(o))
+  projector.reset = which => { each(which, w => w.__proj.reset()); return 'reset' }
+  projector.overlap = x => {
+    overlap = Math.max(0, Math.min(0.5, Number(x) || 0))
+    try { window.localStorage.setItem('0pent0cl0se.overlap', JSON.stringify(overlap)) } catch (e) { /* private mode */ }
+    for (const w of alive()) F.projectorReady(w)
+    return overlap
   }
   if (cm) {
     let t = 0
     cm.on('changes', () => { clearTimeout(t); t = setTimeout(pushCode, 120) })
   }
-  F.onBlackout = (on, s) => { if (projOk()) proj.__proj.setBlack(on, s) }
-  setInterval(() => { if (proj && proj.closed) { proj = null; setFlag('proj') } }, 1000)
+  F.onBlackout = (on, s) => { for (const w of alive()) w.__proj.setBlack(on, s) }
+  setInterval(() => { if (projs.length && projs.every(w => !w || w.closed)) { projs = []; setFlag('proj') } }, 1000)
 
   // ---------- set clock and setlist ----------
   let cues = [], t0 = null
@@ -193,7 +217,7 @@
     if (want !== dimLevel) {
       dimLevel = want
       dim.style.opacity = String(want)
-      if (projOk()) proj.__proj.setDim(want)
+      for (const w of alive()) w.__proj.setDim(want)
     }
     setFlag('limit', active ? 'flash limiter' : '')
   }
