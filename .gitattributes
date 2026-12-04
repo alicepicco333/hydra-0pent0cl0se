@@ -1,2 +1,4 @@
 # the libraries are checked byte for byte (vendor/CHECKSUMS.txt): git must never change their line endings
 vendor/** -text
+# shell scripts must keep Unix line endings to run on macOS and Linux
+*.sh text eol=lf
