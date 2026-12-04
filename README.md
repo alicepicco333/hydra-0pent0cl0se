@@ -1,70 +1,82 @@
 # Hydra 0pent0cl0se
 
-An offline live-coding kit for a visual-only, audio-reactive set on fungi, mycelium networks, moulds and mushrooms.
-Hydra for the image, real time-lapse footage, sound from the Scarlett audio interface. Built for Chrome on Windows (Firefox works too, slower).
+An offline kit around [Hydra](https://hydra.ojack.xyz) for long live-coding sets: hours of visuals from one browser
+window, with no other software. Load your own sketches and call each with one word, prepare the next scene on the
+laptop while the projector shows the current one, let scenes follow each other, and fix the picture for the room.
+It reacts to a microphone, an audio interface, a sound file or the computer's own sound.
 
-**Start:** press the Windows key, type `0pent`, press Enter. Or double-click `start.bat` in this folder. Then pick the
-Scarlett and press Start.
-**Perform:** read `0pent0cl0se-tutorial.pdf` (source and rebuild steps in `docs/tutorial/`).
+Everything runs on your computer: no account, no internet, nothing to install but Node.js. See `SECURITY.md`.
 
-**Find it:** "Hydra 0pent0cl0se" is in the Start menu (right-click it > Pin to taskbar for one click), and this folder is
-pinned under Quick access in File Explorer. Path: `C:\Users\awlic\Projects\fungal-set`.
+## Start
+
+- **Windows:** double-click `start.bat` (`start-firefox.bat` for Firefox). It opens `http://127.0.0.1:5290` in Chrome
+  or Edge, on the strong graphics card.
+- **macOS, Linux:** `./start.sh`.
+- **From a USB stick:** `node tools/usb.mjs E:\` puts the kit, a copy of Node and a browser profile on the stick;
+  on any Windows computer double-click `Hydra-0pent0cl0se\start.bat`. `--media` also copies your files.
+
+Needs Node.js 22 or newer and a recent Chrome, Edge or Firefox. No `npm install`.
+
+## Your files become words
+
+Drop files anywhere on the page, or press `F5` (media panel) and **add**. Each file goes into its folder and becomes a word:
+
+| File | Folder | Word |
+|---|---|---|
+| Hydra code, `.js` or `.txt` | `sketches/` | `drop` runs the whole sketch; `drop()` is its image, to change further: `drop().kaleid(4).out()` |
+| Video, `.mp4` `.webm` `.mov` | `footage/` | `forest()` |
+| Image, `.png` `.jpg` `.svg` | `images/` | `logo()` |
+| Sound, `.wav` `.mp3` `.flac` | `sounds/` | played to rehearse, or in a `playlist()` |
+
+A sketch can start with `// @about what it is` and `// @params speed 0.2, depth 0.5`: then `$speed` and `$depth` in the
+code are its parameters, `drop(0.4)` fills them in order, `def` keeps a default, and `F5` shows a slider for each (right-click a
+slider to link it to a MIDI knob). Sketches added through the page wait for your approval: `F5` shows the code, what it
+reaches for and a preview in a sandbox. Files you put in `sketches/` yourself run at once.
+
+## For long sets
+
+| | |
+|---|---|
+| `F10` or `prep()` | a second editor. `Ctrl+Enter` previews on the laptop only; `Ctrl+Shift+Enter` sends it live with a crossfade (`fadeTime` seconds) |
+| `cycle(['drop', 'tunnel', 'gills().out()'], 8)` | a new scene every 8 beats, crossfading; `Ctrl+]` and `Ctrl+[` by hand; `cycle()` stops |
+| `mutate('drop')` | six variations of a sketch, on the laptop; **keep** one and it becomes a new word |
+| `macro(1, 4, 60)` | eight macro knobs at the bottom, anywhere a number goes; right-click one to follow a MIDI knob |
+| `autopilot(true, { after: 90, every: 16 })` | when you stop typing, it slowly moves your sketches' parameters and crossfades between them; any key takes over |
+| `systemSound()` | react to the computer's own sound (share a screen or tab with "share audio") |
+| `playlist()` | the files in `sounds/` one after the other; `playlist.next()`, `{ shuffle: true }` |
+| `projector()` / `projector(2)` / `projector(3)` | clean windows for one to three projectors side by side, with soft overlaps |
+| `projector.setup()` | in each projector window: drag the corners (keystone), Shift+click black masks, `S` when done |
+| `projector.look({ brightness: 0.9, gamma: 1.1 }, 1)` | brightness, contrast, gamma and red, green, blue of one projector |
+| `Ctrl+K` or `ref('kaleid')` | the reference: every word, searchable, offline; Enter puts the example in your code |
+
+Also: `timer()` and `setlist.json` for a set clock with cues; the tempo follows the kicks or `tap()`; `snap('name')` and
+`recall('name')`; `rec()` records a WebM; keep-awake, a frame-rate guard (`res()`) and a flash limiter are on by default.
+
+## The fungi pack
+
+The kit comes with one example pack of looks on fungi, mycelium networks, moulds and mushrooms. Every look is a word that
+returns a Hydra chain: primitives like `gills() spores() net() grow() physarum()`, 3D models like `amanita() heart()`
+(`.material('metal')` changes their material), diagrams, GLSL patterns, and effects like `.melt() .halftone() .cut()`.
+Every parameter goes from 0 to 1; the last one, `react`, is how much the music moves it. `F1` shows them all with pictures;
+`library()` opens the full library. The pack's video clips are not included: drop your own.
+
+`.accent('red')` changes the accent colour of one image, `accent(255, 45, 85)` the whole kit's; `accent(def)` is no colour.
 
 ## What is here
 
 | Path | What |
 |---|---|
-| `index.html`, `app/` | the performance page: editor, sound panel, cheatsheet, commands |
-| `app/fungi.js`, `app/living.js` | the primitives and functions, used like `osc()` and `.modulate()`: `gills()`, `slime()` ... |
-| `setlist.json` | the cues of the set for `timer()` |
-| `footage/` | eleven time-lapse and microscope clips (webm) and `CREDITS.md` |
-| `vendor/` | Hydra, p5, CodeMirror and JetBrains Mono, copied in so nothing needs the internet |
-| `server.mjs`, `start.bat` | a small local server on `http://127.0.0.1:5190` and its launcher |
-| `0pent0cl0se-tutorial.pdf` | the performance tutorial, with examples |
-| `0pent0cl0se-three-beamers.pdf` | playing a venue with three beamers: what to ask, wiring, test card, `three()` |
-| `0pent0cl0se-library.pdf` | every primitive, effect and clip with its picture and call (`library()`) |
-| `docs/plan-open-source.md` | the plan for the open-source version: sketches called by one word |
-| `docs/tutorial/` | the tutorial's source (HTML, screenshots, fonts) and the scripts that rebuild it |
-| `test/` | headless checks used while building |
+| `index.html`, `app/` | the page: editor, sound panel, cheatsheet, media panel, prep editor, reference |
+| `server.mjs` | the local server (Node only, no dependencies): files, uploads, security rules |
+| `projector.html`, `app/projector.js` | the projector windows: corner pin, masks, colour, edge blend |
+| `sandbox.html`, `app/sandbox.js` | the box where sketches waiting for approval are previewed |
+| `vendor/` | Hydra, p5, CodeMirror, hydra libraries, fonts; `CHECKSUMS.txt` has their fingerprints |
+| `sketches/ footage/ images/ sounds/` | your files (not in the repository) |
+| `tools/` | `fingerprints.mjs`, `usb.mjs`, `release.mjs` |
+| `test/` | headless checks: `node test/security.mjs`, `sketches.mjs`, `perform.mjs`, `projector.mjs` (need Playwright) |
+| `docs/` | the library, the tutorial source and the plan |
 
-Needs Node.js (installed) and Chrome. `start.bat` opens Chrome on the strong graphics card; `start-firefox.bat` opens Firefox. No `npm install`.
+## Licences
 
-## Looks
-
-No ready-made scenes: you build the image live from primitives, footage and effects.
-Every look is also a short name that returns a Hydra chain. **Primitives** make an image, like `osc()`: fungi
-(`spores net gills colonies fur glow rings pores caps lichen coral puff bracket`), living (`grow physarum`), diagrams
-(`grid scan radar wave life graph glyphs bars`), diagrams drawn with p5.js (`tree flow spiral contour matrix plot polar
-chord arc venn loop sankey orbit isotype timeline`, `app/diagrams.js`), tech diagrams and charts (`neural cables circuit logic ridge lissa wire smith dials magnet punch steps flowchart sunburst treemap parallel stream candle`,
-`app/tech.js`), esoteric diagrams (`sigil zodiac sefirot metatron star moons iching runes seal eye kamea geomancy`, `app/esoteric.js`),
-GLSL patterns (`chladni moire truchet hexes tunnel flower mandala ripple weave gasket`, `app/shaders.js`) and footage (`hyphae slime mould mushrooms dish veins ink berries
-shiitake crust nucleus honey sponge antler maze fractal`, `clip('name')`).
-**Functions** change the image before them, like `.modulate()`: `.melt() .halftone() .dither()` ...
-Every parameter goes from 0 to 1; the last one, `react`, is how much the music moves it. Chapters 08, 15 and 16.
-
-In the code: `slider()`, `pick(6, 3, 6, 12)` and `toggle(0)` put controls in the line and write the value back.
-Snippets: type `ff`, `sin1`, `sl` ... and press Tab (`app/snippets.js`).
-
-On screen: the **sound panel** bottom right (a.fft values, Hydra's bars, cutoff/scale/smooth/bins with live marks) and
-the **cheatsheet**, hidden until you press `F1`. `0pent0cl0se-library.pdf` lists every primitive, effect and clip
-with its picture and call (`library()` opens it; source in `docs/library/`). `F2` cycles the views (code, code only, panel, clean), `F4` leaves only the code and the bins, `F3` shows all four
-outputs (`render()`).
-
-Live tools (`app/live.js`, chapter 10 of the tutorial): `projector()` opens a second window with the clean image for
-the projector; `timer()` starts the set clock with cues from `setlist.json`; the tempo follows the kicks or
-`tap()`, with `quant`, `pulse()`, `phase()`; `midi()` and `knob(21)` for a controller;
-`snap('name')` / `recall('name')`; `rec()` records a WebM; keep-awake, a frame-rate guard (`res()`) and a flash limiter
-are on by default.
-
-Footage (CC BY or CC BY-SA, from Wikimedia Commons) and its credit lines: `footage/CREDITS.md`.
-Land outlines (`data/land.json`): Natural Earth, public domain.
-Library licences: `vendor/LICENSES.md`.
-
-## New
-- Suggestions while you type: Tab takes one, arrows choose, Escape closes. `F7` or `suggest(false)` switches them off.
-- Filters go after an image: `heart().edge().out()`. The older `edge(o1)` still works.
-- `F6` or `turn('heart')`: the arrow keys turn only that model. `turn()` is all of them again.
-- Libraries tab: hyper-hydra and hydra-antlia by geikha (GPL-3, `vendor/hydra-libs`). They never replace a word of the kit.
-- `heart().accent('red')` changes the accent of one element.
-- `calm` in the sound panel, or `a.setCalm(0.5)`: 0 is plain Hydra `a.fft`, 1 is very slow.
-- The project folder and the saved settings keep the old name `fungal-set`.
+Hydra (hydra-synth) is AGPL-3.0; the hydra libraries in `vendor/hydra-libs` are GPL-3.0; see `vendor/LICENSES.md` for
+every library and font. Land outlines (`data/land.json`): Natural Earth, public domain.

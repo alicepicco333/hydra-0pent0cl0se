@@ -615,3 +615,24 @@ html.code-hidden #macros, html.code-hidden #prep { display: none; }
 #autopilot.on { color: var(--on-blue); background: var(--blue); border-color: var(--blue); }
 @media (prefers-reduced-motion: no-preference) { #autopilot.on { animation: ap-pulse 2.4s ease-in-out infinite; } }
 @keyframes ap-pulse { 50% { opacity: 0.6; } }
+
+
+/* reference (app/help.js, Ctrl+K) */
+#ref { position: fixed; top: 10vh; left: 50%; transform: translateX(-50%); z-index: 7; width: min(760px, calc(100vw - var(--gap) * 2)); max-height: 76vh; display: flex; flex-direction: column;
+  font: 12px/1.45 var(--mono); color: var(--grey); font-variant-ligatures: none; background: rgba(14, 14, 16, 0.97); border: 1px solid var(--hair); }
+#ref[hidden] { display: none; }
+#ref .r-bar { display: flex; gap: 8px; align-items: center; padding: 8px; border-bottom: 1px solid var(--hair); background: var(--ink); }
+#ref input { flex: 1; font: 14px var(--mono); color: var(--grey); background: var(--line-bg); border: 1px solid var(--hair); border-radius: 0; padding: 6px 8px; outline: none; }
+#ref input:focus { border-color: var(--blue-hi); }
+#ref .r-count { color: var(--dim); white-space: nowrap; }
+#ref button { font: inherit; color: var(--grey); background: var(--line-bg); border: 1px solid var(--hair); border-radius: 0; padding: 2px 8px; cursor: pointer; }
+#ref .r-list { overflow: auto; }
+#ref .r-item { display: flex; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--hair); cursor: pointer; }
+#ref .r-item:first-child { border-top: 0; }
+#ref .r-item.on { background: rgba(61, 61, 255, 0.16); box-shadow: inset 3px 0 0 var(--blue); }
+#ref .r-item img { width: 96px; height: 54px; object-fit: cover; flex: none; background: #000; }
+#ref .r-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#ref .r-txt b { font-weight: 700; color: #fff; }
+#ref .r-params, #ref .r-group { color: var(--dim); }
+#ref .r-group { font-size: 11px; letter-spacing: 0.04em; }
+#ref code { font: inherit; color: var(--blue-hi); filter: brightness(1.6); }
