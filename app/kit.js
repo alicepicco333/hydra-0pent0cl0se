@@ -295,6 +295,7 @@
   // Indirect eval runs in global scope, so `x = ...` at top level makes a global, as in the Hydra editor.
   // `from` is where the code starts in the editor; app/sliders.js uses it to place inline sliders
   function run (code, lineOffset = 0, from = null) {
+    if (F.onRun) { try { F.onRun(code) } catch (e) { /* keeping is optional */ } }
     if (from && F.preprocess) { try { code = F.preprocess(code, from) } catch (e) { report(e) } }
     // quant (app/live.js): code that changes the image waits for the next beat or bar
     const melts = /\.out\s*\(/.test(code)
