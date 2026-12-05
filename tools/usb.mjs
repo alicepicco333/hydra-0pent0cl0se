@@ -20,7 +20,7 @@ const withMedia = args.includes('--media'), withNode = !args.includes('--no-node
 const OUT = path.resolve(target, 'Hydra-0pent0cl0se'), APP = path.join(OUT, 'app')
 
 // what the kit needs to run; never .git, tests, the server's state, the trash or a browser profile
-const KEEP = ['app', 'data', 'docs', 'fonts', 'plates', 'vendor', 'index.html', 'projector.html', 'sandbox.html', 'server.mjs', 'lock.ps1',
+const KEEP = ['app', 'data', 'docs', 'examples', 'fonts', 'plates', 'vendor', 'index.html', 'projector.html', 'sandbox.html', 'server.mjs', 'lock.ps1',
   'setlist.json', 'start.bat', 'start-firefox.bat', 'start.sh', 'README.md', 'SECURITY.md', 'LICENSE']
 const MEDIA = ['sketches', 'footage', 'images', 'sounds']
 const SKIP = /(^|[\\/])(\.git|\.state|\.claude|node_modules|trash|test|browser-profile|dist)([\\/]|$)/

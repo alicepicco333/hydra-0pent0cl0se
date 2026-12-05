@@ -55,6 +55,14 @@ fs.mkdirSync(STATE, { recursive: true })
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return d } }
 const untrusted = new Set(readJson(UNTRUSTED, []))
 const saveUntrusted = () => fs.writeFileSync(UNTRUSTED, JSON.stringify([...untrusted], null, 1))
+// first start: the example sketches (examples/sketches, part of the repository) go into sketches/, once
+{
+  const flag = path.join(STATE, 'examples-copied'), from = path.join(ROOT, 'examples', 'sketches'), to = path.join(ROOT, 'sketches')
+  if (!fs.existsSync(flag) && fs.existsSync(from)) {
+    for (const n of fs.readdirSync(from)) if (/^[a-z][a-z0-9_]*\.js$/.test(n) && !fs.existsSync(path.join(to, n))) fs.copyFileSync(path.join(from, n), path.join(to, n))
+    fs.writeFileSync(flag, new Date().toISOString())
+  }
+}
 
 // a name the page can use as a word: a-z, 0-9 and _, starting with a letter, 40 characters at most
 const RESERVED_WIN = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/

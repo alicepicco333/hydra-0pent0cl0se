@@ -7,7 +7,8 @@
   const report = msg => (F.report ? F.report(msg) : console.warn(msg))
 
   const RAW = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-  const PREFERRED = /scarlett|focusrite/i
+  // an input to pick first on the start screen, by part of its name: mic.prefer('Scarlett'); mic.prefer('') forgets it
+  const PREFER_KEY = '0pent0cl0se.prefer'
   const INPUT_KEY = '0pent0cl0se.input'
   const AUDIO_EXT = /\.(mp3|wav|ogg|oga|opus|m4a|aac|flac|webm|aif|aiff)$/i
 
@@ -167,11 +168,14 @@
       devs.find(d => r.label && d.label === r.label) || undefined
   }
 
-  // Start-screen preselection: Scarlett / Focusrite, else the remembered input, else the default.
+  // Start-screen preselection: the input named with mic.prefer(), else the one used last, else the default.
   function preferred (devs) {
-    const real = devs.filter(d => !isVirtual(d))
-    const scarlett = real.find(d => PREFERRED.test(d.label)) || devs.find(d => PREFERRED.test(d.label))
-    if (scarlett) return scarlett
+    const name = String(storage.get(PREFER_KEY) || '').toLowerCase()
+    if (name) {
+      const real = devs.filter(d => !isVirtual(d))
+      const hit = real.find(d => d.label.toLowerCase().includes(name)) || devs.find(d => d.label.toLowerCase().includes(name))
+      if (hit) return hit
+    }
     const r = remembered(devs)
     return r || null
   }
@@ -422,6 +426,7 @@
   hide(mic, 'useInput', want => useInput(want))
   hide(mic, 'useFile', file => useFile(file))
   hide(mic, 'stop', stop)
+  hide(mic, 'prefer', name => { storage.set(PREFER_KEY, String(name || '')); return name ? `the start screen picks the input with "${name}" in its name` : 'no preferred input' })
 
   // ---------- `a`: Hydra's audio object, same analysis as the Hydra editor ----------
   // hydra-synth 1.4 runs Meyda 5 'loudness' on 512-sample buffers: Hann window, FFT magnitudes, 24 Bark bands,
@@ -591,7 +596,7 @@
   // A bin adds up NBARK / bins bands, so its raw level depends on the bin count. Measured on music
   // (test/fixtures/rehearsal.wav), the loudest bin reaches about 12 with 4 bins, 5.8 with 12 and 3.3 with 24:
   // close to 3.3 * (NBARK / bins) ^ 0.74. The cutoff and scale sliders and the bars span that, plus 10%,
-  // and grow if the input gets louder (more gain on the Scarlett), so no part of a slider is dead.
+  // and grow if the input gets louder (more gain on the audio interface), so no part of a slider is dead.
   let rangeMax = 0, rangeBins = 0, peakRaw = 0, rangeNext = 0
   const expectMax = () => 3.3 * Math.pow(NBARK / a.bins.length, 0.74)
   function niceCeil (x) {

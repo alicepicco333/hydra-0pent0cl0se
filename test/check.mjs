@@ -12,7 +12,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
 const SHOTS = path.join(HERE, 'shots')
 const FIX = path.join(HERE, 'fixtures')
-const PW_DIR = process.env.PW_DIR || 'C:/Users/awlic/.claude/jobs/8b5be970/tmp'
+const PW_DIR = process.env.PW_DIR      // a folder where playwright is installed
 const { chromium, firefox } = createRequire(path.join(PW_DIR, 'package.json'))('playwright')
 const which = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'all'
 fs.mkdirSync(SHOTS, { recursive: true })

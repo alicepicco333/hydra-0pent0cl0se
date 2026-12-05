@@ -33,6 +33,11 @@ code are its parameters, `drop(0.4)` fills them in order, `def` keeps a default,
 slider to link it to a MIDI knob). Sketches added through the page wait for your approval: `F5` shows the code, what it
 reaches for and a preview in a sandbox. Files you put in `sketches/` yourself run at once.
 
+The first start copies eight example sketches from `examples/sketches/` into `sketches/`: `tide`, `line_grid`,
+`pulse_rings`, `static_field`, `twin_orbit`, `scanline`, `fold`, `drift`. Delete them when you have your own.
+
+Your audio interface can be picked first on the start screen: `mic.prefer('Scarlett')` (any part of its name).
+
 ## For long sets
 
 | | |
@@ -77,6 +82,10 @@ Every parameter goes from 0 to 1; the last one, `react`, is how much the music m
 | `docs/` | the library, the tutorial source and the plan |
 
 ## Licences
+
+Hydra 0pent0cl0se is free software under the GNU Affero General Public License, version 3 (`LICENSE`).
+Copyright (C) 2026 the Hydra 0pent0cl0se authors. If you run a changed version for others over a network, offer them
+its source.
 
 Hydra (hydra-synth) is AGPL-3.0; the hydra libraries in `vendor/hydra-libs` are GPL-3.0; see `vendor/LICENSES.md` for
 every library and font. Land outlines (`data/land.json`): Natural Earth, public domain.

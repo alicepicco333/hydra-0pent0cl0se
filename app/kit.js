@@ -541,7 +541,7 @@
       const chosen = sel.options[sel.selectedIndex]
       const n = sel.options.length - 1
       statusEl.textContent = n === 0 ? 'no named inputs: the default input will be used'
-        : /scarlett|focusrite/i.test(chosen.text) ? 'Scarlett found'
+        : pref && chosen.value && chosen.value === pref.deviceId ? `${chosen.text} chosen`
         : `${n} input${n === 1 ? '' : 's'} found`
     } catch (e) {
       statusEl.textContent = e && e.name === 'NotAllowedError'
