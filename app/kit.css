@@ -584,7 +584,7 @@ html.view-only #render-grid { display: none !important; }
 #media .m-body { padding: 4px 12px 12px; }
 #media .m-head { margin: 12px 0 4px; color: var(--dim); letter-spacing: 0.06em; }
 #media .m-empty { color: var(--dim); }
-#media .m-row { display: grid; grid-template-columns: minmax(120px, 1fr) 70px minmax(0, 2fr) auto auto; gap: 8px; align-items: center; padding: 3px 0; border-top: 1px solid var(--hair); }
+#media .m-row { display: grid; grid-template-columns: 64px minmax(110px, 1fr) 64px minmax(0, 2fr) auto auto; gap: 8px; align-items: center; height: auto; margin: 0; padding: 3px 0; border-top: 1px solid var(--hair); }
 #media .m-word { text-align: left; background: none; border-color: transparent; padding: 2px 0; color: var(--grey); }
 #media .m-word:hover { color: #fff; border-color: transparent; text-decoration: underline; }
 #media .m-size, #media .m-note { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -597,6 +597,12 @@ html.view-only #render-grid { display: none !important; }
 #media .m-params { display: grid; gap: 4px; padding: 4px 0 8px 16px; }
 #media .m-params label { display: grid; grid-template-columns: 110px 1fr 50px; gap: 8px; align-items: center; }
 #media .m-val { text-align: right; color: var(--dim); }
+#media .m-search { flex: 1; min-width: 0; font: inherit; color: var(--grey); background: var(--line-bg); border: 1px solid var(--hair); border-radius: 0; padding: 2px 8px; }
+#media .m-search:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 1px; }
+#media .m-thumb { position: relative; display: block; width: 64px; height: 36px; background: var(--ink); overflow: hidden; }
+#media .m-thumb img, #media .m-thumb video { display: block; width: 100%; height: 100%; object-fit: cover; }
+#media .m-key { position: absolute; left: 0; top: 0; padding: 0 4px; font-size: 11px; line-height: 15px; color: var(--on-blue); background: var(--blue); }
+#media .m-params { padding-left: 72px; }
 
 
 /* prep editor, variations, macro knobs, autopilot (app/perform.js) */

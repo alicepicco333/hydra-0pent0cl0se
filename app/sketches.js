@@ -87,6 +87,15 @@
     return got
   }
   window.play = play
+  // the sketches that can run now, in the panel's order; the first nine have Alt+1 to Alt+9
+  function playable () { return Object.values(S.list).filter(s => s.trusted && !s.error) }
+  // run a sketch from the panel or a key: through the editor's run, so it waits for the beat, crossfades and is kept
+  function go (w) {
+    if (F.xfade) F.xfade()
+    if (F.run) F.run(`play(${JSON.stringify(w)})`)
+    else { try { play(w) } catch (e) { say(e) } }
+  }
+  S.go = go
 
   // a line that is only a sketch word (drop, drop(0.3)) runs the whole sketch, unless the next line goes on with .
   // drop(0.3).kaleid() is a chain, not a whole run: the brackets after the word must close only at the end
@@ -178,7 +187,17 @@
     const pick = h('input'); pick.type = 'file'; pick.multiple = true; pick.hidden = true
     pick.accept = '.js,.txt,.mp4,.webm,.m4v,.mov,.ogv,.png,.jpg,.jpeg,.webp,.gif,.svg,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a'
     const close = h('button', 'm-close', '×'); close.type = 'button'; close.title = 'close (F5)'; close.setAttribute('aria-label', 'close')
-    bar.append(title, addBtn, pick, close)
+    const search = h('input', 'm-search'); search.type = 'text'; search.placeholder = 'search'; search.spellcheck = false
+    search.setAttribute('aria-label', 'search media'); search.title = 'Enter runs the first sketch found; Escape clears'
+    bar.append(title, search, addBtn, pick, close)
+    let query = ''
+    search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); show() })
+    search.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const s = shown()[0]; if (s) go(s.word) }
+      else if (e.key === 'Escape' && search.value) { e.preventDefault(); e.stopPropagation(); search.value = ''; query = ''; show() }
+    })
+    const hit = (...t) => !query || t.some(x => x && String(x).toLowerCase().includes(query))
+    const shown = () => Object.values(S.list).filter(s => hit(s.word, s.head.about, s.file))
     el.append(bar, notes, body)
     document.body.append(el)
     addBtn.addEventListener('click', () => pick.click())
@@ -188,10 +207,10 @@
     const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'
     const insert = t => { if (!cm) return; cm.replaceSelection(t); cm.focus() }
 
-    function row (word, size, note, btns) {
+    function row (word, size, note, btns, pic) {
       const r = h('div', 'm-row'), w = h('button', 'm-word', word); w.type = 'button'; w.title = 'insert ' + word
       w.addEventListener('click', () => insert(word))
-      r.append(w, h('span', 'm-size', size), h('span', 'm-note', note || ''))
+      r.append(pic || h('span', 'm-thumb'), w, h('span', 'm-size', size), h('span', 'm-note', note || ''))
       for (const [label, fn, cls] of btns || []) { const b = h('button', cls || null, label); b.type = 'button'; b.addEventListener('click', fn); r.append(b) }
       return r
     }
@@ -219,20 +238,30 @@
     function show () {
       body.textContent = ''
       if (review) return showReview()
-      const m = S.media, sk = Object.values(S.list)
-      const section = (name, rows, empty) => { body.append(h('div', 'm-head', name)); if (!rows.length) body.append(h('div', 'm-empty', empty)); for (const r of rows) body.append(r) }
+      const m = S.media, sk = shown(), keys = playable()
+      const section = (name, rows, empty) => { body.append(h('div', 'm-head', name)); if (!rows.length) body.append(h('div', 'm-empty', query ? 'nothing found' : empty)); for (const r of rows) body.append(r) }
       section('sketches', sk.map(s => {
+        const pic = h('span', 'm-thumb'), n = keys.indexOf(s) + 1 > 9 ? 0 : keys.indexOf(s) + 1
+        if (n) { const k = h('span', 'm-key', String(n)); k.title = 'Alt+' + n; pic.append(k) }
+        const put = url => { if (url) { const i = h('img'); i.src = url; i.alt = ''; pic.prepend(i) } }
+        if (F.thumb) put(F.thumb(s, put))
         const r = row(s.word, kb(s.size), s.error ? s.error : !s.trusted ? 'waits for your OK' : (s.head.about || (s.params.length ? s.params.map(p => '$' + p.name).join(' ') : '')),
-          [...(!s.trusted ? [['review', () => { review = s; show() }, 'm-go']] : [['run', () => { try { play(s.word) } catch (e) { say(e) } }]]),
-            ['remove', () => removeFile(s.file, s.word)]])
+          [...(!s.trusted ? [['review', () => { review = s; show() }, 'm-go']] : [['run', () => go(s.word)]]),
+            ['remove', () => removeFile(s.file, s.word)]], pic)
         if (s.error) r.classList.add('m-bad')
         const out = [r]
         if (s.trusted && s.params.length && S.word === s.word) out.push(sliders(s))
         return out
       }).flat(), 'drop .js files of Hydra code here, or put them in sketches/')
-      section('videos', m.video.map(f => row(f.word + '()', kb(f.size), f.error || '', [['remove', () => removeFile(f.file, f.word)]])), 'drop .mp4 or .webm files')
-      section('images', m.image.map(f => row(f.word + '()', kb(f.size), f.error || '', [['remove', () => removeFile(f.file, f.word)]])), 'drop .png, .jpg or .svg files')
-      section('sounds', m.sound.map(f => row(f.word, kb(f.size), '', [['play', () => { if (F.playlist) F.playlist.play(f.file); else say('sounds play from the sound panel') }], ['remove', () => removeFile(f.file, f.word)]])), 'drop .wav or .mp3 files to play to')
+      const still = (tag, f) => {
+        const pic = h('span', 'm-thumb'), x = h(tag); x.src = f.file.split('/').map(encodeURIComponent).join('/')
+        if (tag === 'video') { x.muted = true; x.preload = 'metadata'; x.src += '#t=0.5' } else x.alt = ''
+        pic.append(x)
+        return pic
+      }
+      section('videos', m.video.filter(f => hit(f.word, f.file)).map(f => row(f.word + '()', kb(f.size), f.error || '', [['remove', () => removeFile(f.file, f.word)]], still('video', f))), 'drop .mp4 or .webm files')
+      section('images', m.image.filter(f => hit(f.word, f.file)).map(f => row(f.word + '()', kb(f.size), f.error || '', [['remove', () => removeFile(f.file, f.word)]], still('img', f))), 'drop .png, .jpg or .svg files')
+      section('sounds', m.sound.filter(f => hit(f.word, f.file)).map(f => row(f.word, kb(f.size), '', [['play', () => { if (F.playlist) F.playlist.play(f.file); else say('sounds play from the sound panel') }], ['remove', () => removeFile(f.file, f.word)]])), 'drop .wav or .mp3 files to play to')
     }
     // ---------- review: the code, what it reaches for, and a preview in a sandbox ----------
     const RISKY = [
@@ -283,6 +312,15 @@
   S.panel = panel
 
   window.media = () => { panel.isOpen() ? panel.hide() : panel.open() }
+  window.addEventListener('keydown', e => {
+    // Alt+1 to Alt+9: the first nine sketches that can run, in the panel's order, with a crossfade
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !/^Digit[1-9]$/.test(e.code)) return
+    if (e.getModifierState && e.getModifierState('AltGraph')) return
+    const sk = playable()[+e.code.slice(5) - 1]
+    if (!sk) return
+    e.preventDefault(); e.stopPropagation()
+    if (!e.repeat) go(sk.word)
+  }, true)
   window.approve = w => { panel.review(find(w)) }
   window.addEventListener('keydown', e => {
     if (e.code === 'F5' && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) window.media() }

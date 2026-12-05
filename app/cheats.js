@@ -9,7 +9,7 @@
   const KEYS = [
     ['Ctrl+Enter', 'run line'], ['Alt+Enter', 'run block'], ['Ctrl+Shift+Enter', 'run all'], ['F1', 'this sheet'], ['F2', 'next view'], ['F3', 'four outputs'], ['F4', 'code + bins'],
     ['F8', 'next font'], ['F7', 'suggestions on / off'], ['F9', 'fullscreen lock, Esc out'], ['Ctrl+Shift+H', 'hide code'], [".accent('red')", 'accent of one element'], ['calm', 'sound panel: softer reactions'], ['Alt+arrows', 'turn the 3D (code hidden: arrows)'], ['F6', 'which model the arrows turn'], ['Alt+Home', 'centre the 3D'], ['Ctrl+S', 'save']]
-  const WORDS = ['slider()', 'pick(1, 2, 3)', 'toggle(0)', '() => a.fft[0]', '() => mic.low', '() => mic.mid', '() => mic.high', '() => mic.kick', '() => mic.grown', 'fit(slider(), 1, 100)', 'pulse()', 'phase(8)', '.melt()', 'meltTime = 3', 'blackout(3)', 'projector()', 'three().out()', 'timer()', 'rec()', 'shot()', 'res(1)', 'limiter(false)', 'library()']
+  const WORDS = ['slider()', 'pick(1, 2, 3)', 'toggle(0)', '() => a.fft[0]', '() => mic.low', '() => mic.mid', '() => mic.high', '() => mic.kick', '() => mic.grown', 'fit(slider(), 1, 100)', 'pulse()', 'phase(8)', '.melt()', 'meltTime = 3', 'blackout(3)', 'projector()', 'timer()', 'rec()', 'shot()', 'res(1)', 'limiter(false)', 'library()']
   const TABS = ['keys', 'functions', 'worlds', 'overlays', 'fungi', 'diagrams', 'cyber', 'esoteric', 'patterns', 'gothic', 'medieval', 'particles', 'y2k', 'alien', 'history', 'maps', 'anatomy', 'insects', 'sea', 'minerals', 'machines', 'space', 'brutalist', 'baroque', 'botanical', 'metal', 'rave', 'archive', 'libraries', 'strudel', 'footage', 'effects', 'fonts']
   const KEY = '0pent0cl0se.cheats'
   const load = () => { try { return JSON.parse(window.localStorage.getItem(KEY)) || {} } catch (e) { return {} } }

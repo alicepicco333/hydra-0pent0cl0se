@@ -1,7 +1,7 @@
 # Hydra 0pent0cl0se: what is done and what is left
 
 Record of the open-source plan (`docs/plan-open-source.md`) against the code. Update it when a step is finished.
-Last checked: 2026-12-04, commit after `794261d` on `main`.
+Last checked: 2026-12-05.
 
 Legend: **done**, **partly** (what is missing is said), **left**.
 
@@ -30,18 +30,23 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 | No footage in the repository; `footage/` has a README | | |
 | README for strangers, SECURITY.md | | |
 | Also: `.material()`, `def`, accent with 0..255 RGB and `accent(def)` | `app/cut.js`, `app/accent.js` | |
+| Clean for publishing: no paths to Alice's computer, preferred input as a setting (`mic.prefer('Scarlett')`) | `app/audio.js`, `test/check.mjs`, `docs/tutorial` | |
+| `LICENSE` (AGPL-3.0, the text Hydra ships) | `LICENSE`, `README.md` | |
+| Eight example sketches, copied into `sketches/` on the first start | `examples/sketches`, `server.mjs` | rendered and checked by eye |
+| Resume the set after a reload or crash (outputs, sources, settings, projectors); a lost graphics context reloads and resumes by itself | `app/recover.js` | `test/recover.mjs` |
+| Media panel: a picture of each sketch and image, search, Alt+1 to Alt+9 | `app/sketches.js`, `app/perform.js` | `test/media.mjs` |
+| Three-beamer mode removed at Alice's request (2026-12-05): `app/three.js`, `docs/three`, `testcard()`, `three()`; `.melt(o1)` kept in `app/fungi.js` | | |
 
 ## Partly
 
 | What | Missing |
 |---|---|
-| Media panel (plan section 5) | thumbnails or short loops; search; banks as tabs; favourites; double-click to run, Shift-click to preview; drag into a running order (`setlist.json`); keys 1 to 9 and MIDI pads per sketch |
+| Media panel (plan section 5) | short loops instead of still pictures; banks as tabs; favourites; Shift-click to preview; drag into a running order (`setlist.json`); MIDI pads per sketch |
 | Words (section 4) | `sketch('drop')` as a function; sketch words in the suggestions and the F1 cheatsheet (they are in the reference, Ctrl+K); a clash gets a note, not an automatic suffix |
 | Adding through the interface (section 3) | rename in the panel (the server can, `/__rename`); a whole folder at once; `.zip` export and import of a bank; Hydra editor `.json` banks; optional ffmpeg conversion; formats the browser cannot play are not refused with a clear message yet |
 | Loading check (section 3) | a sketch is only checked for syntax; no hidden test compile, no ms-per-frame cost |
 | Transitions (section 6) | crossfade is done; `go('drop', 8)` (crossfade over a number of beats) is not a word yet |
-| Crash recovery (section 6) | the code comes back after a reload; outputs, sources and sound settings do not |
-| Making it general (section 8) | the Scarlett is still preferred by name in `app/audio.js` and `app/kit.js` (should be a setting) |
+| Crash recovery (section 6) | the sound input is started again but its fine settings (gain, cut-off) come from the browser's own memory; tried only with a simulated context loss |
 | Launchers (section 9) | `start.command` for macOS double-click; `npx 0pent0cl0se` |
 | Tests | system sound needs a person to pick a screen; MIDI only simulated; projectors not tried on real beamers; nothing tried on a second computer or on macOS / Linux |
 
@@ -51,13 +56,11 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 |---|---|
 | Your own 3D models: OBJ reader in the worker, parts, normals, fitting, `models/` folder, drop, panel tab, simplifying; then STL and glTF | 7 |
 | History of runs (IndexedDB) and Ctrl+Z on the image | 6 |
-| WebGL context lost: rebuild the canvas and run the last code again | 6 |
 | Memory check every minute, and a 3-hour silent soak test | 6 |
 | Core and packs split (`packs/fungi`, `pack.json`) | 8 |
 | Interface text in one file, Italian translation | 8 |
-| Clean before publishing: `docs/tutorial/tutorial.html` and `test/check.mjs` still have paths to Alice's computer; `docs/tutorial` and the plan still say fungal-set | 9 |
-| `LICENSE` file (AGPL-3.0), `CONTRIBUTING.md`, issue templates, GitHub Actions for the tests | 9 |
-| Example sketch bank written for the project (`sketches/` is empty) | 9 |
+| The tutorial (`docs/tutorial`) is still written for Alice's own set (Scarlett, fungal words): rewrite for any user | 9 |
+| `CONTRIBUTING.md`, issue templates, GitHub Actions for the tests | 9 |
 | README video; tutorial PDF rewritten for any user; one-page "first set in 10 minutes" | 9 |
 | Ask the Hydra community about the name before release | 9 |
 | Test on a second computer | 10, step 9 |
@@ -65,8 +68,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 ## Suggested order for what is left
 
-1. Cleaning for publishing (paths, old name, Scarlett setting), `LICENSE`, example sketch bank: small, needed for any release.
-2. WebGL context lost and fuller crash recovery: protect long sets.
-3. Media panel thumbnails, search, keys 1 to 9: what a performer sees most.
-4. OBJ models.
-5. Packs split, translation, docs, CI, second-computer test, then publish.
+1. OBJ models.
+2. History of runs and Ctrl+Z on the image; memory check and a 3-hour soak test.
+3. Packs split, translation, tutorial for any user, CONTRIBUTING and CI.
+4. Second-computer test, then publish (Alice).

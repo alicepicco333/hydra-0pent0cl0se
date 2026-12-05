@@ -207,7 +207,7 @@
   //   .melt()             short for .blend(o0, () => melt), so new code dissolves in:   gills().melt().out()
   const proto = Object.getPrototypeOf(osc())
   const method = (name, fn) => { if (!proto[name]) Object.defineProperty(proto, name, { value: fn, writable: true, configurable: true }) }
-  method('melt', function () { return this.blend(o0, () => window.melt) })
+  method('melt', function (output) { return this.blend(output || o0, () => window.melt) })      // .melt(o1): against its own output
 
   const isChain = x => !!x && typeof x === 'object' && typeof x.out === 'function'
 

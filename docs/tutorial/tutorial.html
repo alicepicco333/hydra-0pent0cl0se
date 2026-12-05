@@ -168,7 +168,6 @@ tr.grp td span { font-weight: 400; color: var(--dim); margin-left: 2mm; }
     <tr><td><code>setlist.json</code></td><td>the cues of your set for <code>timer()</code>: a time and what to do, in any editor</td></tr>
     <tr><td><code>footage\</code></td><td>six time-lapse clips (webm) and <code>CREDITS.md</code></td></tr>
     <tr><td><code>0pent0cl0se-tutorial.pdf</code></td><td>this document</td></tr>
-    <tr><td><code>0pent0cl0se-three-beamers.pdf</code></td><td>playing a venue with three beamers: what to ask, the wiring, the test card, <code>three()</code></td></tr>
     <tr><td><code>0pent0cl0se-library.pdf</code></td><td>every primitive, effect and clip with its picture and its call; <code>library()</code> opens it</td></tr>
     <tr><td><code>index.html</code>, <code>app\</code>, <code>vendor\</code>, <code>server.mjs</code></td><td>the page itself, and copies of Hydra, p5, CodeMirror and the fonts, so nothing needs the internet</td></tr>
   </table>
@@ -212,7 +211,6 @@ tr.grp td span { font-weight: 400; color: var(--dim); margin-left: 2mm; }
     <tr><td><code>app\living.js</code></td><td><code>grow()</code> and <code>physarum()</code>: simulations drawn on their own canvases and handed to Hydra as sources <code>s10</code> and <code>s11</code> (Hydra's <code>s.init</code>). <code>glow()</code>: a Hydra chain. Three shader steps added with <code>setFunction</code>.</td></tr>
     <tr><td><code>app\ui.js</code></td><td>the slider control, in the code and the panel</td></tr>
     <tr><td><code>app\snippets.js</code></td><td>snippets: a word + <kbd>Tab</kbd> becomes code</td></tr>
-    <tr><td><code>app\three.js</code></td><td>three beamers: <code>testcard()</code>, <code>three()</code>, a blackout per beamer</td></tr>
     <tr><td><code>app\diagrams.js</code></td><td>the diagrams drawn with p5.js: <code>tree flow spiral contour matrix plot polar chord arc venn loop sankey orbit isotype timeline</code> (sources s29 to s43)</td></tr>
     <tr><td><code>app\tech.js</code>, <code>esoteric.js</code>, <code>shaders.js</code></td><td>tech diagrams and charts (s44 to s61), esoteric diagrams (s62 to s73), GLSL patterns</td></tr>
     <tr><td><code>app\sliders.js</code></td><td><code>slider()</code> in the code: finds the calls, places the sliders, writes the number back</td></tr>
@@ -223,7 +221,6 @@ tr.grp td span { font-weight: 400; color: var(--dim); margin-left: 2mm; }
     <tr><td><code>footage\</code></td><td>the six clips and <code>CREDITS.md</code></td></tr>
     <tr><td><code>server.mjs</code>, <code>start.bat</code></td><td>the local server on port 5190 and the start file</td></tr>
     <tr><td><code>test\</code></td><td>automatic checks in Firefox and Chromium: run <code>node test\check.mjs all</code> after changing the kit</td></tr>
-    <tr><td><code>docs\three\</code></td><td>the three-beamer tutorial and its pictures</td></tr>
     <tr><td><code>docs\library\</code></td><td>the library: <code>library.json</code> (every primitive, effect and clip, and how its picture is made) and <code>build.mjs</code> (the PDF)</td></tr>
     <tr><td><code>docs\tutorial\</code></td><td>this tutorial: <code>tutorial.html</code>, the plain-Hydra looks (<code>chains\</code>), the screenshots and the library pictures (<code>shots.mjs</code>), the PDF (<code>build.mjs</code>)</td></tr>
   </table>
@@ -860,7 +857,7 @@ osc(20, 0.05).kaleid(5)
         <li>Run <code>projector()</code>. If Firefox blocks the pop-up, allow it from the icon in the address bar and run it again.</li>
         <li>Drag the new window to the projector screen and double-click it: fullscreen.</li>
       </ol>
-      <p class="small">Three beamers: see <b>0pent0cl0se-three-beamers.pdf</b>. The projector shows the image and your code; the panel and the cheatsheet stay on the laptop. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> hides the code there. <code>projector()</code> again closes it.</p>
+      <p class="small">The projector shows the image and your code; the panel and the cheatsheet stay on the laptop. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> hides the code there. <code>projector()</code> again closes it.</p>
     </div>
     <div class="step">
       <h4>The set clock</h4>
@@ -1045,7 +1042,6 @@ onNote(36, () =&gt; grow.pulse())</pre>
     <tr><td><code>snippet('wob', '...')</code></td><td>your own snippet: <code>wob</code> + <kbd>Tab</kbd> types it; <code>snippet('wob', null)</code> removes it (chapter 08)</td></tr>
     <tr><td><code>view('code')</code> <code>view('only')</code> <code>view('panel')</code> <code>view('clean')</code> <code>view('bins')</code></td><td>the code and the sound panel; the code alone; the image and the sound panel; the image alone; the code and the bins. <kbd>F2</kbd> goes round the first four, <kbd>F4</kbd> to the bins and back</td></tr>
     <tr><td><code>render()</code> <code>render(o1)</code></td><td>Hydra's own: all four outputs (o0 top left, o1 bottom left, o2 top right, o3 bottom right); one output. The render() button and <kbd>F3</kbd> do the first and go back.</td></tr>
-    <tr><td><code>testcard().out()</code> <code>three()</code> <code>blackout(3, 2)</code></td><td>three beamers: a test card on every beamer; o1 o2 o3 side by side; fade one beamer (0pent0cl0se-three-beamers.pdf)</td></tr>
     <tr><td><code>projector()</code></td><td>a second window for the projector, image and code; again closes it. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> then hides the code there.</td></tr>
     <tr><td><code>timer()</code> <code>timer(false)</code></td><td>start the set clock and the cues from <code>setlist.json</code>; stop it and hide the clock</td></tr>
     <tr><td><code>meltTime = 3</code></td><td>seconds a run takes to dissolve in; 0 = hard cuts</td></tr>

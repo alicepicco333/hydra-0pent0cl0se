@@ -1,5 +1,5 @@
 // Builds 0pent0cl0se-tutorial.pdf from docs/tutorial/tutorial.html, or another document given as arguments:
-//   node docs/tutorial/build.mjs docs/three/three.html 0pent0cl0se-three-beamers.pdf
+//   node docs/tutorial/build.mjs docs/tutorial/tutorial.html out.pdf
 // Run from the project root: PW_DIR=<folder with node_modules/playwright> node docs/tutorial/build.mjs
 import { createRequire } from 'node:module'
 import fs from 'node:fs'

@@ -95,8 +95,39 @@
   }
   const tick = O.tick.bind(O)
   O.tick = props => {
-    for (const p of previews) { try { p.out.tick(props); if (++p.n % 3 === 0) p.read() } catch (e) { previews.delete(p); console.warn('preview stopped', e) } }
+    for (const p of previews) { try { p.out.tick(Object.assign({}, props, { resolution: [p.canvas.width, p.canvas.height] })); if (++p.n % 3 === 0) p.read() } catch (e) { previews.delete(p); console.warn('preview stopped', e) } }
     return tick(props)
+  }
+
+  // ---------- thumbnails for the media panel ----------
+  // One small preview, shared: each sketch is drawn with its default parameters for a few frames, copied to a picture,
+  // and the next one follows. Nothing reaches the outputs; pictures are kept until the file changes.
+  const thumbs = new Map(), queue = []
+  let thumbView = null, thumbBusy = false
+  // a sketch that changes settings or starts sources when it runs gets no picture: drawing it would change the set
+  const SIDE = /\b(speed|bpm|fps|meltTime|fadeTime)\s*=[^=]|\binit(Cam|Video|Image|Screen|Stream)\b|\b(setResolution|accent|playlist|cycle|autopilot|systemSound|hush|render|projector)\s*\(|\bmic\./
+  F.thumb = (sk, done) => {
+    if (!sk.trusted || sk.error || SIDE.test(sk.text)) return ''
+    const key = sk.word + ':' + sk.size + ':' + sk.text.length
+    if (thumbs.has(key)) return thumbs.get(key)
+    if (!queue.some(q => q.key === key)) queue.push({ key, sk, done })
+    if (!thumbBusy) nextThumb()
+    return null
+  }
+  function nextThumb () {
+    const q = queue.shift()
+    if (!q) { thumbBusy = false; if (thumbView) thumbView.stop(); return }
+    thumbBusy = true
+    if (!thumbView) thumbView = new Preview(document.createElement('canvas'), 128, 72)
+    let chain = null
+    try { chain = capture(q.sk.text.replace(/\$([A-Za-z_]\w*)/g, (a, n) => String((q.sk.params.find(p => p.name === n) || { def: 0.5 }).def))) } catch (e) { chain = null }
+    if (!chain) { thumbs.set(q.key, ''); q.done && q.done(''); return nextThumb() }
+    try { thumbView.show(chain) } catch (e) { thumbs.set(q.key, ''); return nextThumb() }
+    setTimeout(() => {
+      const url = thumbView.canvas.toDataURL('image/jpeg', 0.7)
+      thumbs.set(q.key, url); if (q.done) q.done(url)
+      nextThumb()
+    }, 260)
   }
 
   // ---------- prep editor ----------

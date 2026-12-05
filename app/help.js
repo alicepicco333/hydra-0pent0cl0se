@@ -10,7 +10,9 @@
   const LONG = [
     ['drop', 'a sketch word on its own line: runs the whole sketch', 'files in sketches/ are words; F5 lists them', 'drop'],
     ['drop()', 'a sketch as an image you can keep changing', 'its @params fill in order; def keeps a default', 'drop(0.3, def).kaleid(4).out()'],
-    ['media()', 'the media panel (F5): add, approve, remove; sliders for @params', 'drop files anywhere on the page to add them', 'media()'],
+    ['media()', 'the media panel (F5): pictures, search, add, approve, remove; sliders for @params', 'drop files anywhere on the page to add them; Enter in the search runs the first sketch found', 'media()'],
+    ['Alt+1 … Alt+9', 'run one of the first nine sketches, with a crossfade', 'F5 shows their numbers', '// Alt+1 runs the first sketch in F5'],
+    ['Resume the set', 'after a reload or a crash, the start screen runs your set again: outputs, sources, settings, projectors', 'if the graphics card resets, the page reloads and resumes by itself', '// Resume the set: a button on the start screen'],
     ["approve('word')", 'review a sketch added through the page: its code, what it reaches for, a preview in a sandbox', 'it runs only after you approve it', "approve('drop')"],
     ['prep()', 'the prep editor (F10): try code on the laptop only', 'Ctrl+Enter previews, Ctrl+Shift+Enter sends it live with a crossfade', 'prep()'],
     ['fadeTime', 'seconds of the crossfade when the prep editor, cycle() or autopilot change the image', 'fadeTime = 0: a cut', 'fadeTime = 4'],

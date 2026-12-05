@@ -94,7 +94,7 @@
     detectAudio: false,
     makeGlobal: true,
     enableStreamCapture: false,
-    numSources: 80,             // s0..s73 (s28: testcard(), app/three.js; s29..s43: app/diagrams.js; s44..s61: app/tech.js; s62..s73: app/esoteric.js): s1 camera, s2..s7, s12..s16 and s22..s27 the clips (app/fungi.js), s8 s9 own clips,
+    numSources: 80,             // s0..s73 (s28: free; s29..s43: app/diagrams.js; s44..s61: app/tech.js; s62..s73: app/esoteric.js): s1 camera, s2..s7, s12..s16 and s22..s27 the clips (app/fungi.js), s8 s9 own clips,
                                 // s10 s11 living sources (app/living.js), s17..s21 drawn sources (app/algo.js), s0 free
     width: canvas.width,
     height: canvas.height

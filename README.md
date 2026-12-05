@@ -33,7 +33,7 @@ code are its parameters, `drop(0.4)` fills them in order, `def` keeps a default,
 slider to link it to a MIDI knob). Sketches added through the page wait for your approval: `F5` shows the code, what it
 reaches for and a preview in a sandbox. Files you put in `sketches/` yourself run at once.
 
-The first start copies eight example sketches from `examples/sketches/` into `sketches/`: `tide`, `line_grid`,
+The first start copies eight example sketches from `examples/sketches/` into `sketches/`: `tide_lines`, `line_grid`,
 `pulse_rings`, `static_field`, `twin_orbit`, `scanline`, `fold`, `drift`. Delete them when you have your own.
 
 Your audio interface can be picked first on the start screen: `mic.prefer('Scarlett')` (any part of its name).
@@ -52,6 +52,8 @@ Your audio interface can be picked first on the start screen: `mic.prefer('Scarl
 | `projector()` / `projector(2)` / `projector(3)` | clean windows for one to three projectors side by side, with soft overlaps |
 | `projector.setup()` | in each projector window: drag the corners (keystone), Shift+click black masks, `S` when done |
 | `projector.look({ brightness: 0.9, gamma: 1.1 }, 1)` | brightness, contrast, gamma and red, green, blue of one projector |
+| `F5` and `Alt+1` to `Alt+9` | the media panel: a picture of each sketch, search (Enter runs the first found); the first nine sketches run with Alt and their number |
+| after a reload or a crash | the start screen offers **Resume the set**: the same outputs, sources and settings, and the projectors reconnect. If the graphics card resets, the page does this by itself |
 | `Ctrl+K` or `ref('kaleid')` | the reference: every word, searchable, offline; Enter puts the example in your code |
 
 Also: `timer()` and `setlist.json` for a set clock with cues; the tempo follows the kicks or `tap()`; `snap('name')` and
