@@ -626,6 +626,7 @@
   let binsCanvas = document.getElementById('a-bins')
   if (!binsCanvas) { binsCanvas = document.createElement('canvas'); binsCanvas.width = 432; binsCanvas.height = 184 }
   const bctx = binsCanvas.getContext('2d')
+  let view = 0, viewPeak = 0
   function drawBins () {
     const w = binsCanvas.width, h = binsCanvas.height - 22, px = binsCanvas.width / 216
     bctx.clearRect(0, 0, w, binsCanvas.height)
@@ -635,8 +636,16 @@
       bctx.fillText('no input running: press Start', 8 * px, h / 2 + 4 * px)
       return
     }
-    // the same range as the cutoff and scale sliders: the top of the bars is the top of the sliders
-    const spacing = w / a.bins.length, k = h / (rangeMax || 6)
+    // the height follows what matters: the grey line (cutoff + scale, where a.fft reaches 1) or the loudest bar of the
+    // last seconds, whichever is higher, plus a little room; it eases so the picture does not jump.
+    // The sliders keep their own, wider range.
+    let top = 0
+    for (let i = 0; i < a.bins.length; i++) top = Math.max(top, a.settings[i].cutoff + a.settings[i].scale)
+    const loud = Math.max(...a.bins, 0)
+    viewPeak = Math.max(loud, viewPeak * 0.997)                 // a peak lets go over about 5 s
+    const want = Math.max(top, viewPeak, 0.05) * 1.15
+    view = view ? view + (want - view) * (want > view ? 0.25 : 0.04) : want
+    const spacing = w / a.bins.length, k = h / view
     a.bins.forEach((bin, i) => {
       const s = a.settings[i], x = i * spacing
       bctx.fillStyle = a.fft[i] > 0 ? '#D5D6DB' : '#5C5D63'
