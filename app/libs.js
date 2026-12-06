@@ -46,6 +46,8 @@
   O.resize = (w, h) => { resize(w, h); for (const o of [...free, ...live.map(x => x.out)]) o.resize(w, h) }
   G.Hidden = Hidden
   G.hidden = () => [live.length, free.length]
+  // spare hidden outputs (two full-size images each) are kept for the next filter; trim() gives the extra ones back
+  G.trim = (keep = 2) => { let n = 0; while (free.length > keep) { const o = free.shift(); for (const f of o.fbos || []) F.dropFbo(f); n++ } return n }
   const FILTER = /^(sharpen|lineSharpen|emboss|blur|boxBlur|horizontalBlur|verticalBlur|diagonalBlur|lineBlur|sobel|prewitt|edge)/
   for (const n of Object.getOwnPropertyNames(window)) {
     if (!FILTER.test(n) || G.before.win.has(n) || typeof window[n] !== 'function') continue

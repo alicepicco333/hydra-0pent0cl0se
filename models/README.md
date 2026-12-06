@@ -12,6 +12,7 @@ models: `skull.obj` gives `skull()`.
 - The model is centred, scaled to fit and turned to face the camera. Above 300 000 triangles it is simplified.
 - Colours, textures and normals in the file are not used: the kit lights it in its own grey and blue.
   `material: 'metal'` in the call (or `.material('metal')`) picks another surface.
-- Settings, by name or in order: `skull({ spread, skin, react, spin, tilt, distance, material, cut })`; `skull` + Tab
+- `polygons: 2000` (or `0.2`, a fifth) draws it with fewer triangles: faceted, low-poly, lighter for a weak laptop.
+- Settings, by name or in order: `skull({ spread, skin, react, spin, tilt, distance, polygons, material, cut })`; `skull` + Tab
   writes them all.
 - Delete the `.js` to make it again from the model file. Remove in the media panel (F5) moves both to `trash/`.

@@ -5,6 +5,8 @@
 //   spin      3D only: turns per second on its own (0 = still, minus = the other way)
 //   tilt      3D only: looks down at it (plus) or up (minus), about -1.5 to 1.5
 //   distance  3D only: how far the camera is; smaller = closer
+//   polygons  3D looks: how many triangles: a number (2000), part of all (0.2), or 'all'. Few = faceted, low-poly,
+//             and lighter to draw. The count shows in the corner once it is built.
 //   material  3D models: 'own', 'stone', 'bone', 'wet', 'metal', 'glass' or 'lines' (the same as .material('metal'))
 //   cut       the look alone, without its black background, to lay over something (the same as .cut()):
 //             cut: true   cut: 0.5 (its size)   cut: { size: 0.5, x: -0.5, y: 0, turn: 0 }   false = not cut
@@ -17,8 +19,22 @@
   const F = window.__fungal || {}
   const VIEW = ['spin', 'tilt', 'distance']
   const VIEW_NOTE = { spin: 'turns on its own; 0 still, minus the other way', tilt: 'looks down (plus) or up (minus)', distance: 'camera distance; smaller is closer' }
-  const EXTRA_NOTE = { material: "own stone bone wet metal glass lines", cut: 'true, a size, or { size, x, y, turn }: alone, to lay over something' }
+  const EXTRA_NOTE = { polygons: "triangles: a number, 0..1 of all, or 'all'; few = faceted and lighter", material: "own stone bone wet metal glass lines", cut: 'true, a size, or { size, x, y, turn }: alone, to lay over something' }
   // material and cut, written in the call, are applied to the image as .material() and .cut()
+  // polygons: 'all' (or nothing) = 0; 0..1 = part of all; above 1 = a count
+  const polyOf = v => {
+    if (typeof v === 'function') { try { v = v() } catch (e) { v = 0 } }
+    v = Number(v)
+    return !isFinite(v) || v <= 0 || v === 1 ? 0 : v < 1 ? Math.round(v * 1000) / 1000 : Math.round(v)
+  }
+  function setPoly (L, v) {
+    if (!L || !(L.model || L.mesh)) return
+    let p = polyOf(v)
+    if (p > 1 && L.full && p >= L.full) p = 0                       // its whole count (as Tab writes it) = all
+    if (p === (L.poly || 0)) return
+    L.poly = p
+    if (L.model && L.prep && L.fbo) L.prep()                    // built models are made again in the build worker
+  }
   function finish (img, o, L) {
     if (o.material !== undefined && o.material !== null && L && L.model) img = img.material(o.material)
     const c = o.cut
@@ -38,13 +54,14 @@
     const named = function (...args) {
       if (args.length === 1 && plain(args[0])) {
         const o = args[0]
-        const extra = ['cut'].concat(L && L.model ? ['material'] : [])
+        const extra = ['cut'].concat(L && (L.model || L.mesh) ? ['polygons'] : [], L && L.model ? ['material'] : [])
         const wrong = Object.keys(o).filter(k => !keys.some(([q]) => q === k) && !(L && VIEW.includes(k)) && !extra.includes(k))
         if (wrong.length && F.report) F.report(`${name}: no setting ${wrong.join(', ')}; it has ${keys.map(k => k[0]).concat(L ? VIEW : [], extra).join(', ')}`)
         if (L) L.opt = o
+        setPoly(L, o.polygons)
         return finish(orig(...keys.map(([k]) => o[k])), o, L)
       }
-      if (L) L.opt = null
+      if (L) { L.opt = null; setPoly(L, 0) }
       return orig(...args)
     }
     Object.assign(named, orig)
@@ -63,6 +80,7 @@
     const L = l.fn.look || {}
     const out = l.keys.map(([k, note], i) => [k, round(L.def && typeof L.def[i] === 'number' ? L.def[i] : 0.5), note])
     if (L.view) for (const k of VIEW) out.push([k, round(L.view[k] || (k === 'distance' ? 3 : 0)), VIEW_NOTE[k]])
+    if (L.model || L.mesh) out.push(['polygons', L.tris ? Math.round(L.tris) : "'all'", EXTRA_NOTE.polygons])
     if (L.model) out.push(['material', "'own'", EXTRA_NOTE.material])
     if (L.view) out.push(['cut', false, EXTRA_NOTE.cut])
     return out

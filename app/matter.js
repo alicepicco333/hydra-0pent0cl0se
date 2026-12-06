@@ -175,12 +175,27 @@
   // solid models: each part is `count` copies of a sheet of n[0] x n[1] squares, bent by  vec3 surf(vec2 u, float k)
   // (u 0..1 over the sheet, k the number of the copy). surf may set al (lightness), gl (blue light 0..1), ao (0..1),
   // st (vec2: stripes, how many radians, how strong). A copy that returns x > 90 is not drawn.
+  // polygons (L.poly): a count, or 0..1 of all; the surface grid is made coarser to fit, and drawn again
+  const meshTris = list => list.reduce((s, q) => s + q.n[0] * q.n[1] * (q.count || 1) * 2, 0)
   function mesh (name, o, parts) {
     const fn = make(name, L => {
       L.solid = true
-      const cmds = parts.map(q => meshCmd(L, o, q))
-      return () => { for (const c of cmds) c() }
+      let at = null, cmds = []
+      return () => {
+        const k = L.poly || 0
+        if (k !== at) {
+          for (const c of cmds) if (c.buf) c.buf.destroy()
+          at = k
+          const all = meshTris(parts), f = !k ? 1 : k <= 1 ? k : Math.min(1, k / all), s = Math.sqrt(f)
+          const list = s >= 1 ? parts : parts.map(q => ({ ...q, n: [Math.max(3, Math.round(q.n[0] * s)), Math.max(2, Math.round(q.n[1] * s))] }))
+          cmds = list.map(q => meshCmd(L, o, q))
+          L.tris = meshTris(list); L.full = all
+          if (k && F.live && F.live.flag) F.live.flag('polygons', `${name}: ${L.tris} polygons`)
+        }
+        for (const c of cmds) c()
+      }
     })
+    fn.look.mesh = true
     fn.look.view = { spin: o.spin || 0, tilt: o.tilt || 0, distance: o.cam }
     return fn
   }
@@ -188,8 +203,8 @@
     const data = new Float32Array(nu * nv * count * 18)
     let j = 0
     for (let k = 0; k < count; k++) for (let y = 0; y < nv; y++) for (let x = 0; x < nu; x++) for (const [i, e] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { data[j++] = (x + i) / nu; data[j++] = (y + e) / nv; data[j++] = k }
-    const g = (v, d = 2) => (+v).toFixed(d)
-    return cmd({
+    const g = (v, d = 2) => (+v).toFixed(d), buf = regl.buffer(data)
+    const c = cmd({
       vert: COMMON + `
   attribute vec3 q; varying vec3 vn, vp, vw; varying vec4 vm; varying vec2 vs; float al, gl, ao; vec2 st;
   ${surf}
@@ -211,7 +226,9 @@
     vec3 c = GREY * ((al * (1.15 * df + 0.24 * wrap + 0.30 * back) + sp * ${g(o.shine || 0.25)}) * ao + rim * 0.45 * ao * (0.3 + al)) * fog;
     c = mix(c, BLUE * (0.35 + df + rim) * fog, clamp(vm.y, 0.0, 1.0)); gl_FragColor = vec4(c, 1.0);
   }`,
-      attributes: { q: regl.buffer(data) }, count: nu * nv * count * 6, cull: { enable: false }, depth: { enable: true }, framebuffer: () => L.fbo, uniforms: uniforms(L) })
+      attributes: { q: buf }, count: nu * nv * count * 6, cull: { enable: false }, depth: { enable: true }, framebuffer: () => L.fbo, uniforms: uniforms(L) })
+    c.buf = buf
+    return c
   }
   function make (name, build) {
     const L = { name, def: [0.5, 0.5, 0.5], args: [], seen: -1e9, t: 10, sw: 0, x: 0, y: 0, tx: 0, ty: 0, turns: false, a: 0.5, b: 0.5, push: 0, hit: 0, f: new Float32Array(12), fbo: null, draw: null, under: null }
@@ -234,7 +251,7 @@
     else if (frames > 21) { quick = 0; if ((slow += dt) > 0.8 && fine > 0.75) { top = Math.max(0.75, fine - 0.25); fine = top; slow = 0 } } else { slow = 0; if (frames < 17.5 && fine < top && (quick += dt) > 6) { fine += 0.25; quick = 0 } }
     for (const L of looks) {
       const idle = now - L.seen
-      if (L.fbo && idle > 6000) { L.fbo.destroy(); L.fbo = null; if (L.free) L.free() }   // not shown: give the memory back
+      if (L.fbo && idle > 6000) { F.dropFbo(L.fbo); L.fbo = null; if (L.free) L.free() }   // not shown: give the memory back
       if (idle > 700) { L.sw = L.x = L.y = L.tx = L.ty = 0; continue }        // every look starts from the front
       try { L.start() } catch (e) { L.seen = -1e9; if (F.report) F.report(`${L.name}: ${e.message || e}`); continue }
       if (!L.fbo) continue

@@ -97,7 +97,7 @@
       let buf = null, fresh = true
       const R = run(L, [W, H]), ask = () => { if (!buf) { buf = pics.map(([w, h, s, wrap]) => [pic(w, h, s, wrap), pic(w, h, s, wrap)]); fresh = true } }
       L.load = ask
-      L.free = () => { if (buf) buf.forEach(b => b.forEach(x => x.destroy())); buf = null }
+      L.free = () => { if (buf) buf.forEach(b => b.forEach(F.dropFbo)); buf = null }
       L.extra = { A: () => buf[0][0], B: () => buf[0][0], D: () => buf[buf.length - 1][0], px: () => [1 / W, 1 / H] }
       const draw = show(L), flip = i => buf[i].reverse()
       return () => { ask(); if (R(buf, flip, fresh) === false) return; fresh = false; draw() }

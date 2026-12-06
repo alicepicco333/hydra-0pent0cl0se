@@ -171,6 +171,42 @@
     }
     return g
   }
+  // ---------- fewer polygons: amanita({ polygons: 2000 }) or polygons: 0.2 (of all) ----------
+  // points closer than a grid cell become one; triangles that lose a corner go; each facet gets its own flat normal,
+  // so few polygons look cut, like a low-poly model. The grid is made coarser until the count fits.
+  function fewer (g, want) {
+    let total = 0
+    for (const p of g.parts) total += p.P.length / 9
+    const target = want <= 1 ? Math.max(4, Math.round(total * want)) : Math.round(want)
+    if (target >= total) return total
+    let lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]
+    for (const p of g.parts) for (let i = 0; i < p.P.length; i++) { const k = i % 3; lo[k] = Math.min(lo[k], p.P[i]); hi[k] = Math.max(hi[k], p.P[i]) }
+    const side = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1
+    const at = (cells) => {
+      const sum = new Map(), key = (P, i) => Math.floor((P[i] - lo[0]) / side * cells) * 1048576 + Math.floor((P[i + 1] - lo[1]) / side * cells) * 1024 + Math.floor((P[i + 2] - lo[2]) / side * cells)
+      for (const p of g.parts) for (let i = 0; i < p.P.length; i += 3) { const k = key(p.P, i), s = sum.get(k) || [0, 0, 0, 0]; s[0] += p.P[i]; s[1] += p.P[i + 1]; s[2] += p.P[i + 2]; s[3]++; sum.set(k, s) }
+      let n = 0
+      const parts = g.parts.map(p => {
+        const P = [], N = []
+        for (let i = 0; i < p.P.length; i += 9) {
+          const a = key(p.P, i), b = key(p.P, i + 3), c = key(p.P, i + 6)
+          if (a === b || b === c || a === c) continue
+          const v = [a, b, c].map(k => { const s = sum.get(k); return [s[0] / s[3], s[1] / s[3], s[2] / s[3]] })
+          const nn = unit(cross(sub(v[1], v[0]), sub(v[2], v[0])))
+          for (const q of v) { P.push(q[0], q[1], q[2]); N.push(nn[0], nn[1], nn[2]) }
+        }
+        n += P.length / 9
+        return { ...p, P: new Float32Array(P), N: new Float32Array(N) }
+      })
+      return { parts, n }
+    }
+    let a = 2, b = 1024, best = at(2)                     // the finest grid whose count still fits
+    while (b - a > 1) { const m = (a + b) >> 1, r = at(m); if (r.n <= target) { a = m; best = r } else b = m }
+    const kept = best.parts.filter(p => p.P.length)
+    if (kept.length) g.parts.splice(0, g.parts.length, ...kept)
+    return best.n
+  }
+
   const STRIDE = 21
   function pack (g, o) {
     let n = 0, lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]
@@ -266,19 +302,19 @@
   let worker = null
   const waiting = new Map(), kept = []
   const KEEP = 5e6                                              // corners in total, about 400 MB
-  function ask (name, word, done) {
+  function ask (name, word, poly, done) {
     if (!worker) {
       worker = new Worker('app/build-worker.js')
-      worker.onmessage = e => { const { name, word, d, few, error } = e.data, key = name + '|' + (word || ''), f = waiting.get(key); waiting.delete(key); if (error && F.report) F.report(`${name}: ${error}`); if (f && d) f(d, few) }
+      worker.onmessage = e => { const { name, word, poly, d, few, error } = e.data, key = name + '|' + (word || '') + '|' + (poly || 0), f = waiting.get(key); waiting.delete(key); if (error && F.report) F.report(`${name}: ${error}`); if (f && d) f(d, few) }
       worker.onerror = e => { if (F.report) F.report('build-worker: ' + (e.message || 'failed')) }
     }
-    const key = name + '|' + (word || '')
-    if (!waiting.has(key)) worker.postMessage({ name, word })
+    const key = name + '|' + (word || '') + '|' + (poly || 0)
+    if (!waiting.has(key)) worker.postMessage({ name, word, poly })
     waiting.set(key, done)
   }
   const keep = it => { const i = kept.indexOf(it); if (i >= 0) kept.splice(i, 1); kept.push(it); let n = kept.reduce((s, k) => s + k.count(), 0); for (let j = 0; j < kept.length - 1 && n > KEEP; j++) if (!kept[j].on()) { n -= kept[j].count(); kept[j].drop(); kept.splice(j--, 1) } }
   function model (name, o, build) {
-    if (F.worker) { F.worker[name] = word => { const g = Geo(); build(g, kit, word); return { d: pack(g, o), few: g.parts.length < 4 } }; const f = () => {}; f.look = {}; return f }
+    if (F.worker) { F.worker[name] = (word, poly) => { const g = Geo(); build(g, kit, word); const few = g.parts.length < 4; if (poly) fewer(g, poly); return { d: pack(g, o), few } }; const f = () => {}; f.look = {}; return f }
     const fn = M.make(name, L => {
       L.solid = true; L.def = [o.spread || 0, o.skin || 0, 0.5]
       let buf = null, count = 0, few = false
@@ -286,9 +322,13 @@
       const it = { count: () => count, on: () => on, drop: () => { if (buf) buf.destroy(); buf = null; count = 0; L.ahead = false } }
       L.prep = () => {
         ready()
-        const word = L.word
-        if (buf && made === word) { keep(it); return }
-        ask(name, word, (d, f) => { if (L.word !== word) return; if (buf) buf.destroy(); few = f; made = word; count = d.length / STRIDE; buf = regl.buffer(d); keep(it) })
+        const word = L.word, poly = L.poly || 0, key = (word || '') + '#' + poly
+        if (buf && made === key) { keep(it); return }
+        ask(name, word, poly, (d, f) => {
+          if (L.word !== word || (L.poly || 0) !== poly) return
+          if (buf) buf.destroy(); few = f; made = key; count = d.length / STRIDE; buf = regl.buffer(d); L.tris = count / 3; if (!poly) L.full = L.tris; keep(it)
+          if (poly && F.live && F.live.flag) F.live.flag('polygons', `${name.replace(/^models\//, '')}: ${L.tris} polygons`)
+        })
       }
       L.load = () => { on = true; L.prep() }
       L.free = () => { on = false }

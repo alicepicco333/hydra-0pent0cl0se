@@ -100,6 +100,14 @@
     height: canvas.height
   })
   F.hydra = hydra
+  // a framebuffer given its own texture (regl.framebuffer({ color: regl.texture() })) does not free that texture when
+  // it is destroyed: this frees both, so a look, an echo or a hidden output given back really gives its memory back
+  F.dropFbo = f => {
+    if (!f) return
+    const colors = (f.color || []).slice()
+    try { f.destroy() } catch (e) { /* already gone */ }
+    for (const c of colors) { try { if (c && c._texture && c._texture.texture) c.destroy() } catch (e) { /* already gone */ } }
+  }
 
   // shader compile errors: regl's production build does not check them, so ask WebGL directly
   const badFrag = new Map()

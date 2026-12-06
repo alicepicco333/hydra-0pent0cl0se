@@ -16,8 +16,12 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 | Drop anywhere and Add (F5): sketches, videos, images, sounds into their folders; upload progress; the same file twice is not copied | `app/sketches.js`, `app/kit.js` | `test/security.mjs` |
 | Videos and images as words (`forest()`, `logo()`); old video stopped when a source is reused | `app/sketches.js`, `app/fungi.js` | |
 | Your own 3D models: drop an `.obj`, `.stl` (text or binary, z up) or glTF (`.glb`, `.gltf` with its data inside) (or put it in `models/`), the server turns it into `models/<word>.js` (data only, never run) in a process of its own; parts, centring, fitting, simplifying above 300 000 triangles, the line of a broken file; drawn by the build worker like the kit's models; a picture and run in F5 | `tools/model2js.mjs`, `server.mjs`, `app/build.js`, `app/build-worker.js`, `app/sketches.js` | `test/models.mjs` |
+| Memory check every minute: spare hidden outputs given back, videos not shown for a minute paused (they play again when shown), a warning if browser memory, images or framebuffers keep growing for half an hour; `memory()` | `app/memory.js`, `app/libs.js` (`trim`) | `test/memory.mjs` |
+| A texture leak fixed: a 3D look, a world or an `.echo()` ring given back kept its texture (one, or 32 for echo, each time); `F.dropFbo` frees both | `app/kit.js`, `app/matter.js`, `app/worlds.js`, `app/pages.js`, `app/libs.js` | `test/memory.mjs` |
+| Every test in one go, each with its own arguments: `node test/all.mjs` | `test/all.mjs` | |
+| Long run: a bank of scenes (sketches, 3D looks, your own model, cuts, filters, a clip) for hours, muted, memory every minute, fails if it keeps growing or stops drawing | `test/soak.mjs` (`node test/soak.mjs . 180`) | |
 | History of runs: every image run kept with its time (IndexedDB, last 3000); Ctrl+Alt+Z back to the run before that worked, Ctrl+Alt+Shift+Z forward, Ctrl+Z outside the editor; `runs()` timeline with search, click to run again | `app/history.js`, `app/kit.js` (`F.onRan`) | `test/history.mjs` |
-| Every look with its settings by name (`gills({ count, size, react, spin, tilt, distance, cut })`, 3D models also `material`), word + Tab writes them, `settings('gills')` | `app/named.js`, `app/matter.js` | `test/named.mjs` |
+| Every look with its settings by name (`gills({ count, size, react, spin, tilt, distance, polygons, cut })`, 3D models also `material`; `polygons` simplifies models in the build worker with flat facets, or draws surfaces on a coarser grid), word + Tab writes them, `settings('gills')` | `app/named.js`, `app/matter.js` | `test/named.mjs` |
 | Server watches the folders: files saved by hand appear in the page | `server.mjs` (`/__events`) | |
 | Media panel (F5): list, run, remove, review; sliders for `@params`, linkable to MIDI | `app/sketches.js` | `test/sketches.mjs` |
 | Preview on the laptop only, never on the projector (prep editor, mutate) | `app/perform.js` | `test/perform.mjs` |
@@ -57,7 +61,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 | What | Plan section |
 |---|---|
-| Memory check every minute, and a 3-hour silent soak test | 6 |
+| The full 3-hour soak run (`node test/soak.mjs . 180`); two 15-minute runs pass, with flat memory | 6 |
 | Core and packs split (`packs/fungi`, `pack.json`) | 8 |
 | Interface text in one file, Italian translation | 8 |
 | The tutorial (`docs/tutorial`) is still written for Alice's own set (Scarlett, fungal words): rewrite for any user | 9 |
@@ -69,6 +73,6 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 ## Suggested order for what is left
 
-1. Memory check and a 3-hour soak test.
+1. The 3-hour soak run; the old failing tests (check: mic preselection, fungi, diagrams, lock) brought up to date.
 2. Packs split, translation, tutorial for any user, CONTRIBUTING and CI.
 3. Second-computer test, then publish (Alice).

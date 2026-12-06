@@ -119,7 +119,7 @@
     constructor (hidden) { this.hidden = hidden; this.ring = null; this.i = 64; this.last = 0 }
     wake () { this.seen = performance.now(); if (this.ring) return; this.ring = Array.from({ length: 32 }, () => { const x = pic(960, 540, true); regl.clear({ color: [0, 0, 0, 1], framebuffer: x }); return x }); rings.push(this) }
     at (k) { return { getTexture: () => { this.wake(); return this.ring[(this.i - Math.min(31, Math.max(1, Math.round(k())))) & 31] } } }
-    tick (now) { if (now - this.seen > 3000) { this.ring.forEach(x => x.destroy()); this.ring = null; rings.splice(rings.indexOf(this), 1) } else if (now - this.last > 60) { this.last = now; copy({ A: this.hidden.getTexture(), to: this.ring[this.i & 31] }); this.i++ } }
+    tick (now) { if (now - this.seen > 3000) { this.ring.forEach(F.dropFbo); this.ring = null; rings.splice(rings.indexOf(this), 1) } else if (now - this.last > 60) { this.last = now; copy({ A: this.hidden.getTexture(), to: this.ring[this.i & 31] }); this.i++ } }
   }
   ;(function loop () { requestAnimationFrame(loop); const now = performance.now(); for (const r of [...rings]) r.tick(now) })()
 

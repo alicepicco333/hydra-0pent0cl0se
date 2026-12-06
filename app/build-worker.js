@@ -31,6 +31,6 @@ async function userModel (name, word) {
   made[name] = word
 }
 self.onmessage = async e => {
-  const { name, word } = e.data
-  try { await ready; if (name.startsWith('models/')) await userModel(name, word); const r = F.worker[name](word); self.postMessage({ name, word, d: r.d, few: r.few }, [r.d.buffer]) } catch (err) { self.postMessage({ name, word, error: String(err && err.message || err) }) }
+  const { name, word, poly } = e.data
+  try { await ready; if (name.startsWith('models/')) await userModel(name, word); const r = F.worker[name](word, poly); self.postMessage({ name, word, poly, d: r.d, few: r.few }, [r.d.buffer]) } catch (err) { self.postMessage({ name, word, poly, error: String(err && err.message || err) }) }
 }
