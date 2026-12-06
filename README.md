@@ -27,6 +27,7 @@ Drop files anywhere on the page, or press `F5` (media panel) and **add**. Each f
 | Video, `.mp4` `.webm` `.mov` | `footage/` | `forest()` |
 | Image, `.png` `.jpg` `.svg` | `images/` | `logo()` |
 | Sound, `.wav` `.mp3` `.flac` | `sounds/` | played to rehearse, or in a `playlist()` |
+| 3D model, `.obj` | `models/` | `skull()`, drawn like the kit's own models (`models/README.md`) |
 
 A sketch can start with `// @about what it is` and `// @params speed 0.2, depth 0.5`: then `$speed` and `$depth` in the
 code are its parameters, `drop(0.4)` fills them in order, `def` keeps a default, and `F5` shows a slider for each (right-click a
@@ -78,7 +79,7 @@ Every parameter goes from 0 to 1; the last one, `react`, is how much the music m
 | `projector.html`, `app/projector.js` | the projector windows: corner pin, masks, colour, edge blend |
 | `sandbox.html`, `app/sandbox.js` | the box where sketches waiting for approval are previewed |
 | `vendor/` | Hydra, p5, CodeMirror, hydra libraries, fonts; `CHECKSUMS.txt` has their fingerprints |
-| `sketches/ footage/ images/ sounds/` | your files (not in the repository) |
+| `sketches/ footage/ images/ sounds/ models/` | your files (not in the repository) |
 | `tools/` | `fingerprints.mjs`, `usb.mjs`, `release.mjs` |
 | `test/` | headless checks: `node test/security.mjs`, `sketches.mjs`, `perform.mjs`, `projector.mjs` (need Playwright) |
 | `docs/` | the library, the tutorial source and the plan |

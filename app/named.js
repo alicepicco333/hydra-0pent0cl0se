@@ -1,0 +1,95 @@
+// Hydra 0pent0cl0se: every look with its settings by name, so the code shows what each number does.
+//   gills + Tab   ->  gills({ count: 0.5, size: 0.5, react: 0.5, spin: 0.06, tilt: -0.72, distance: 2.5 })
+//                     Tab again visits each number. The old way still works: gills(0.7, 0.4)
+//   count, size, react ...  0 to 1, as always (react = how much the sound moves it)
+//   spin      3D only: turns per second on its own (0 = still, minus = the other way)
+//   tilt      3D only: looks down at it (plus) or up (minus), about -1.5 to 1.5
+//   distance  3D only: how far the camera is; smaller = closer
+//   Any setting takes a function too: gills({ size: () => a.fft[0] })
+//   settings('gills') lists them with what they do.
+// The names come from docs/library/library.json, the same as the sheet and the library PDF.
+;(() => {
+  'use strict'
+  const F = window.__fungal || {}
+  const VIEW = ['spin', 'tilt', 'distance']
+  const VIEW_NOTE = { spin: 'turns on its own; 0 still, minus the other way', tilt: 'looks down (plus) or up (minus)', distance: 'camera distance; smaller is closer' }
+  const looks = new Map()        // name -> { keys: [[key, note]], fn }
+  const round = x => Math.round(x * 100) / 100
+  const plain = o => o && typeof o === 'object' && Object.getPrototypeOf(o) === Object.prototype
+
+  function wrap (name, keys, orig = window[name], set = true) {
+    if (typeof orig !== 'function' || orig.named) return orig
+    const L = orig.look && orig.look.view ? orig.look : null
+    const named = function (...args) {
+      if (args.length === 1 && plain(args[0])) {
+        const o = args[0]
+        const wrong = Object.keys(o).filter(k => !keys.some(([q]) => q === k) && !(L && VIEW.includes(k)))
+        if (wrong.length && F.report) F.report(`${name}: no setting ${wrong.join(', ')}; it has ${keys.map(k => k[0]).concat(L ? VIEW : []).join(', ')}`)
+        if (L) L.opt = o
+        return orig(...keys.map(([k]) => o[k]))
+      }
+      if (L) L.opt = null
+      return orig(...args)
+    }
+    Object.assign(named, orig)
+    named.named = true
+    named.toString = () => orig.toString()
+    if (set) window[name] = named
+    looks.set(name, { keys, fn: orig })
+    return named
+  }
+  const MODEL_KEYS = [['spread', 'whole to apart'], ['skin', '0 stone, 0.35 chrome, 0.7 x-ray, 1 particles'], ['react', 'how much the sound moves it']]
+
+  // the settings of a look with their present defaults: [[key, value, note]]
+  function settingsOf (name) {
+    const l = looks.get(name)
+    if (!l) return null
+    const L = l.fn.look || {}
+    const out = l.keys.map(([k, note], i) => [k, round(L.def && typeof L.def[i] === 'number' ? L.def[i] : 0.5), note])
+    if (L.view) for (const k of VIEW) out.push([k, round(L.view[k] || (k === 'distance' ? 3 : 0)), VIEW_NOTE[k]])
+    return out
+  }
+  // the full call, with ${} spots for Tab; given values (from an example) go in their places
+  function callOf (name, given = [], spots = true) {
+    const s = settingsOf(name)
+    if (!s) return null
+    const v = (x, i) => (given[i] !== undefined && given[i] !== '_' && given[i] !== '' ? given[i] : String(x))
+    return `${name}({ ` + s.map(([k, x], i) => `${k}: ${spots ? '${' + v(x, i) + '}' : v(x, i)}`).join(', ') + ' })'
+  }
+  // 'gills(0.7, 0.4)' -> the same call by name; anything else stays as it is
+  function nameExample (code) {
+    const m = String(code).match(/^([a-z]\w*)\(/)
+    if (!m || !looks.has(m[1])) return code
+    let d = 0, cur = '', args = [], end = -1
+    for (let i = m[0].length; i < code.length; i++) {
+      const c = code[i]
+      if ('([{'.includes(c)) d++
+      if (')]}'.includes(c)) { if (d === 0) { args.push(cur.trim()); end = i; break } d-- }
+      if (c === ',' && d === 0) { args.push(cur.trim()); cur = '' } else cur += c
+    }
+    if (end < 0) return code
+    if (args.length === 1 && args[0].startsWith('{')) return code
+    return callOf(m[1], args.filter((a, i) => a || i), false) + code.slice(end + 1)
+  }
+
+  window.settings = name => {
+    name = typeof name === 'function' ? Object.keys(Object.fromEntries(looks)).find(k => window[k] === name) : name
+    const s = settingsOf(name)
+    if (!s) return `settings('gills'): the name of a look`
+    return `${name}:\n` + s.map(([k, x, note]) => `  ${k}: ${x}   ${note}`).join('\n')
+  }
+  // a look made later (your own 3D models): its function with names, given back to be kept as a word
+  const add = (name, fn, keys = MODEL_KEYS) => wrap(name, keys, fn, false)
+  F.named = { ready: null, has: n => looks.has(n), settings: settingsOf, call: callOf, nameExample, add }
+  F.named.ready = fetch('docs/library/library.json', { cache: 'no-store' }).then(r => r.json()).then(lib => {
+    for (const g of lib.groups) {
+      if (/^Libraries|^Strudel/.test(g.title)) continue
+      for (const it of g.items) {
+        if (it.call.startsWith('.') || !it.params || looks.has(it.name)) continue
+        const keys = it.params.split(' · ').map(p => { const i = p.indexOf(' '); return [p.slice(0, i), p.slice(i + 1)] })
+        if (keys.every(([k]) => /^[a-z]\w*$/.test(k))) wrap(it.name, keys)
+      }
+    }
+    return looks.size
+  }).catch(e => { if (F.report) F.report('named settings: ' + (e.message || e)) })
+})()

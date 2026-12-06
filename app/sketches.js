@@ -127,6 +127,19 @@
     return window.src(window['s' + n])
   }
 
+  // ---------- your 3D models: models/<word>.js (made from an .obj by the server), drawn like the kit's own ----------
+  const models3d = {}
+  function modelWord (f) {
+    let fn = models3d[f.word]
+    if (!fn) {
+      const look = F.build.model('models/' + f.word, { spin: 0.15, tilt: 0.18, cam: 3.2 }, () => {})
+      fn = models3d[f.word] = F.named && F.named.add ? F.named.add(f.word, look) : look
+    }
+    const L = fn.look, v = String(f.at)                 // the file's time: a changed file is read again
+    if (L.word !== v) { L.word = v; if (L.fbo) L.load() }
+    return fn
+  }
+
   // ---------- words ----------
   function define (word, fn, kind) {
     if (word in window && owned.get(word) === undefined) return `the word ${word} is already a kit word`
@@ -154,6 +167,11 @@
     }
     for (const f of m.video) { f.error = define(f.word, () => window.clip(f.file.replace(/^footage\//, '')), 'video'); if (!f.error) keep.add(f.word) }
     for (const f of m.image) { f.error = define(f.word, () => picture(f.file), 'image'); if (!f.error) keep.add(f.word) }
+    for (const f of m.model || []) {
+      if (!f.file || !F.build) continue
+      const err = define(f.word, modelWord(f), 'model')
+      if (err) f.error = err + '; rename the model'; else keep.add(f.word)
+    }
     for (const [w] of owned) if (!keep.has(w)) { delete window[w]; owned.delete(w) }
     S.list = list
     if (F.suggest && F.suggest.refresh) F.suggest.refresh()
@@ -170,7 +188,7 @@
       const row = panel.progress(f.name)
       try {
         const r = await F.api.upload(f, p => row.set(Math.round(p * 100) + '%'))
-        row.done(r.existed ? `${r.word}: already there` : r.trusted ? `${r.word}: added` : `${r.word}: added, waits for your OK`)
+        row.done(r.model && r.model.triangles ? `${r.word}(): a 3D look, ${r.model.triangles} triangles` + (r.model.simplified ? ` (simplified from ${r.model.before})` : '') : r.existed ? `${r.word}: already there` : r.trusted ? `${r.word}: added` : `${r.word}: added, waits for your OK`)
       } catch (e) { row.done(f.name + ': ' + e.message, true) }
     }
     refresh()
@@ -183,9 +201,9 @@
     const el = h('aside'); el.id = 'media'; el.setAttribute('aria-label', 'media'); el.hidden = true
     const bar = h('div', 'm-bar'), body = h('div', 'm-body'), notes = h('div', 'm-notes')
     const title = h('b', null, 'media')
-    const addBtn = h('button', null, 'add'); addBtn.type = 'button'; addBtn.title = 'add sketches, videos, images, sounds (or drop them on the page)'
+    const addBtn = h('button', null, 'add'); addBtn.type = 'button'; addBtn.title = 'add sketches, videos, images, sounds, 3D models (.obj); or drop them on the page'
     const pick = h('input'); pick.type = 'file'; pick.multiple = true; pick.hidden = true
-    pick.accept = '.js,.txt,.mp4,.webm,.m4v,.mov,.ogv,.png,.jpg,.jpeg,.webp,.gif,.svg,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a'
+    pick.accept = '.obj,.js,.txt,.mp4,.webm,.m4v,.mov,.ogv,.png,.jpg,.jpeg,.webp,.gif,.svg,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a'
     const close = h('button', 'm-close', '×'); close.type = 'button'; close.title = 'close (F5)'; close.setAttribute('aria-label', 'close')
     const search = h('input', 'm-search'); search.type = 'text'; search.placeholder = 'search'; search.spellcheck = false
     search.setAttribute('aria-label', 'search media'); search.title = 'Enter runs the first sketch found; Escape clears'
@@ -262,6 +280,11 @@
       section('videos', m.video.filter(f => hit(f.word, f.file)).map(f => row(f.word + '()', kb(f.size), f.error || '', [['remove', () => removeFile(f.file, f.word)]], still('video', f))), 'drop .mp4 or .webm files')
       section('images', m.image.filter(f => hit(f.word, f.file)).map(f => row(f.word + '()', kb(f.size), f.error || '', [['remove', () => removeFile(f.file, f.word)]], still('img', f))), 'drop .png, .jpg or .svg files')
       section('sounds', m.sound.filter(f => hit(f.word, f.file)).map(f => row(f.word, kb(f.size), '', [['play', () => { if (F.playlist) F.playlist.play(f.file); else say('sounds play from the sound panel') }], ['remove', () => removeFile(f.file, f.word)]])), 'drop .wav or .mp3 files to play to')
+      section('3D models', (m.model || []).filter(f => hit(f.word, f.source, f.file)).map(f => {
+        const r = row(f.word + '()', kb(f.size), f.busy ? 'reading the .obj…' : f.error ? f.error : f.info, [['remove', () => removeFile(f.file || f.source, f.word)]])
+        if (f.error && !f.busy) r.classList.add('m-bad')
+        return r
+      }), 'drop .obj files: each becomes a 3D look, like amanita()')
     }
     // ---------- review: the code, what it reaches for, and a preview in a sandbox ----------
     const RISKY = [

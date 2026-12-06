@@ -15,6 +15,8 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 | Sketch file: `@about`, `@params`, `$name`; `drop` runs it whole, `drop()` gives its image, `drop(0.3, def)` | `app/sketches.js` | `test/sketches.mjs` |
 | Drop anywhere and Add (F5): sketches, videos, images, sounds into their folders; upload progress; the same file twice is not copied | `app/sketches.js`, `app/kit.js` | `test/security.mjs` |
 | Videos and images as words (`forest()`, `logo()`); old video stopped when a source is reused | `app/sketches.js`, `app/fungi.js` | |
+| Your own 3D models: drop an `.obj` (or put it in `models/`), the server turns it into `models/<word>.js` (data only, never run) in a process of its own; parts, centring, fitting, simplifying above 300 000 triangles, the line of a broken file; drawn by the build worker like the kit's models | `tools/obj2js.mjs`, `server.mjs`, `app/build.js`, `app/build-worker.js`, `app/sketches.js` | `test/models.mjs` |
+| Every look with its settings by name (`gills({ count, size, react, spin, tilt, distance })`), word + Tab writes them, `settings('gills')` | `app/named.js`, `app/matter.js` | `test/named.mjs` |
 | Server watches the folders: files saved by hand appear in the page | `server.mjs` (`/__events`) | |
 | Media panel (F5): list, run, remove, review; sliders for `@params`, linkable to MIDI | `app/sketches.js` | `test/sketches.mjs` |
 | Preview on the laptop only, never on the projector (prep editor, mutate) | `app/perform.js` | `test/perform.mjs` |
@@ -54,7 +56,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 | What | Plan section |
 |---|---|
-| Your own 3D models: OBJ reader in the worker, parts, normals, fitting, `models/` folder, drop, panel tab, simplifying; then STL and glTF | 7 |
+| Your own 3D models, part two: STL and glTF; a turning picture in the panel | 7 |
 | History of runs (IndexedDB) and Ctrl+Z on the image | 6 |
 | Memory check every minute, and a 3-hour silent soak test | 6 |
 | Core and packs split (`packs/fungi`, `pack.json`) | 8 |
@@ -68,7 +70,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 ## Suggested order for what is left
 
-1. OBJ models.
+1. STL and glTF models, model pictures in the panel.
 2. History of runs and Ctrl+Z on the image; memory check and a 3-hour soak test.
 3. Packs split, translation, tutorial for any user, CONTRIBUTING and CI.
 4. Second-computer test, then publish (Alice).

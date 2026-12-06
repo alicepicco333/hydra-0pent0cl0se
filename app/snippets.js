@@ -77,7 +77,8 @@
 
   function expand (word, from, to) {
     const nb = word.match(/^ff(s?)(\d+)$/)                  // ff3, ffs3: the bin is already in the word
-    const s = table().get(word) || (nb && { code: `() => a.fft[${+nb[2]}]` + (nb[1] ? ' * ${0.1}' : '') })
+    const look = F.named && F.named.has(word) && { code: F.named.call(word) }       // gills + Tab: the look with every setting by name
+    const s = table().get(word) || (nb && { code: `() => a.fft[${+nb[2]}]` + (nb[1] ? ' * ${0.1}' : '') }) || look
     if (!s) return false
     finish(false)
     const { text, spots } = parse(s.code)
@@ -143,7 +144,7 @@
   }
 
   F.snippets = {
-    has: word => table().has(word) || /^ffs?\d+$/.test(word),
+    has: word => table().has(word) || /^ffs?\d+$/.test(word) || !!(F.named && F.named.has(word)),
     list: () => [...table()].flatMap(([word, s]) => [{ word, code: plain(s.code), note: s.note, own: s.own }, ...(word === 'ff' ? [{ word: 'ff1', code: '() => a.fft[1]', note: 'the same, with the bin in the word: ff0 to ff11', own: false }] : [])]),
     expand: word => { const c = cm.getCursor(); return expand(word, c, c) }
   }

@@ -297,7 +297,7 @@
       return () => {
         if (!buf) return
         ready()
-        const p = { buf, count, fbo: L.fbo, f: L.f, spin: o.spin === undefined ? 0.15 : o.spin, tilt: o.tilt === undefined ? 0.18 : o.tilt, turn: o.turn === undefined ? 2.4 : o.turn, cam: o.cam || 3.0, far: o.far || 14, fog: o.fog === undefined ? 0.3 : o.fog, grain: o.grain || 14, pt: 0, xr: 0, kind: L.mat !== undefined ? L.mat : (KIND[name] || 0), whole: few ? 0 : 1, hole: L.cutting || 0 }
+        const p = { buf, count, fbo: L.fbo, f: L.f, spin: M.viewOf(L, 'spin'), tilt: M.viewOf(L, 'tilt'), turn: o.turn === undefined ? 2.4 : o.turn, cam: M.viewOf(L, 'distance') || 3.0, far: o.far || 14, fog: o.fog === undefined ? 0.3 : o.fog, grain: o.grain || 14, pt: 0, xr: 0, kind: L.mat !== undefined ? L.mat : (KIND[name] || 0), whole: few ? 0 : 1, hole: L.cutting || 0 }
         for (const k of ['res', 'mouse', 't', 'sw', 'a', 'b', 'push', 'hit']) p[k] = un[k]()
         if (L.b < 0.72) solidCmd(p)
         if (L.b > 0.48 && L.b < 0.98) glowCmd({ ...p, xr: 1 })
@@ -306,8 +306,28 @@
     })
     fn.look.prep0 = true
     fn.look.model = true
+    fn.look.view = { spin: o.spin === undefined ? 0.15 : o.spin, tilt: o.tilt === undefined ? 0.18 : o.tilt, distance: o.cam || 3.0 }
     return fn
   }
+  // ---------- your own models: models/<word>.js, made from an .obj by tools/obj2js.mjs ----------
+  // the file is read as data (JSON inside model3d(...)), never run; each part of the .obj is a part here
+  function readModel (text) {
+    const a = text.indexOf('model3d('), b = text.lastIndexOf(')')
+    if (a < 0 || b < a) throw new Error('not a model file: make it from an .obj (tools/obj2js.mjs)')
+    const d = JSON.parse(text.slice(a + 8, b))
+    if (!d || !Array.isArray(d.points) || !Array.isArray(d.parts)) throw new Error('the model file has no points or parts')
+    return d
+  }
+  function placeModel (g, d) {
+    const n = Math.floor(d.points.length / 3), V = new Array(n)
+    for (let i = 0; i < n; i++) V[i] = [+d.points[i * 3] || 0, +d.points[i * 3 + 1] || 0, +d.points[i * 3 + 2] || 0]
+    for (const p of d.parts) {
+      const t = Array.isArray(p.triangles) ? p.triangles : [], I = []
+      for (let i = 0; i + 2 < t.length; i += 3) if (t[i] >= 0 && t[i] < n && t[i + 1] >= 0 && t[i + 1] < n && t[i + 2] >= 0 && t[i + 2] < n) I.push(t[i] | 0, t[i + 1] | 0, t[i + 2] | 0)
+      if (I.length) g.add(smooth(V, I), { al: 0.8 })
+    }
+    if (!g.parts.length) throw new Error('the model has no triangles')
+  }
   const kit = { TAU, sub, addv, cross, len, unit, mix, clamp, step, chance, hash, noise, fbm, smooth, sheet, spline, lathe, tube, ball, ring, prism, box, cone, gem, nets, smin, ell, cap, cut, text, gearShape }
-  F.build = { model, kit, KIND }
+  F.build = { model, kit, KIND, readModel, placeModel }
 })()

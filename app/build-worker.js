@@ -18,7 +18,19 @@ for (const css of ['app/fonts.css', 'app/kit.css']) waits.push(netFetch(new URL(
   return f.load().catch(none)
 }))).catch(none))
 const ready = Promise.all(waits)
+// your own models (models/<word>.js): read when first asked for, and again when the file changed (word = its time)
+const made = {}
+async function userModel (name, word) {
+  const w = name.slice(7)
+  if (!/^[a-z][a-z0-9_]{0,40}$/.test(w)) throw new Error('not a model name')
+  if (made[name] === word && F.worker[name]) return
+  const r = await netFetch(new URL('models/' + w + '.js?v=' + encodeURIComponent(word || ''), root), { cache: 'no-store' })
+  if (!r.ok) throw new Error('models/' + w + '.js is missing')
+  const d = F.build.readModel(await r.text())
+  F.build.model(name, {}, g => F.build.placeModel(g, d))
+  made[name] = word
+}
 self.onmessage = async e => {
   const { name, word } = e.data
-  try { await ready; const r = F.worker[name](word); self.postMessage({ name, word, d: r.d, few: r.few }, [r.d.buffer]) } catch (err) { self.postMessage({ name, word, error: String(err && err.message || err) }) }
+  try { await ready; if (name.startsWith('models/')) await userModel(name, word); const r = F.worker[name](word); self.postMessage({ name, word, d: r.d, few: r.few }, [r.d.buffer]) } catch (err) { self.postMessage({ name, word, error: String(err && err.message || err) }) }
 }

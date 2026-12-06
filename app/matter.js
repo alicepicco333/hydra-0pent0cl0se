@@ -73,7 +73,7 @@
   })()
   const COMMON = `
   precision highp float;
-  uniform vec2 res, mouse; uniform float t, sw, a, b, push, hit, f[12];
+  uniform vec2 res, mouse; uniform float t, sw, a, b, push, hit, f[12], vSpin, vTilt, vCam;
   #define PI 3.14159265
   float h1(float x) { return fract(sin(x * 127.1 + 3.7) * 43758.5453); }
   float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -119,8 +119,14 @@
   const black = regl.framebuffer({ width: 1, height: 1, depthStencil: false })   // shown while a look wakes up
   regl.clear({ color: [0, 0, 0, 1], framebuffer: black })
 
+  // spin, tilt and distance of a 3D look: its own (L.view), or what a call set by name: gills({ spin: 0.3 })
+  function viewOf (L, k) {
+    let x = L.opt && L.opt[k]
+    if (typeof x === 'function') { try { x = x() } catch (e) { x = undefined } }
+    return x !== undefined && x !== null && isFinite(x) ? +x : ((L.view && L.view[k]) || 0)
+  }
   function uniforms (L) {
-    const u = { noiseTex, BLUE: () => F.accent.mid, res: () => [L.fbo.width, L.fbo.height], mouse: () => { L.turns = true; return [L.x, L.y] }, t: () => L.t, sw: () => L.sw, a: () => L.a, b: () => L.b, push: () => L.push, hit: () => L.hit }
+    const u = { vSpin: () => viewOf(L, 'spin'), vTilt: () => viewOf(L, 'tilt'), vCam: () => viewOf(L, 'distance') || 3, noiseTex, BLUE: () => F.accent.mid, res: () => [L.fbo.width, L.fbo.height], mouse: () => { L.turns = true; return [L.x, L.y] }, t: () => L.t, sw: () => L.sw, a: () => L.a, b: () => L.b, push: () => L.push, hit: () => L.hit }
     for (let i = 0; i < 12; i++) u[`f[${i}]`] = () => L.f[i]
     return Object.assign(u, L.extra || {})
   }
@@ -137,7 +143,9 @@
   // particles: code must set vec3 P (position) from float i (0..1, the particle) and vec3 h (three chances);
   // it may change s (size), v (brightness) and blue (1 = blue). cam = distance, tilt = look down
   function points (name, count, cam, tilt, code, head = '') {
-    return make(name, L => pointsCmd(L, name, count, cam, tilt, code, head))
+    const fn = make(name, L => pointsCmd(L, name, count, cam, tilt, code, head))
+    fn.look.view = { spin: 0, tilt, distance: cam }
+    return fn
   }
   function pointsCmd (L, name, count, cam, tilt, code, head = '') {
     return cmd({
@@ -148,12 +156,12 @@
     float i = (id + 0.5) / ${count}.0; vec3 h = chance.xyz, P = vec3(0.0);
     float s = 1.0, v = 1.0, blue = 0.0;
     ${code}
-    P.xz = rot(mouse.x * 2.0) * P.xz; P.yz = rot(${tilt.toFixed(2)} + mouse.y * 1.2) * P.yz;
-    float z = P.z + ${cam.toFixed(2)};
+    P.xz = rot(mouse.x * 2.0 + sw * vSpin) * P.xz; P.yz = rot(vTilt + mouse.y * 1.2) * P.yz;
+    float z = P.z + vCam;
     gl_Position = z < 0.05 ? vec4(9.0, 9.0, 9.0, 1.0) : vec4(P.x * 1.9 * res.y / res.x, -P.y * 1.9, 0.0, z);
     float px = s * res.y / 1080.0 * 5.2 / max(z, 0.05);
     gl_PointSize = clamp(px, 1.3, 26.0);
-    float fog = clamp(1.7 - z / ${(cam * 1.9).toFixed(2)}, 0.12, 1.0);
+    float fog = clamp(1.7 - z / (vCam * 1.9), 0.12, 1.0);
     col = mix(GREY, BLUE * 1.5, step(0.5, blue)) * v * fog * min(1.0, px / 1.3);
   }`,
       frag: 'precision highp float; varying vec3 col; void main() { float r = length(gl_PointCoord - 0.5); vec3 c = col * smoothstep(0.5, 0.15, r) * 1.5; gl_FragColor = vec4(c, min(1.0, max(c.r, max(c.g, c.b)))); }',
@@ -168,11 +176,13 @@
   // (u 0..1 over the sheet, k the number of the copy). surf may set al (lightness), gl (blue light 0..1), ao (0..1),
   // st (vec2: stripes, how many radians, how strong). A copy that returns x > 90 is not drawn.
   function mesh (name, o, parts) {
-    return make(name, L => {
+    const fn = make(name, L => {
       L.solid = true
       const cmds = parts.map(q => meshCmd(L, o, q))
       return () => { for (const c of cmds) c() }
     })
+    fn.look.view = { spin: o.spin || 0, tilt: o.tilt || 0, distance: o.cam }
+    return fn
   }
   function meshCmd (L, o, { n: [nu, nv], count = 1, surf }) {
     const data = new Float32Array(nu * nv * count * 18)
@@ -187,8 +197,8 @@
     vec3 A = vec3(0.0), B = A, C = A; float e = ${g(o.eps || 0.004, 4)};
     for (int i = 0; i < 3; i++) { vec2 u = q.xy; if (i == 0) u.x += e; if (i == 1) u.y += e; al = 0.8; gl = 0.0; ao = 1.0; st = vec2(0.0); vec3 s = surf(u, q.z); if (i == 0) A = s; if (i == 1) B = s; if (i == 2) C = s; }
     vec3 n = cross(A - C, B - C), P = C; vw = C; vm = vec4(al, gl, ao, P.x > 90.0 ? 1.0 : 0.0); vs = st;
-    float sp = sw * ${g(o.spin || 0, 3)} + mouse.x * ${g(o.turn || 2.4)}, tl = ${g(o.tilt || 0)} + mouse.y * ${g(o.nod || 0.9)};
-    P.y -= ${g(o.look || 0)}; P.xz = rot(sp) * P.xz; n.xz = rot(sp) * n.xz; P.yz = rot(tl) * P.yz; n.yz = rot(tl) * n.yz; P.z += ${g(o.cam)};
+    float sp = sw * vSpin + mouse.x * ${g(o.turn || 2.4)}, tl = vTilt + mouse.y * ${g(o.nod || 0.9)};
+    P.y -= ${g(o.look || 0)}; P.xz = rot(sp) * P.xz; n.xz = rot(sp) * n.xz; P.yz = rot(tl) * P.yz; n.yz = rot(tl) * n.yz; P.z += vCam;
     vn = n; vp = P; gl_Position = vm.w > 0.5 ? vec4(9.0, 9.0, 9.0, 1.0) : vec4(P.x * 1.9 * res.y / res.x, -P.y * 1.9, (P.z - 0.1) / ${g(o.far || 14)} * 2.0 * P.z - P.z, P.z);
   }`,
       frag: COMMON + `
@@ -393,6 +403,6 @@
   for (int i = 0; i < 8; i++) { z = -1.0 + 2.0 * fract(0.5 * z + 0.5); float r2 = dot(z, z); k = sh / r2; z *= k; s *= k; float d = abs(length(z) - 1.0) / s; if (d < tr) { tr = d; lev = float(i); } tr2 = min(tr2, min(abs(z.x), abs(z.y)) / s); }
   float px = (1.1 + a * 1.4) / res.y; float e = band((lev + 0.5) / 8.0); float l1 = smoothstep(px * 1.6, 0.0, tr), l2 = smoothstep(px * 1.2, 0.0, tr2); float gl = exp(-tr * 60.0) * 0.05; float dn = 1.0 / (1.0 + s * 0.004); c = GREY * dn * (l1 * (0.45 + e) + l2 * 0.3 + gl * (0.5 + 2.0 * e)); c = mix(c, BLUE * 1.2 * (l1 + gl), step(0.15, hit) * step(abs(lev - floor(hit * 6.0)), 0.5));`)
 
-  F.matter = { cmd, quality: x => { if (x !== undefined) { fixed = !!x; top = fine = x ? Math.max(0.5, Math.min(2, x)) : 1.5 } return fine }, prepare: (name, code) => { const L = looks.find(q => q.name === name); if (!L || L.ahead) return; L.ahead = true; try { if (!L.built && (code || L.prep0)) L.built = L.build(L); if (L.prep) L.prep() } catch (e) { L.ahead = false } }, view: () => shown().map(L => [L.name, +L.tx.toFixed(2), +L.ty.toFixed(2)]), COMMON, uniforms, shader, points, mesh, make, shaderCmd, pointsCmd, regl, looks }
+  F.matter = { cmd, quality: x => { if (x !== undefined) { fixed = !!x; top = fine = x ? Math.max(0.5, Math.min(2, x)) : 1.5 } return fine }, prepare: (name, code) => { const L = looks.find(q => q.name === name); if (!L || L.ahead) return; L.ahead = true; try { if (!L.built && (code || L.prep0)) L.built = L.build(L); if (L.prep) L.prep() } catch (e) { L.ahead = false } }, view: () => shown().map(L => [L.name, +L.tx.toFixed(2), +L.ty.toFixed(2)]), COMMON, uniforms, viewOf, shader, points, mesh, make, shaderCmd, pointsCmd, regl, looks }
   add({ swarm, helix, galaxy, dunes, cloth, chrome, silk, marble, aura, nave, tower, rose, lancet, vault, reliquary, chalice, crown, seraph, knot, filigree })
 })()

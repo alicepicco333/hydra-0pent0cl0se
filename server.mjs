@@ -44,8 +44,10 @@ const KINDS = {
   sketch: ['sketches', ['.js', '.txt']],
   video: ['footage', ['.mp4', '.webm', '.m4v', '.mov', '.ogv']],
   image: ['images', ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']],
-  sound: ['sounds', ['.wav', '.mp3', '.ogg', '.oga', '.opus', '.flac', '.m4a']]
+  sound: ['sounds', ['.wav', '.mp3', '.ogg', '.oga', '.opus', '.flac', '.m4a']],
+  model: ['models', ['.obj']]                                  // each becomes models/<word>.js (tools/obj2js.mjs)
 }
+const MAX_OBJ = 400 * 1024 * 1024                              // an .obj is read whole: text above this is too long
 const USER_DIRS = new Set(Object.values(KINDS).map(k => k[0]).concat('trash'))
 const kindOf = ext => Object.keys(KINDS).find(k => KINDS[k][1].includes(ext))
 const STATE = path.join(ROOT, '.state')                       // dot folder: never served
@@ -81,8 +83,9 @@ function freeName (dir, word, ext) {
   throw new Error('too many files with this name')
 }
 function listMedia () {
-  const out = {}
+  const out = { model: listModels() }
   for (const [kind, [dir, exts]] of Object.entries(KINDS)) {
+    if (kind === 'model') continue
     const full = path.join(ROOT, dir)
     out[kind] = fs.readdirSync(full, { withFileTypes: true })
       .filter(d => d.isFile() && exts.includes(path.extname(d.name).toLowerCase()) && !d.name.startsWith('.'))
@@ -94,11 +97,11 @@ function listMedia () {
   }
   return out
 }
-// a file named by the page: one of your folders, a clean name, an allowed extension
+// a file named by the page: one of your folders, a clean name, an allowed extension (models/: the .obj or its .js)
 function userFile (rel) {
   const parts = String(rel || '').split('/')
   if (parts.length !== 2) return null
-  const [dir, name] = parts, ext = path.extname(name).toLowerCase(), kind = kindOf(ext)
+  const [dir, name] = parts, ext = path.extname(name).toLowerCase(), kind = dir === 'models' && ext === '.js' ? 'model' : kindOf(ext)
   if (!kind || KINDS[kind][0] !== dir || !/^[A-Za-z0-9_][A-Za-z0-9_ .-]{0,80}$/.test(name) || name.includes('..')) return null
   return { dir, name, ext, full: path.join(ROOT, dir, name) }
 }
@@ -186,6 +189,94 @@ function changed () {
 for (const [dir] of Object.values(KINDS)) { try { fs.watch(path.join(ROOT, dir), changed) } catch { /* no watching here */ } }
 setInterval(() => { for (const r of listeners) r.write(': keep\n\n') }, 20000).unref()
 
+// ---------- your 3D models: models/<name>.obj becomes models/<word>.js (tools/obj2js.mjs) ----------
+// in a process of its own, so a large model never makes the server (and the footage it streams) wait
+const MODELS = path.join(ROOT, 'models')
+const WORD = /^[a-z][a-z0-9_]{0,40}$/
+const modelErrors = new Map()                                  // word -> [time of the .obj, what went wrong]
+const converting = new Map()                                   // word -> promise
+const objWord = name => cleanWord(path.basename(name, path.extname(name)))
+function convertModel (objName) {
+  const word = objWord(objName)
+  if (converting.has(word)) return converting.get(word)
+  const obj = path.join(MODELS, objName), js = path.join(MODELS, word + '.js')
+  const p = new Promise(resolve => {
+    let st
+    try { st = fs.statSync(obj) } catch { return resolve({ word, error: 'no such model' }) }
+    const fail = m => { modelErrors.set(word, [st.mtimeMs, m]); changed(); resolve({ word, error: m }) }
+    if (st.size > MAX_OBJ) return fail(`the .obj is larger than ${MAX_OBJ / 1048576} MB`)
+    changed()
+    const child = spawn(process.execPath, ['--max-old-space-size=4096', path.join(ROOT, 'tools', 'obj2js.mjs'), obj, js], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+    let out = '', err = ''
+    child.stdout.on('data', d => { out += d }); child.stderr.on('data', d => { err += d })
+    child.on('error', e => fail(e.message || 'could not be read'))
+    child.on('close', code => {
+      if (code !== 0) return fail((err.trim().split('\n').pop() || 'could not be read').slice(0, 300))
+      modelErrors.delete(word); changed()
+      try { resolve(JSON.parse(out)) } catch { resolve({ word }) }
+    })
+  }).finally(() => { converting.delete(word); changed() })
+  converting.set(word, p)
+  return p
+}
+// every .obj without an up-to-date .js (dropped on the page, or put in models/ by hand)
+function convertPending () {
+  let list
+  try { list = fs.readdirSync(MODELS, { withFileTypes: true }) } catch { return }
+  for (const d of list) {
+    if (!d.isFile() || d.name.startsWith('.') || path.extname(d.name).toLowerCase() !== '.obj') continue
+    const word = objWord(d.name)
+    if (converting.has(word)) continue
+    const at = fs.statSync(path.join(MODELS, d.name)).mtimeMs, er = modelErrors.get(word)
+    if (er && er[0] === at) continue
+    let jsAt = 0
+    try { jsAt = fs.statSync(path.join(MODELS, word + '.js')).mtimeMs } catch { /* not made yet */ }
+    if (jsAt < at) convertModel(d.name)
+  }
+}
+function headLine (file) {
+  try { const b = Buffer.alloc(600), fd = fs.openSync(file, 'r'), n = fs.readSync(fd, b, 0, 600, 0); fs.closeSync(fd); return (b.toString('utf8', 0, n).split('\n')[1] || '').replace(/^\/\/\s*/, '') } catch { return '' }
+}
+function listModels () {
+  const by = new Map()
+  let list = []
+  try { list = fs.readdirSync(MODELS, { withFileTypes: true }) } catch { return [] }
+  for (const d of list) {
+    const ext = path.extname(d.name).toLowerCase()
+    if (!d.isFile() || d.name.startsWith('.') || (ext !== '.obj' && ext !== '.js')) continue
+    const word = ext === '.js' ? path.basename(d.name, '.js') : objWord(d.name)
+    if (!WORD.test(word)) continue
+    const e = by.get(word) || { word, file: null, source: null, size: 0, at: 0, info: '', error: '', busy: converting.has(word), trusted: true }
+    const full = path.join(MODELS, d.name), st = fs.statSync(full)
+    if (ext === '.js') { e.file = 'models/' + d.name; e.at = st.mtimeMs; e.info = headLine(full) } else { e.source = 'models/' + d.name; e.size = st.size; const er = modelErrors.get(word); if (er) e.error = er[1] }
+    by.set(word, e)
+  }
+  return [...by.values()].sort((a, b) => a.word.localeCompare(b.word))
+}
+// remove or rename a model: its .obj and its .js together
+async function modelAct (res, what, f, body) {
+  const word = path.extname(f.name).toLowerCase() === '.js' ? path.basename(f.name, '.js') : objWord(f.name)
+  const files = fs.readdirSync(MODELS).filter(n => { const e = path.extname(n).toLowerCase(); return (e === '.js' && path.basename(n, '.js') === word) || (e === '.obj' && objWord(n) === word) })
+  if (what === 'remove') {
+    const trash = path.join(ROOT, 'trash'); fs.mkdirSync(trash, { recursive: true })
+    for (const n of files) await fsp.rename(path.join(MODELS, n), path.join(trash, freeName(trash, cleanWord(path.basename(n, path.extname(n))), path.extname(n).toLowerCase())))
+    modelErrors.delete(word); changed()
+    return json(res, { file: f.dir + '/' + f.name, trash: 'trash/' })
+  }
+  if (what === 'rename') {
+    let to = cleanWord(body.word)
+    for (let i = 2; fs.existsSync(path.join(MODELS, to + '.js')) || fs.existsSync(path.join(MODELS, to + '.obj')); i++) to = cleanWord(body.word) + i
+    for (const n of files) await fsp.rename(path.join(MODELS, n), path.join(MODELS, to + path.extname(n).toLowerCase()))
+    const obj = files.find(n => path.extname(n).toLowerCase() === '.obj')
+    if (obj) { await fsp.rm(path.join(MODELS, to + '.js'), { force: true }); await convertModel(to + '.obj') }   // made again, with its new name inside
+    changed()
+    return json(res, { file: 'models/' + to + '.js', word: to })
+  }
+  return send(res, 400, 'models need no OK: they are data')
+}
+convertPending()
+{ let wait = null; try { fs.watch(MODELS, () => { clearTimeout(wait); wait = setTimeout(convertPending, 400) }) } catch { /* no watching here */ } }
+
 // ---------- writes ----------
 async function readBody (req, limit = 1e6) {
   let n = 0; const parts = []
@@ -198,6 +289,7 @@ async function upload (req, res, q) {
   const size = Number(req.headers['content-length'])
   if (!(size > 0)) return send(res, 411, 'the size of the file is missing')
   if (size > MAX_UPLOAD) return send(res, 413, `the file is larger than ${Math.round(MAX_UPLOAD / 1048576)} MB`)
+  if (kind === 'model' && size > MAX_OBJ) return send(res, 413, `an .obj can be ${MAX_OBJ / 1048576} MB at most`)
   const dir = path.join(ROOT, KINDS[kind][0])
   try { const s = await fsp.statfs(dir); if (s.bavail * s.bsize < size + 512 * 1048576) return send(res, 507, 'not enough free space on the disk') } catch { /* statfs not available */ }
   const word = cleanWord(path.basename(given, path.extname(given)))
@@ -215,12 +307,14 @@ async function upload (req, res, q) {
     if (fs.existsSync(same) && fs.statSync(same).size === n) {          // the same file again: keep the one there
       await fsp.rm(tmp, { force: true })
       const rel = KINDS[kind][0] + '/' + word + ext
+      if (kind === 'model') return json(res, { file: rel, word, kind, trusted: true, existed: true, model: await (converting.get(word) || Promise.resolve({ word })) })
       return json(res, { file: rel, word, kind, trusted: kind !== 'sketch' || !untrusted.has(rel), existed: true })
     }
     const name = freeName(dir, word, ext)
     await fsp.rename(tmp, path.join(dir, name))
     const rel = KINDS[kind][0] + '/' + name
     if (kind === 'sketch') { untrusted.add(rel); saveUntrusted() }     // code added through the page waits for approval
+    if (kind === 'model') { const r = await convertModel(name); if (r.error) return send(res, 422, `${name}: ${r.error}`); return json(res, { file: rel, word: r.word || objWord(name), kind, trusted: true, model: r }) }
     changed()
     return json(res, { file: rel, word: path.basename(name, ext), kind, trusted: kind !== 'sketch' })
   } catch (e) {
@@ -233,6 +327,7 @@ async function act (req, res, what) {
   try { body = await readBody(req) } catch { return send(res, 400, 'bad request') }
   const f = userFile(body.file)
   if (!f || !fs.existsSync(f.full)) return send(res, 404, 'no such file')
+  if (f.dir === 'models') return modelAct(res, what, f, body)
   const rel = f.dir + '/' + f.name
   if (what === 'trust') { untrusted.delete(rel); saveUntrusted(); changed(); return json(res, { file: rel, trusted: true }) }
   if (what === 'remove') {                                     // never deleted at once: moved to trash/
