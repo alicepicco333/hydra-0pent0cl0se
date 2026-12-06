@@ -311,10 +311,13 @@
     const lines = code.split('\n').length
     clearError()
     if (melts) startMelt()
+    const ran = ok => { if (F.onRan) { try { F.onRan(code, ok) } catch (e) { /* history is optional */ } } }
     try {
       const r = (0, eval)(code)
       if (r && typeof r.then === 'function') r.then(null, e => report(e))
+      ran(true)
     } catch (e) {
+      ran(false)
       if (melts) stopMelt()
       // top-level await: run again inside an async function
       if (e instanceof SyntaxError && (/await/i.test(e.message) || /\bawait\b/.test(code))) {

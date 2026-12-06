@@ -13,6 +13,8 @@
     ['media()', 'the media panel (F5): pictures, search, add, approve, remove; sliders for @params', 'drop files anywhere on the page to add them; Enter in the search runs the first sketch found', 'media()'],
     ['skull()', 'your own 3D model: drop an .obj file on the page', 'it is saved in models/ and drawn like the models of the kit; models/README.md', 'skull({ spread: 0.3, skin: 0.7 }).out()'],
     ['gills + Tab', 'any look with every setting by name', 'count, size, react ... 0 to 1; 3D looks also spin, tilt, distance', "settings('gills')"],
+    ['Ctrl+Alt+Z', 'the image goes back to the run before that worked; Ctrl+Alt+Shift+Z forward', 'Ctrl+Z does the same outside the editor; in the editor it undoes typing', '// Ctrl+Alt+Z: back one run'],
+    ['runs()', 'the history of runs: every run that changed the image, with its time, kept in this browser', 'click one to run it again; runs.clear() forgets them', 'runs()'],
     ['Alt+1 … Alt+9', 'run one of the first nine sketches, with a crossfade', 'F5 shows their numbers', '// Alt+1 runs the first sketch in F5'],
     ['Resume the set', 'after a reload or a crash, the start screen runs your set again: outputs, sources, settings, projectors', 'if the graphics card resets, the page reloads and resumes by itself', '// Resume the set: a button on the start screen'],
     ["approve('word')", 'review a sketch added through the page: its code, what it reaches for, a preview in a sandbox', 'it runs only after you approve it', "approve('drop')"],

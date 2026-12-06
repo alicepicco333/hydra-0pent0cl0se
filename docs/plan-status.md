@@ -16,6 +16,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 | Drop anywhere and Add (F5): sketches, videos, images, sounds into their folders; upload progress; the same file twice is not copied | `app/sketches.js`, `app/kit.js` | `test/security.mjs` |
 | Videos and images as words (`forest()`, `logo()`); old video stopped when a source is reused | `app/sketches.js`, `app/fungi.js` | |
 | Your own 3D models: drop an `.obj`, `.stl` (text or binary, z up) or glTF (`.glb`, `.gltf` with its data inside) (or put it in `models/`), the server turns it into `models/<word>.js` (data only, never run) in a process of its own; parts, centring, fitting, simplifying above 300 000 triangles, the line of a broken file; drawn by the build worker like the kit's models; a picture and run in F5 | `tools/model2js.mjs`, `server.mjs`, `app/build.js`, `app/build-worker.js`, `app/sketches.js` | `test/models.mjs` |
+| History of runs: every image run kept with its time (IndexedDB, last 3000); Ctrl+Alt+Z back to the run before that worked, Ctrl+Alt+Shift+Z forward, Ctrl+Z outside the editor; `runs()` timeline with search, click to run again | `app/history.js`, `app/kit.js` (`F.onRan`) | `test/history.mjs` |
 | Every look with its settings by name (`gills({ count, size, react, spin, tilt, distance, cut })`, 3D models also `material`), word + Tab writes them, `settings('gills')` | `app/named.js`, `app/matter.js` | `test/named.mjs` |
 | Server watches the folders: files saved by hand appear in the page | `server.mjs` (`/__events`) | |
 | Media panel (F5): list, run, remove, review; sliders for `@params`, linkable to MIDI | `app/sketches.js` | `test/sketches.mjs` |
@@ -56,7 +57,6 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 | What | Plan section |
 |---|---|
-| History of runs (IndexedDB) and Ctrl+Z on the image | 6 |
 | Memory check every minute, and a 3-hour silent soak test | 6 |
 | Core and packs split (`packs/fungi`, `pack.json`) | 8 |
 | Interface text in one file, Italian translation | 8 |
@@ -69,6 +69,6 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 ## Suggested order for what is left
 
-1. History of runs and Ctrl+Z on the image; memory check and a 3-hour soak test.
+1. Memory check and a 3-hour soak test.
 2. Packs split, translation, tutorial for any user, CONTRIBUTING and CI.
 3. Second-computer test, then publish (Alice).
