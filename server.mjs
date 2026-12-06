@@ -34,7 +34,7 @@ const TYPES = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.pdf': 'application/pdf', '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.oga': 'audio/ogg',
   '.opus': 'audio/ogg', '.flac': 'audio/flac', '.m4a': 'audio/mp4', '.webm': 'video/webm', '.ogv': 'video/ogg',
-  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.obj': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.obj': 'text/plain; charset=utf-8', '.gltf': 'text/plain; charset=utf-8', '.glb': 'application/octet-stream',
   '.stl': 'application/octet-stream'
 }
 
@@ -45,9 +45,10 @@ const KINDS = {
   video: ['footage', ['.mp4', '.webm', '.m4v', '.mov', '.ogv']],
   image: ['images', ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']],
   sound: ['sounds', ['.wav', '.mp3', '.ogg', '.oga', '.opus', '.flac', '.m4a']],
-  model: ['models', ['.obj']]                                  // each becomes models/<word>.js (tools/obj2js.mjs)
+  model: ['models', ['.obj', '.stl', '.glb', '.gltf']]          // each becomes models/<word>.js (tools/model2js.mjs)
 }
-const MAX_OBJ = 400 * 1024 * 1024                              // an .obj is read whole: text above this is too long
+const MAX_OBJ = 400 * 1024 * 1024                              // a model file is read whole: above this it is too long
+const isSource = n => KINDS.model[1].includes(path.extname(n).toLowerCase())
 const USER_DIRS = new Set(Object.values(KINDS).map(k => k[0]).concat('trash'))
 const kindOf = ext => Object.keys(KINDS).find(k => KINDS[k][1].includes(ext))
 const STATE = path.join(ROOT, '.state')                       // dot folder: never served
@@ -97,7 +98,7 @@ function listMedia () {
   }
   return out
 }
-// a file named by the page: one of your folders, a clean name, an allowed extension (models/: the .obj or its .js)
+// a file named by the page: one of your folders, a clean name, an allowed extension (models/: the model file or its .js)
 function userFile (rel) {
   const parts = String(rel || '').split('/')
   if (parts.length !== 2) return null
@@ -189,11 +190,11 @@ function changed () {
 for (const [dir] of Object.values(KINDS)) { try { fs.watch(path.join(ROOT, dir), changed) } catch { /* no watching here */ } }
 setInterval(() => { for (const r of listeners) r.write(': keep\n\n') }, 20000).unref()
 
-// ---------- your 3D models: models/<name>.obj becomes models/<word>.js (tools/obj2js.mjs) ----------
+// ---------- your 3D models: models/<name>.obj (.stl .glb .gltf) becomes models/<word>.js (tools/model2js.mjs) ----------
 // in a process of its own, so a large model never makes the server (and the footage it streams) wait
 const MODELS = path.join(ROOT, 'models')
 const WORD = /^[a-z][a-z0-9_]{0,40}$/
-const modelErrors = new Map()                                  // word -> [time of the .obj, what went wrong]
+const modelErrors = new Map()                                  // word -> [time of the model file, what went wrong]
 const converting = new Map()                                   // word -> promise
 const objWord = name => cleanWord(path.basename(name, path.extname(name)))
 function convertModel (objName) {
@@ -204,9 +205,9 @@ function convertModel (objName) {
     let st
     try { st = fs.statSync(obj) } catch { return resolve({ word, error: 'no such model' }) }
     const fail = m => { modelErrors.set(word, [st.mtimeMs, m]); changed(); resolve({ word, error: m }) }
-    if (st.size > MAX_OBJ) return fail(`the .obj is larger than ${MAX_OBJ / 1048576} MB`)
+    if (st.size > MAX_OBJ) return fail(`the file is larger than ${MAX_OBJ / 1048576} MB`)
     changed()
-    const child = spawn(process.execPath, ['--max-old-space-size=4096', path.join(ROOT, 'tools', 'obj2js.mjs'), obj, js], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+    const child = spawn(process.execPath, ['--max-old-space-size=4096', path.join(ROOT, 'tools', 'model2js.mjs'), obj, js], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
     let out = '', err = ''
     child.stdout.on('data', d => { out += d }); child.stderr.on('data', d => { err += d })
     child.on('error', e => fail(e.message || 'could not be read'))
@@ -219,12 +220,12 @@ function convertModel (objName) {
   converting.set(word, p)
   return p
 }
-// every .obj without an up-to-date .js (dropped on the page, or put in models/ by hand)
+// every model file without an up-to-date .js (dropped on the page, or put in models/ by hand)
 function convertPending () {
   let list
   try { list = fs.readdirSync(MODELS, { withFileTypes: true }) } catch { return }
   for (const d of list) {
-    if (!d.isFile() || d.name.startsWith('.') || path.extname(d.name).toLowerCase() !== '.obj') continue
+    if (!d.isFile() || d.name.startsWith('.') || !isSource(d.name)) continue
     const word = objWord(d.name)
     if (converting.has(word)) continue
     const at = fs.statSync(path.join(MODELS, d.name)).mtimeMs, er = modelErrors.get(word)
@@ -243,7 +244,7 @@ function listModels () {
   try { list = fs.readdirSync(MODELS, { withFileTypes: true }) } catch { return [] }
   for (const d of list) {
     const ext = path.extname(d.name).toLowerCase()
-    if (!d.isFile() || d.name.startsWith('.') || (ext !== '.obj' && ext !== '.js')) continue
+    if (!d.isFile() || d.name.startsWith('.') || (!isSource(d.name) && ext !== '.js')) continue
     const word = ext === '.js' ? path.basename(d.name, '.js') : objWord(d.name)
     if (!WORD.test(word)) continue
     const e = by.get(word) || { word, file: null, source: null, size: 0, at: 0, info: '', error: '', busy: converting.has(word), trusted: true }
@@ -253,10 +254,10 @@ function listModels () {
   }
   return [...by.values()].sort((a, b) => a.word.localeCompare(b.word))
 }
-// remove or rename a model: its .obj and its .js together
+// remove or rename a model: its file and its .js together
 async function modelAct (res, what, f, body) {
   const word = path.extname(f.name).toLowerCase() === '.js' ? path.basename(f.name, '.js') : objWord(f.name)
-  const files = fs.readdirSync(MODELS).filter(n => { const e = path.extname(n).toLowerCase(); return (e === '.js' && path.basename(n, '.js') === word) || (e === '.obj' && objWord(n) === word) })
+  const files = fs.readdirSync(MODELS).filter(n => { const e = path.extname(n).toLowerCase(); return (e === '.js' && path.basename(n, '.js') === word) || (isSource(n) && objWord(n) === word) })
   if (what === 'remove') {
     const trash = path.join(ROOT, 'trash'); fs.mkdirSync(trash, { recursive: true })
     for (const n of files) await fsp.rename(path.join(MODELS, n), path.join(trash, freeName(trash, cleanWord(path.basename(n, path.extname(n))), path.extname(n).toLowerCase())))
@@ -265,10 +266,10 @@ async function modelAct (res, what, f, body) {
   }
   if (what === 'rename') {
     let to = cleanWord(body.word)
-    for (let i = 2; fs.existsSync(path.join(MODELS, to + '.js')) || fs.existsSync(path.join(MODELS, to + '.obj')); i++) to = cleanWord(body.word) + i
+    for (let i = 2; fs.existsSync(path.join(MODELS, to + '.js')) || KINDS.model[1].some(e => fs.existsSync(path.join(MODELS, to + e))); i++) to = cleanWord(body.word) + i
     for (const n of files) await fsp.rename(path.join(MODELS, n), path.join(MODELS, to + path.extname(n).toLowerCase()))
-    const obj = files.find(n => path.extname(n).toLowerCase() === '.obj')
-    if (obj) { await fsp.rm(path.join(MODELS, to + '.js'), { force: true }); await convertModel(to + '.obj') }   // made again, with its new name inside
+    const obj = files.find(isSource)
+    if (obj) { await fsp.rm(path.join(MODELS, to + '.js'), { force: true }); await convertModel(to + path.extname(obj).toLowerCase()) }   // made again, with its new name inside
     changed()
     return json(res, { file: 'models/' + to + '.js', word: to })
   }
@@ -289,7 +290,7 @@ async function upload (req, res, q) {
   const size = Number(req.headers['content-length'])
   if (!(size > 0)) return send(res, 411, 'the size of the file is missing')
   if (size > MAX_UPLOAD) return send(res, 413, `the file is larger than ${Math.round(MAX_UPLOAD / 1048576)} MB`)
-  if (kind === 'model' && size > MAX_OBJ) return send(res, 413, `an .obj can be ${MAX_OBJ / 1048576} MB at most`)
+  if (kind === 'model' && size > MAX_OBJ) return send(res, 413, `a model file can be ${MAX_OBJ / 1048576} MB at most`)
   const dir = path.join(ROOT, KINDS[kind][0])
   try { const s = await fsp.statfs(dir); if (s.bavail * s.bsize < size + 512 * 1048576) return send(res, 507, 'not enough free space on the disk') } catch { /* statfs not available */ }
   const word = cleanWord(path.basename(given, path.extname(given)))
@@ -412,7 +413,7 @@ const server = http.createServer(async (req, res) => {
     if (err || !st.isFile()) return send(res, 404, 'not found')   // folders are never listed
     const headers = {
       // sketches and models are read as text by the page, never run as scripts by the browser
-      'Content-Type': isUser && ['.js', '.txt', '.obj'].includes(ext) ? 'text/plain; charset=utf-8' : (TYPES[ext] || 'application/octet-stream'),
+      'Content-Type': isUser && ['.js', '.txt', '.obj', '.gltf'].includes(ext) ? 'text/plain; charset=utf-8' : (TYPES[ext] || 'application/octet-stream'),
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',

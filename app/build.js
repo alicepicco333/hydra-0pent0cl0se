@@ -309,11 +309,11 @@
     fn.look.view = { spin: o.spin === undefined ? 0.15 : o.spin, tilt: o.tilt === undefined ? 0.18 : o.tilt, distance: o.cam || 3.0 }
     return fn
   }
-  // ---------- your own models: models/<word>.js, made from an .obj by tools/obj2js.mjs ----------
+  // ---------- your own models: models/<word>.js, made from a model file by tools/model2js.mjs ----------
   // the file is read as data (JSON inside model3d(...)), never run; each part of the .obj is a part here
   function readModel (text) {
     const a = text.indexOf('model3d('), b = text.lastIndexOf(')')
-    if (a < 0 || b < a) throw new Error('not a model file: make it from an .obj (tools/obj2js.mjs)')
+    if (a < 0 || b < a) throw new Error('not a model file: make it from .obj .stl .glb or .gltf (tools/model2js.mjs)')
     const d = JSON.parse(text.slice(a + 8, b))
     if (!d || !Array.isArray(d.points) || !Array.isArray(d.parts)) throw new Error('the model file has no points or parts')
     return d

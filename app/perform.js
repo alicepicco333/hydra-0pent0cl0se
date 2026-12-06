@@ -127,7 +127,7 @@
       const url = thumbView.canvas.toDataURL('image/jpeg', 0.7)
       thumbs.set(q.key, url); if (q.done) q.done(url)
       nextThumb()
-    }, 260)
+    }, q.sk.wait || 260)                              // 3D models: time to be built first
   }
 
   // ---------- prep editor ----------

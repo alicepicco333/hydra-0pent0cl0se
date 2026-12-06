@@ -1,4 +1,4 @@
-// Your own 3D models (tools/obj2js.mjs, server.mjs, app/build.js): an .obj dropped on the page becomes models/<word>.js
+// Your own 3D models (tools/model2js.mjs, server.mjs, app/build.js): an .obj dropped on the page becomes models/<word>.js
 // and a word that draws like the kit's models, with named settings; a broken file says where; a model file is read
 // as data and never run; remove takes the .obj and the .js away. Muted browser, silent.
 // Run from the project root: PW_DIR=<folder with node_modules/playwright> node test/models.mjs . [picture.png]
@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { convert } from '../tools/model2js.mjs'
 const { chromium } = createRequire(path.join(process.env.PW_DIR || path.resolve('.'), 'noop.js'))('playwright')
 
 const [kit = '.', shot] = process.argv.slice(2)
@@ -28,6 +29,18 @@ const lit = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() 
   let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 60) n++; r(n / (64 * 36))
 })))
 const upload = (name, text) => page.evaluate(([name, text]) => window.__fungal.api.upload(new File([text], name)).then(r => r, e => ({ error: e.message })), [name, text])
+const uploadBytes = (name, file) => page.evaluate(([name, b64]) => window.__fungal.api.upload(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], name)).then(r => r, e => ({ error: e.message })), [name, fs.readFileSync(file).toString('base64')])
+// the converter alone: the same ring as .obj, binary .stl (z up) and .glb (a node moves the stem) gives the same model
+{
+  const box = js => { const d = JSON.parse(js.slice(js.indexOf('model3d(') + 8, js.lastIndexOf(')'))); return [0, 1, 2].map(c => { const v = d.points.filter((_, i) => i % 3 === c); return Math.min(...v).toFixed(2) + '..' + Math.max(...v).toFixed(2) }).join(' ') }
+  const got = ['ring.obj', 'ring.stl', 'ring.glb'].map(f => { const r = convert(fs.readFileSync(path.join(kit, 'test/fixtures', f)), { word: 'ring', from: f }); return r.info.triangles + ' ' + box(r.js) })
+  check('.obj, .stl and .glb give the same model', got.every(g => g === got[0]), got.join(' | '))
+  const ascii = convert(Buffer.from(["solid t", "facet normal 0 0 1", "outer loop", "vertex 0 0 0", "vertex 1 0 0", "vertex 0 0 1", "endloop", "endfacet", "endsolid t"].join(String.fromCharCode(10))), { from: "t.stl" })
+  check('a text .stl is read too', ascii.info.triangles === 1)
+  let msg = ''
+  try { convert(Buffer.from('{"asset":{"version":"2.0"},"extensionsRequired":["KHR_draco_mesh_compression"]}'), { from: 'x.gltf' }) } catch (e) { msg = e.message }
+  check('a compressed glTF says so', /without compression/.test(msg), msg)
+}
 try {
   await page.goto(url); await wait(1200)
   await page.locator('#s-silent').click(); await wait(1500)
@@ -49,6 +62,12 @@ try {
   const media = await page.evaluate(() => fetch('/__media').then(r => r.json()))
   const row = media.model.find(m => m.word === W)
   check('the media list shows it', row && /1452 triangles in 2 parts/.test(row.info), JSON.stringify(row))
+  const st = await uploadBytes('zz_print.stl', path.join(kit, 'test/fixtures/ring.stl'))
+  const gl = await uploadBytes('zz_scene.glb', path.join(kit, 'test/fixtures/ring.glb'))
+  check('.stl and .glb dropped on the page become models', st.model && st.model.triangles === 1452 && gl.model && gl.model.parts === 2, JSON.stringify([st.model || st.error, gl.model || gl.error]))
+  await page.waitForFunction(() => typeof window.zz_scene === 'function', null, { timeout: 5000 }).catch(() => {})
+  await page.evaluate(() => window.__fungal.run("zz_scene({ spin: 0, material: 'metal' }).out()")); await wait(2500)
+  check('a .glb model draws', (await lit()) > 0.03 && !(await err()), await err())
   // a broken file: the line where reading stopped
   const bad = await upload('zz_bad.obj', 'v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 7\n')
   check('a broken .obj says the line', /line 4/.test(bad.error || ''), bad.error)

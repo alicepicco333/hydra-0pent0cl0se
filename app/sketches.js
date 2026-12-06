@@ -127,7 +127,7 @@
     return window.src(window['s' + n])
   }
 
-  // ---------- your 3D models: models/<word>.js (made from an .obj by the server), drawn like the kit's own ----------
+  // ---------- your 3D models: models/<word>.js (made from .obj .stl .glb or .gltf by the server), drawn like the kit's own ----------
   const models3d = {}
   function modelWord (f) {
     let fn = models3d[f.word]
@@ -201,9 +201,9 @@
     const el = h('aside'); el.id = 'media'; el.setAttribute('aria-label', 'media'); el.hidden = true
     const bar = h('div', 'm-bar'), body = h('div', 'm-body'), notes = h('div', 'm-notes')
     const title = h('b', null, 'media')
-    const addBtn = h('button', null, 'add'); addBtn.type = 'button'; addBtn.title = 'add sketches, videos, images, sounds, 3D models (.obj); or drop them on the page'
+    const addBtn = h('button', null, 'add'); addBtn.type = 'button'; addBtn.title = 'add sketches, videos, images, sounds, 3D models (.obj .stl .glb .gltf); or drop them on the page'
     const pick = h('input'); pick.type = 'file'; pick.multiple = true; pick.hidden = true
-    pick.accept = '.obj,.js,.txt,.mp4,.webm,.m4v,.mov,.ogv,.png,.jpg,.jpeg,.webp,.gif,.svg,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a'
+    pick.accept = '.obj,.stl,.glb,.gltf,.js,.txt,.mp4,.webm,.m4v,.mov,.ogv,.png,.jpg,.jpeg,.webp,.gif,.svg,.wav,.mp3,.ogg,.oga,.opus,.flac,.m4a'
     const close = h('button', 'm-close', '×'); close.type = 'button'; close.title = 'close (F5)'; close.setAttribute('aria-label', 'close')
     const search = h('input', 'm-search'); search.type = 'text'; search.placeholder = 'search'; search.spellcheck = false
     search.setAttribute('aria-label', 'search media'); search.title = 'Enter runs the first sketch found; Escape clears'
@@ -281,10 +281,13 @@
       section('images', m.image.filter(f => hit(f.word, f.file)).map(f => row(f.word + '()', kb(f.size), f.error || '', [['remove', () => removeFile(f.file, f.word)]], still('img', f))), 'drop .png, .jpg or .svg files')
       section('sounds', m.sound.filter(f => hit(f.word, f.file)).map(f => row(f.word, kb(f.size), '', [['play', () => { if (F.playlist) F.playlist.play(f.file); else say('sounds play from the sound panel') }], ['remove', () => removeFile(f.file, f.word)]])), 'drop .wav or .mp3 files to play to')
       section('3D models', (m.model || []).filter(f => hit(f.word, f.source, f.file)).map(f => {
-        const r = row(f.word + '()', kb(f.size), f.busy ? 'reading the .obj…' : f.error ? f.error : f.info, [['remove', () => removeFile(f.file || f.source, f.word)]])
+        const pic = h('span', 'm-thumb')
+        const put = url => { if (url) { const i = h('img'); i.src = url; i.alt = ''; pic.prepend(i) } }
+        if (F.thumb && f.file && !f.busy) put(F.thumb({ word: f.word, trusted: true, error: null, size: f.at, params: [], wait: 2500, text: `${f.word}({ spin: 0, tilt: 0.35 }).out()` }, put))
+        const r = row(f.word + '()', kb(f.size), f.busy ? 'reading the model file…' : f.error ? f.error : f.info, [...(f.file && !f.error ? [['run', () => F.run(`${f.word}().out()`)]] : []), ['remove', () => removeFile(f.file || f.source, f.word)]], pic)
         if (f.error && !f.busy) r.classList.add('m-bad')
         return r
-      }), 'drop .obj files: each becomes a 3D look, like amanita()')
+      }), 'drop .obj, .stl, .glb or .gltf files: each becomes a 3D look, like amanita()')
     }
     // ---------- review: the code, what it reaches for, and a preview in a sandbox ----------
     const RISKY = [
