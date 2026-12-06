@@ -5,6 +5,10 @@
 //   spin      3D only: turns per second on its own (0 = still, minus = the other way)
 //   tilt      3D only: looks down at it (plus) or up (minus), about -1.5 to 1.5
 //   distance  3D only: how far the camera is; smaller = closer
+//   material  3D models: 'own', 'stone', 'bone', 'wet', 'metal', 'glass' or 'lines' (the same as .material('metal'))
+//   cut       the look alone, without its black background, to lay over something (the same as .cut()):
+//             cut: true   cut: 0.5 (its size)   cut: { size: 0.5, x: -0.5, y: 0, turn: 0 }   false = not cut
+//             hyphae().layer(amanita({ material: 'glass', cut: { size: 0.6, x: 0.4 } })).out()
 //   Any setting takes a function too: gills({ size: () => a.fft[0] })
 //   settings('gills') lists them with what they do.
 // The names come from docs/library/library.json, the same as the sheet and the library PDF.
@@ -13,6 +17,17 @@
   const F = window.__fungal || {}
   const VIEW = ['spin', 'tilt', 'distance']
   const VIEW_NOTE = { spin: 'turns on its own; 0 still, minus the other way', tilt: 'looks down (plus) or up (minus)', distance: 'camera distance; smaller is closer' }
+  const EXTRA_NOTE = { material: "own stone bone wet metal glass lines", cut: 'true, a size, or { size, x, y, turn }: alone, to lay over something' }
+  // material and cut, written in the call, are applied to the image as .material() and .cut()
+  function finish (img, o, L) {
+    if (o.material !== undefined && o.material !== null && L && L.model) img = img.material(o.material)
+    const c = o.cut
+    if (c === true) img = img.cut()
+    else if (typeof c === 'number' || typeof c === 'function') img = img.cut(c)
+    else if (Array.isArray(c)) img = img.cut(...c)
+    else if (c && typeof c === 'object') img = img.cut(c.size, c.x, c.y, c.turn)
+    return img
+  }
   const looks = new Map()        // name -> { keys: [[key, note]], fn }
   const round = x => Math.round(x * 100) / 100
   const plain = o => o && typeof o === 'object' && Object.getPrototypeOf(o) === Object.prototype
@@ -23,10 +38,11 @@
     const named = function (...args) {
       if (args.length === 1 && plain(args[0])) {
         const o = args[0]
-        const wrong = Object.keys(o).filter(k => !keys.some(([q]) => q === k) && !(L && VIEW.includes(k)))
-        if (wrong.length && F.report) F.report(`${name}: no setting ${wrong.join(', ')}; it has ${keys.map(k => k[0]).concat(L ? VIEW : []).join(', ')}`)
+        const extra = ['cut'].concat(L && L.model ? ['material'] : [])
+        const wrong = Object.keys(o).filter(k => !keys.some(([q]) => q === k) && !(L && VIEW.includes(k)) && !extra.includes(k))
+        if (wrong.length && F.report) F.report(`${name}: no setting ${wrong.join(', ')}; it has ${keys.map(k => k[0]).concat(L ? VIEW : [], extra).join(', ')}`)
         if (L) L.opt = o
-        return orig(...keys.map(([k]) => o[k]))
+        return finish(orig(...keys.map(([k]) => o[k])), o, L)
       }
       if (L) L.opt = null
       return orig(...args)
@@ -47,6 +63,8 @@
     const L = l.fn.look || {}
     const out = l.keys.map(([k, note], i) => [k, round(L.def && typeof L.def[i] === 'number' ? L.def[i] : 0.5), note])
     if (L.view) for (const k of VIEW) out.push([k, round(L.view[k] || (k === 'distance' ? 3 : 0)), VIEW_NOTE[k]])
+    if (L.model) out.push(['material', "'own'", EXTRA_NOTE.material])
+    if (L.view) out.push(['cut', false, EXTRA_NOTE.cut])
     return out
   }
   // the full call, with ${} spots for Tab; given values (from an example) go in their places

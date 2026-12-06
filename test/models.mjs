@@ -45,7 +45,7 @@ try {
   await page.evaluate(w => window.__fungal.run(`${w}(0.5, 0.7).halftone().out()`), W); await wait(1200)
   check('the old way and effects work on it', !(await err()), await err())
   const call = await page.evaluate(w => window.__fungal.named.call(w, [], false), W)
-  check('Tab writes its settings by name', /^zz_ring\(\{ spread: 0, skin: 0, react: 0\.5, spin: 0\.15, tilt: 0\.18, distance: 3\.2 \}\)$/.test(call), call)
+  check('Tab writes its settings by name', /^zz_ring\(\{ spread: 0, skin: 0, react: 0\.5, spin: 0\.15, tilt: 0\.18, distance: 3\.2, material: 'own', cut: false \}\)$/.test(call), call)
   const media = await page.evaluate(() => fetch('/__media').then(r => r.json()))
   const row = media.model.find(m => m.word === W)
   check('the media list shows it', row && /1452 triangles in 2 parts/.test(row.info), JSON.stringify(row))
