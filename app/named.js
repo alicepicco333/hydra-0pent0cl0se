@@ -116,7 +116,24 @@
   }
   // a look made later (your own 3D models): its function with names, given back to be kept as a word
   const add = (name, fn, keys = MODEL_KEYS) => wrap(name, keys, fn, false)
-  F.named = { ready: null, has: n => looks.has(n), settings: settingsOf, call: callOf, nameExample, add }
+  // the library (suggestions, Ctrl+K, F1, the sheet) shows every setting, not only the first three
+  const SHORT = { spin: 'spin turning on its own', tilt: 'tilt looking down or up', distance: 'distance of the camera', polygons: "polygons a number, 0..1 of all, or 'all'", material: 'material own stone bone wet metal glass lines', cut: 'cut true, a size or { size, x, y, turn }' }
+  function enrich (lib) {
+    if (!lib || !lib.groups || !looks.size) return false
+    for (const g of lib.groups) for (const it of g.items) {
+      if (it.named || it.call.startsWith('.') || !looks.has(it.name)) continue
+      const s = settingsOf(it.name), more = s.slice(looks.get(it.name).keys.length).map(([k]) => k)
+      if (!more.length) continue
+      it.named = true
+      it.call = `${it.name}({ ${s.map(([k]) => k).join(', ')} })`
+      it.params = (it.params ? it.params + ' · ' : '') + more.map(k => SHORT[k] || k).join(' · ')
+      if (it.example) it.example = nameExample(it.example)
+    }
+    if (F.suggest && F.suggest.refresh) F.suggest.refresh()
+    if (F.cheats && F.cheats.redraw) F.cheats.redraw()
+    return true
+  }
+  F.named = { ready: null, has: n => looks.has(n), settings: settingsOf, call: callOf, nameExample, add, enrich }
   F.named.ready = fetch('docs/library/library.json', { cache: 'no-store' }).then(r => r.json()).then(lib => {
     for (const g of lib.groups) {
       if (/^Libraries|^Strudel/.test(g.title)) continue
@@ -126,6 +143,7 @@
         if (keys.every(([k]) => /^[a-z]\w*$/.test(k))) wrap(it.name, keys)
       }
     }
+    enrich(F.library)
     return looks.size
   }).catch(e => { if (F.report) F.report('named settings: ' + (e.message || e)) })
 })()

@@ -20,7 +20,8 @@
     const call = new Map()
     for (const g of (F.library || { groups: [] }).groups) for (const it of g.items) call.set((it.call.startsWith('.') ? '.' : '') + it.name, (it.call.match(/\((.*)\)/) || [])[1] || '')
     const src = new Set([...Object.keys(CALL).filter(k => typeof window[k] === 'function' && !(k in Object.prototype)), ...(window.fungi || []), ...TOOLS, ...[...call.keys()].filter(k => k[0] !== '.')])
-    words = [...src].filter(k => typeof window[k] === 'function').sort().map(k => ({ k, args: call.get(k) !== undefined ? call.get(k) : CALL[k] || '' }))
+    const named = k => F.named && F.named.has(k) ? `{ ${F.named.settings(k).map(s => s[0]).join(', ')} }` : ''   // your own models: every setting
+    words = [...src].filter(k => typeof window[k] === 'function').sort().map(k => ({ k, args: call.get(k) !== undefined ? call.get(k) : CALL[k] || named(k) }))
     // the hundreds of colour-space and swizzle names only when an underscore is typed
     methods = Object.getOwnPropertyNames(proto).filter(k => k !== 'constructor' && !/^([rgba]{1,4}|[xyzw]{1,4})$/.test(k) && k[0] !== '_').sort().map(k => ({ k, args: call.get('.' + k) !== undefined ? call.get('.' + k) : CALL[k] || '', rare: k.includes('_') }))
   }

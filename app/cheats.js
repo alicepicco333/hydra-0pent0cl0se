@@ -63,7 +63,7 @@
       const part = lib.groups.filter(g => g.tab === state.tab && (g.dim || '') === dim), box = dim ? h('div', 'c-words c-big') : w
       if (dim && !part.length) continue
       for (const g of part) for (const it of g.items) {
-        const fx = it.call.startsWith('.'), s = word(fx ? '.' + it.name : it.name, it.insert || (fx ? `.${it.name}()` : `${it.name}()`))
+        const fx = it.call.startsWith('.'), s = word(fx ? '.' + it.name : it.name, it.insert || (fx ? `.${it.name}()` : F.named && it.named ? F.named.call(it.name, [], false) : `${it.name}()`))
         s.addEventListener('pointerenter', () => preview(it, g)); box.append(s)
       }
       if (dim) { box.dataset.dim = dim; page.append(h('h3', 'c-dim', dim), box) } else if (w.children.length) page.append(w)
@@ -81,7 +81,7 @@
         page.append(h('h3', 'c-dim', part.title), box)
       }
   }
-  fetch('docs/library/library.json').then(r => r.json()).then(j => { lib = F.library = j; if (F.suggest) F.suggest.refresh(); show() }).catch(() => { page.textContent = 'docs/library/library.json is missing' })
+  fetch('docs/library/library.json').then(r => r.json()).then(j => { lib = F.library = j; if (F.named && F.named.enrich) F.named.enrich(j); if (F.suggest) F.suggest.refresh(); show() }).catch(() => { page.textContent = 'docs/library/library.json is missing' })
   show()
 
   function setOpen (open) { state.open = !!open; el.classList.toggle('open', state.open); if (state.open) show(); if (cm) setTimeout(() => cm.focus(), 0); return state.open }
@@ -99,5 +99,5 @@
   let soon = 0
   const early = all => { if (!F.matter) return; const names = new Set((cm.getValue().match(/\b[a-z]\w*(?=\s*\()/g) || [])); for (const n of names) if (!n.startsWith('_')) F.matter.prepare(n, all === true) }
   if (cm) { cm.on('change', () => { clearTimeout(soon); soon = setTimeout(early, 250) }); setTimeout(() => early(true), 1500) }
-  F.cheats = { toggle: open => setOpen(open === undefined ? !state.open : open), isOpen: () => state.open, setSnaps: all => { snaps = all || {}; if (state.tab === 'keys') show() } }
+  F.cheats = { toggle: open => setOpen(open === undefined ? !state.open : open), isOpen: () => state.open, redraw: () => show(), setSnaps: all => { snaps = all || {}; if (state.tab === 'keys') show() } }
 })()
