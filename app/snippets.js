@@ -122,9 +122,11 @@
 
   cm.addKeyMap({
     Tab (c) {
+      const w = wordBefore()
+      // a snippet word just typed (ff1, sin1, your own) goes first, also inside a look's call and its Tab stops
+      if (w && !(F.named && F.named.has(w.word)) && (table().has(w.word) || /^ffs?\d+$/.test(w.word)) && expand(w.word, w.from, w.to)) return
       if (active) { if (!visit(active.i + 1)) finish(true); return }
       if (fullCall()) return
-      const w = wordBefore()
       if (w && expand(w.word, w.from, w.to)) return
       return window.CodeMirror.Pass                     // anything else: Tab indents as before
     },

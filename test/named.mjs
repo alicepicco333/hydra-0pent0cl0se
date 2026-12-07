@@ -112,6 +112,13 @@ try {
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter'); await wait(150)
   t1 = await page.evaluate(() => window.__fungal.cm.getValue())
   check('a look picked in the suggestions with Enter: the full call', /^amanita\(\{ spread.*material: 'own', cut: false \}\)$/.test(t1), t1)
+  // ff1 + Tab inside a look's call: the snippet, not the whole call again
+  t1 = await tabAt('gills({ size: ff1 })', 17)
+  check('ff1 + Tab inside a call written by hand', t1 === 'gills({ size: () => a.fft[1] })', t1)
+  await tabAt('gills', 5)
+  await page.keyboard.type('ff2'); await page.keyboard.press('Tab'); await wait(100)
+  t1 = await page.evaluate(() => window.__fungal.cm.getValue())
+  check('ff2 + Tab in the first Tab stop of a full call', /^gills\(\{ count: \(\) => a\.fft\[2\], size: 0\.5/.test(t1), t1)
   check('no page errors', errs.length === 0, errs.join(' | '))
 } finally { await browser.close(); server.kill() }
 console.log(fails ? `${fails} failed` : 'all passed')
