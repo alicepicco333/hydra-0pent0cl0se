@@ -80,6 +80,7 @@
     cm.replaceRange(x.k + (open ? '' : '()'), part.from, cur, '+suggest')
     cm.setCursor({ line: part.from.line, ch: part.from.ch + x.k.length + (open || x.args ? 1 : 2) })
     close(); cm.focus()
+    if (F.named && F.named.has(x.k) && F.snippets && F.snippets.fullCall) F.snippets.fullCall()   // a look: every setting, as with Tab
   }
   const when = f => () => (box.hidden ? window.CodeMirror.Pass : f())
   const step = d => when(() => { at = (at + d + list.length) % list.length; moved = true; paint() })

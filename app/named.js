@@ -1,5 +1,6 @@
 // Hydra 0pent0cl0se: every look with its settings by name, so the code shows what each number does.
-//   gills + Tab   ->  gills({ count: 0.5, size: 0.5, react: 0.5, spin: 0.06, tilt: -0.72, distance: 2.5 })
+//   gills + Tab   ->  gills({ count: 0.5, size: 0.5, react: 0.5, spin: 0.06, tilt: -0.72, distance: 2.5, polygons: 'all', cut: false })
+//   Tab on a call already written (gills(), gills(0.7), gills({ spin: 0.2 })) writes it out the same way, your values kept
 //                     Tab again visits each number. The old way still works: gills(0.7, 0.4)
 //   count, size, react ...  0 to 1, as always (react = how much the sound moves it)
 //   spin      3D only: turns per second on its own (0 = still, minus = the other way)
@@ -92,6 +93,67 @@
     const v = (x, i) => (given[i] !== undefined && given[i] !== '_' && given[i] !== '' ? given[i] : String(x))
     return `${name}({ ` + s.map(([k, x], i) => `${k}: ${spots ? '${' + v(x, i) + '}' : v(x, i)}`).join(', ') + ' })'
   }
+  const BS = String.fromCharCode(92)                             // a backslash
+  // the pieces of an argument list or object at the top level: commas inside brackets or quotes do not split
+  function split (s) {
+    const out = []; let d = 0, q = '', cur = ''
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i]
+      if (q) { cur += c; if (c === BS) cur += s[++i] || ''; else if (c === q) q = ''; continue }
+      if (c === '"' || c === "'" || c === '`') { q = c; cur += c; continue }
+      if ('([{'.includes(c)) d++
+      if (')]}'.includes(c)) d--
+      if (c === ',' && d === 0) { out.push(cur.trim()); cur = '' } else cur += c
+    }
+    if (cur.trim()) out.push(cur.trim())
+    return out
+  }
+  // where a call's bracket closes: from just after its '(' (quotes and inner brackets skipped); -1 if it does not
+  function closeAt (s, i) {
+    let d = 0, q = ''
+    for (; i < s.length; i++) {
+      const c = s[i]
+      if (q) { if (c === BS) i++; else if (c === q) q = ''; continue }
+      if (c === '"' || c === "'" || c === '`') { q = c; continue }
+      if ('([{'.includes(c)) d++
+      if (')]}'.includes(c)) { if (d === 0) return c === ')' ? i : -1; d-- }
+    }
+    return -1
+  }
+  // a call already written -> every setting by name, the values given kept:
+  //   amanita()  amanita(0.3, 0.6)  amanita({ spin: 0.2 })  ->  amanita({ spread: 0.3, ..., spin: 0.2, ... })
+  // with ${} spots for Tab, unless a value has its own braces (then it is written as it is)
+  function fullCall (name, inner = '') {
+    const s = settingsOf(name)
+    if (!s) return null
+    inner = inner.trim()
+    const given = new Map(), extra = []
+    if (inner.startsWith('{') && inner.endsWith('}')) {
+      for (const p of split(inner.slice(1, -1))) {
+        const m = p.match(/^['"]?([A-Za-z_$][\w$]*)['"]?\s*:\s*([\s\S]+)$/)
+        if (m) given.set(m[1], m[2].trim()); else extra.push(p)
+      }
+    } else split(inner).forEach((a, i) => { if (a && a !== '_' && s[i]) given.set(s[i][0], a); else if (a && a !== '_') extra.push(a) })
+    const keys = new Set(s.map(x => x[0]))
+    for (const [k, v] of given) if (!keys.has(k)) extra.push(`${k}: ${v}`)       // not a setting: kept, so nothing typed is lost
+    const vals = s.map(([k, x]) => [k, given.has(k) ? given.get(k) : String(x)])
+    const spots = vals.every(([, v]) => !/[{}]|\$\{/.test(v)) && extra.every(v => !/\$\{/.test(v))
+    return { code: `${name}({ ` + [...vals.map(([k, v]) => `${k}: ${spots && !/[{}]/.test(v) ? '${' + v + '}' : v}`), ...extra].join(', ') + ' })', raw: !spots }
+  }
+  // the look call around the cursor (or just before it) in the whole text: { name, inner, from, to } as text positions
+  function callAt (text, at) {
+    const re = /([A-Za-z_$][\w$]*)\s*\(/g
+    let best = null, m
+    while ((m = re.exec(text))) {
+      if (m.index > at) break
+      if (!looks.has(m[1]) || (m.index > 0 && /[\w$.]/.test(text[m.index - 1]))) continue
+      const open = m.index + m[0].length, close = closeAt(text, open)
+      if (close < 0 || at > close + 1) continue
+      best = { name: m[1], inner: text.slice(open, close), from: m.index, to: close + 1 }  // the innermost one wins
+    }
+    return best
+  }
+
   // 'gills(0.7, 0.4)' -> the same call by name; anything else stays as it is
   function nameExample (code) {
     const m = String(code).match(/^([a-z]\w*)\(/)
@@ -133,7 +195,7 @@
     if (F.cheats && F.cheats.redraw) F.cheats.redraw()
     return true
   }
-  F.named = { ready: null, has: n => looks.has(n), settings: settingsOf, call: callOf, nameExample, add, enrich }
+  F.named = { ready: null, has: n => looks.has(n), settings: settingsOf, call: callOf, fullCall, callAt, nameExample, add, enrich }
   F.named.ready = fetch('docs/library/library.json', { cache: 'no-store' }).then(r => r.json()).then(lib => {
     for (const g of lib.groups) {
       if (/^Libraries|^Strudel/.test(g.title)) continue

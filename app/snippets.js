@@ -79,9 +79,13 @@
     const nb = word.match(/^ff(s?)(\d+)$/)                  // ff3, ffs3: the bin is already in the word
     const look = F.named && F.named.has(word) && { code: F.named.call(word) }       // gills + Tab: the look with every setting by name
     const s = table().get(word) || (nb && { code: `() => a.fft[${+nb[2]}]` + (nb[1] ? ' * ${0.1}' : '') }) || look
+    return put(s, from, to)
+  }
+  // writes a snippet over from..to and visits its spots; raw: no spots, the text as it is
+  function put (s, from, to) {
     if (!s) return false
     finish(false)
-    const { text, spots } = parse(s.code)
+    const { text, spots } = s.raw ? { text: s.code, spots: [] } : parse(s.code)
     cm.replaceRange(text, from, to, '+snippet')
     const start = cm.indexFromPos(from)
     const pos = n => cm.posFromIndex(start + n)
@@ -106,9 +110,20 @@
     return m ? { word: m[0], from: { line: cur.line, ch: cur.ch - m[0].length }, to: cur } : null
   }
 
+  // a look's call around the cursor, already written (amanita(), amanita(0.3), amanita({ spin: 0.2 })): every setting
+  function fullCall () {
+    if (!F.named || !F.named.callAt || cm.somethingSelected()) return false
+    const cur = cm.getCursor()
+    if (!cm.getLine(cur.line).slice(0, cur.ch).trim()) return false      // Tab at the start of a line still indents
+    const c = F.named.callAt(cm.getValue(), cm.indexFromPos(cur))
+    if (!c) return false
+    return put(F.named.fullCall(c.name, c.inner), cm.posFromIndex(c.from), cm.posFromIndex(c.to))
+  }
+
   cm.addKeyMap({
     Tab (c) {
       if (active) { if (!visit(active.i + 1)) finish(true); return }
+      if (fullCall()) return
       const w = wordBefore()
       if (w && expand(w.word, w.from, w.to)) return
       return window.CodeMirror.Pass                     // anything else: Tab indents as before
@@ -146,7 +161,8 @@
   F.snippets = {
     has: word => table().has(word) || /^ffs?\d+$/.test(word) || !!(F.named && F.named.has(word)),
     list: () => [...table()].flatMap(([word, s]) => [{ word, code: plain(s.code), note: s.note, own: s.own }, ...(word === 'ff' ? [{ word: 'ff1', code: '() => a.fft[1]', note: 'the same, with the bin in the word: ff0 to ff11', own: false }] : [])]),
-    expand: word => { const c = cm.getCursor(); return expand(word, c, c) }
+    expand: word => { const c = cm.getCursor(); return expand(word, c, c) },
+    fullCall
   }
   window.snippet = snippet
 })()
