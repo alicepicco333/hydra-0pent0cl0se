@@ -1,7 +1,7 @@
 # Hydra 0pent0cl0se: what is done and what is left
 
 Record of the open-source plan (`docs/plan-open-source.md`) against the code. Update it when a step is finished.
-Last checked: 2026-12-05.
+Last checked: 2026-12-08.
 
 Legend: **done**, **partly** (what is missing is said), **left**.
 
@@ -21,7 +21,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 | Every test in one go, each with its own arguments: `node test/all.mjs` | `test/all.mjs` | |
 | Long run: a bank of scenes (sketches, 3D looks, your own model, cuts, filters, a clip) for hours, muted, memory every minute, fails if it keeps growing or stops drawing | `test/soak.mjs` (`node test/soak.mjs . 180`) | |
 | History of runs: every image run kept with its time (IndexedDB, last 3000); Ctrl+Alt+Z back to the run before that worked, Ctrl+Alt+Shift+Z forward, Ctrl+Z outside the editor; `runs()` timeline with search, click to run again | `app/history.js`, `app/kit.js` (`F.onRan`) | `test/history.mjs` |
-| Every look with its settings by name (`gills({ count, size, react, spin, tilt, distance, polygons, cut })`, 3D models also `material`; `polygons` simplifies models in the build worker with flat facets, or draws surfaces on a coarser grid), word + Tab writes them, `settings('gills')` | `app/named.js`, `app/matter.js` | `test/named.mjs` |
+| Every look with its settings by name (`gills({ count, size, react, spin, tilt, distance, polygons, cut })`, 3D models also `material`; `polygons` simplifies models in the build worker with flat facets, or draws surfaces on a coarser grid), word + Tab writes them, and so does Tab on a call already written (`gills()`, `gills(0.7)`, `gills({ spin: 0.2 })`, values kept) or a look picked in the suggestions; snippets (`ff1`) still expand inside the call; suggestions, Ctrl+K, F1 and the library list every setting; `settings('gills')` | `app/named.js`, `app/snippets.js`, `app/suggest.js`, `app/cheats.js` | `test/named.mjs`, `test/ui.mjs` |
 | Server watches the folders: files saved by hand appear in the page | `server.mjs` (`/__events`) | |
 | Media panel (F5): list, run, remove, review; sliders for `@params`, linkable to MIDI | `app/sketches.js` | `test/sketches.mjs` |
 | Preview on the laptop only, never on the projector (prep editor, mutate) | `app/perform.js` | `test/perform.mjs` |
@@ -55,6 +55,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 | Transitions (section 6) | crossfade is done; `go('drop', 8)` (crossfade over a number of beats) is not a word yet |
 | Crash recovery (section 6) | the sound input is started again but its fine settings (gain, cut-off) come from the browser's own memory; tried only with a simulated context loss |
 | Launchers (section 9) | `start.command` for macOS double-click; `npx 0pent0cl0se` |
+| The same settings for every 3D look (decided 2026-12-08) | being built: `x`, `y`, `scale`, `color`, `light`, `fog`, `listen` for all 3D looks, `material` also for looks that are not models, `polygons` also for particles; Tab writes the call one group per line with short notes; Ctrl+Enter runs a call that spans lines |
 | Tests | system sound needs a person to pick a screen; MIDI only simulated; projectors not tried on real beamers; nothing tried on a second computer or on macOS / Linux |
 
 ## Left
@@ -73,6 +74,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 ## Suggested order for what is left
 
-1. The 3-hour soak run; the old failing tests (check: mic preselection, fungi, diagrams, lock) brought up to date.
-2. Packs split, translation, tutorial for any user, CONTRIBUTING and CI.
-3. Second-computer test, then publish (Alice).
+1. Finish the shared 3D settings (above).
+2. The 3-hour soak run; the old failing tests brought up to date. They already failed on 2026-12-07 morning's version: check (mic preselection), fungi (the 309-name list, clip reuse), diagrams (`flowchart`, `hexes` ... not defined), lock (unlock on reload), ui (the live mark on the slider).
+3. Packs split, translation, tutorial for any user, CONTRIBUTING and CI.
+4. Second-computer test, then publish (Alice).
