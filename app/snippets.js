@@ -16,6 +16,9 @@
   // [word, code with ${spots}, what it is]
   const BUILT_IN = [
     ['ff', '() => a.fft[${0}]', 'a bin of the sound as a moving number (0 = bass)'],
+    ['hx', '() => hand.x', 'where your hand is, left to right (-1 to 1); hands() first'], ['hy', '() => hand.y', 'where your hand is, down to up (-1 to 1)'],
+    ['hp', '() => hand.pinch', 'thumb and index: 0 apart, 1 touching'], ['ho', '() => hand.open', 'the hand: 0 fist, 1 open'],
+    ['ht', '() => hand.turn', 'the hand tilted left or right (-1 to 1)'], ['hn', '() => hand.near', 'the hand: 0 far, 1 close to the camera'],
     ['ffs', '() => a.fft[${0}] * ${0.1}', 'a bin, made smaller'],
     ['sin', '() => Math.sin(time)', 'a slow wave, -1 to 1'],
     ['sin1', '() => 0.5 + 0.5 * Math.sin(time * ${1})', 'a wave from 0 to 1, for look parameters'],

@@ -35,7 +35,7 @@ const TYPES = {
   '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.oga': 'audio/ogg',
   '.opus': 'audio/ogg', '.flac': 'audio/flac', '.m4a': 'audio/mp4', '.webm': 'video/webm', '.ogv': 'video/ogg',
   '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.obj': 'text/plain; charset=utf-8', '.gltf': 'text/plain; charset=utf-8', '.glb': 'application/octet-stream',
-  '.stl': 'application/octet-stream'
+  '.stl': 'application/octet-stream', '.wasm': 'application/wasm', '.task': 'application/octet-stream'   // .task: the MediaPipe hand model
 }
 
 // ---------- your files ----------
@@ -124,7 +124,7 @@ const badVendor = new Set()
 
 // ---------- headers ----------
 const CSP_PAGE = [
-  "default-src 'self'", "script-src 'self' 'unsafe-eval'", "style-src 'self' 'unsafe-inline'",
+  "default-src 'self'", "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'",   // wasm: MediaPipe hands
   "img-src 'self' data: blob:", "media-src 'self' blob: mediastream:", "font-src 'self' data:",
   "connect-src 'self'", "worker-src 'self' blob:", "frame-src 'self'", "child-src 'self' blob:",
   "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self'"

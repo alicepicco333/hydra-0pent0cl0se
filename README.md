@@ -27,6 +27,7 @@ Drop files anywhere on the page, or press `F5` (media panel) and **add**. Each f
 | Video, `.mp4` `.webm` `.mov` | `footage/` | `forest()` |
 | Image, `.png` `.jpg` `.svg` | `images/` | `logo()` |
 | Sound, `.wav` `.mp3` `.flac` | `sounds/` | played to rehearse, or in a `playlist()` |
+| Your hands, through the camera | `hands()` | `gills({ size: () => hand.pinch })`: `hand.x`, `hand.y`, `pinch`, `open`, `turn`; offline, nothing leaves the page |
 | 3D model, `.obj` `.stl` `.glb` `.gltf` | `models/` | `skull()`, drawn like the kit's own models (`models/README.md`) |
 
 A sketch can start with `// @about what it is` and `// @params speed 0.2, depth 0.5`: then `$speed` and `$depth` in the
