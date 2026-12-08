@@ -352,8 +352,34 @@
     }
     const l = cm.getCursor().line
     if (blank(l)) return
-    flash({ line: l, ch: 0 }, lineEnd(l))
-    run(cm.getLine(l), l, { line: l, ch: 0 })
+    const [a, b] = statement(l)
+    flash({ line: a, ch: 0 }, lineEnd(b))
+    run(cm.getRange({ line: a, ch: 0 }, lineEnd(b)), a, { line: a, ch: 0 })
+  }
+  // the lines of the statement the cursor is on: one line, or more when brackets stay open across lines
+  // (a 3D look's call written out by Tab); within its block, between blank lines
+  function statement (l) {
+    let top = l, bot = l
+    while (top > 0 && !blank(top - 1)) top--
+    while (bot < cm.lastLine() && !blank(bot + 1)) bot++
+    const depth = [0]                                        // open brackets at the start of each line of the block
+    for (let i = top; i <= bot; i++) {
+      let d = depth[i - top], q = ''
+      const s = cm.getLine(i)
+      for (let j = 0; j < s.length; j++) {
+        const c = s[j]
+        if (q) { if (c === String.fromCharCode(92)) j++; else if (c === q) q = ''; continue }
+        if (c === '/' && s[j + 1] === '/') break
+        if (c === '"' || c === "'" || c === '`') q = c
+        else if ('([{'.includes(c)) d++
+        else if (')]}'.includes(c)) d--
+      }
+      depth.push(d)
+    }
+    let a = l, b = l
+    while (a > top && depth[a - top] > 0) a--
+    while (b < bot && depth[b - top + 1] > 0) b++
+    return depth[a - top] === 0 && depth[b - top + 1] <= 0 ? [a, b] : [l, l]
   }
 
   function runBlock () {

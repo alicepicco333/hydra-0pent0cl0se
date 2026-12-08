@@ -36,7 +36,7 @@ await page.locator('#cheats .ins', { hasText: /^nave$/ }).hover(); await page.wa
 check('pointing shows the picture and the call', (await page.locator('#cheats .c-txt').innerText()).includes('nave(') && await page.evaluate(() => { const i = document.querySelector('#cheats .c-img img'); return !!i && i.naturalWidth > 100 }))
 await page.screenshot({ path: 'test/shots/sheet-gothic.png' })
 await page.locator('#cheats .ins', { hasText: /^nave$/ }).click()
-check('a click inserts it', await page.evaluate(() => window.__fungal.cm.getValue().includes('nave()')))
+check('a click inserts it', await page.evaluate(() => window.__fungal.cm.getValue().includes('nave(')))
 const fs0 = await page.evaluate(() => { const r = []; for (const f of window.__fungal.fonts) { window.font(f); r.push(f) } return r.length })
 check('14 fonts', fs0 === 14, fs0)
 await page.reload(); await page.waitForTimeout(1200)

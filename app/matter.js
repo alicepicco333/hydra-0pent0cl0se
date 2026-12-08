@@ -73,7 +73,7 @@
   })()
   const COMMON = `
   precision highp float;
-  uniform vec2 res, mouse; uniform float t, sw, a, b, push, hit, f[12], vSpin, vTilt, vCam;
+  uniform vec2 res, mouse; uniform float t, sw, a, b, push, hit, f[12], vSpin, vTilt, vCam, vFog, vKeep;
   #define PI 3.14159265
   float h1(float x) { return fract(sin(x * 127.1 + 3.7) * 43758.5453); }
   float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -125,8 +125,16 @@
     if (typeof x === 'function') { try { x = x() } catch (e) { x = undefined } }
     return x !== undefined && x !== null && isFinite(x) ? +x : ((L.view && L.view[k]) || 0)
   }
+  // the other settings by name, the same for every 3D look: a number or a function, else d
+  function optOf (L, k, d) {
+    let x = L.opt && L.opt[k]
+    if (typeof x === 'function') { try { x = x() } catch (e) { x = undefined } }
+    return x !== undefined && x !== null && x !== '' && isFinite(x) ? +x : d
+  }
+  // polygons on particles: how many of them are drawn (L.poly: 0 all, 0..1 part, above 1 a count)
+  const keepOf = L => { const k = L.poly || 0; return !k ? 1 : k <= 1 ? k : Math.min(1, k / (L.points || k)) }
   function uniforms (L) {
-    const u = { vSpin: () => viewOf(L, 'spin'), vTilt: () => viewOf(L, 'tilt'), vCam: () => viewOf(L, 'distance') || 3, noiseTex, BLUE: () => F.accent.mid, res: () => [L.fbo.width, L.fbo.height], mouse: () => { L.turns = true; return [L.x, L.y] }, t: () => L.t, sw: () => L.sw, a: () => L.a, b: () => L.b, push: () => L.push, hit: () => L.hit }
+    const u = { vFog: () => Math.max(0, optOf(L, 'fog', 0)), vKeep: () => keepOf(L), vSpin: () => viewOf(L, 'spin'), vTilt: () => viewOf(L, 'tilt'), vCam: () => viewOf(L, 'distance') || 3, noiseTex, BLUE: () => F.accent.mid, res: () => [L.fbo.width, L.fbo.height], mouse: () => { L.turns = true; return [L.x, L.y] }, t: () => L.t, sw: () => L.sw, a: () => L.a, b: () => L.b, push: () => L.push, hit: () => L.hit }
     for (let i = 0; i < 12; i++) u[`f[${i}]`] = () => L.f[i]
     return Object.assign(u, L.extra || {})
   }
@@ -145,6 +153,7 @@
   function points (name, count, cam, tilt, code, head = '') {
     const fn = make(name, L => pointsCmd(L, name, count, cam, tilt, code, head))
     fn.look.view = { spin: 0, tilt, distance: cam }
+    fn.look.points = fn.look.full = fn.look.tris = count
     return fn
   }
   function pointsCmd (L, name, count, cam, tilt, code, head = '') {
@@ -161,7 +170,8 @@
     gl_Position = z < 0.05 ? vec4(9.0, 9.0, 9.0, 1.0) : vec4(P.x * 1.9 * res.y / res.x, -P.y * 1.9, 0.0, z);
     float px = s * res.y / 1080.0 * 5.2 / max(z, 0.05);
     gl_PointSize = clamp(px, 1.3, 26.0);
-    float fog = clamp(1.7 - z / (vCam * 1.9), 0.12, 1.0);
+    float fog = clamp(1.7 - z / (vCam * 1.9), 0.12, 1.0) * exp(-max(0.0, z - vCam + 0.4) * vFog * 3.0);
+    if (fract(sin(id * 0.6180339 + 0.31) * 43758.5453) > vKeep) gl_Position = vec4(9.0, 9.0, 9.0, 1.0);   // polygons: fewer points
     col = mix(GREY, BLUE * 1.5, step(0.5, blue)) * v * fog * min(1.0, px / 1.3);
   }`,
       frag: 'precision highp float; varying vec3 col; void main() { float r = length(gl_PointCoord - 0.5); vec3 c = col * smoothstep(0.5, 0.15, r) * 1.5; gl_FragColor = vec4(c, min(1.0, max(c.r, max(c.g, c.b)))); }',
@@ -222,7 +232,7 @@
     if (vm.w > 0.01) discard; vec3 v = normalize(-vp), n = normalize(vn); if (dot(n, v) < 0.0) n = -n;
     float fr0 = ${g(o.grain || 24)}; float g0 = n3(vw * fr0), g1 = n3(vw * fr0 * 3.1 + 5.0); n = normalize(n + (vec3(g0, g1, n3(vw * fr0 + 9.0)) - 0.5) * ${g(o.rough === undefined ? 0.20 : o.rough)});
     vec3 l = normalize(vec3(0.55, 0.75, -0.45)); float df = max(0.0, dot(n, l)), wrap = max(0.0, dot(n, l) * 0.6 + 0.4), rim = pow(1.0 - max(0.0, dot(n, v)), 3.0), back = max(0.0, dot(n, normalize(vec3(-0.8, 0.2, 0.5)))), sp = pow(max(0.0, dot(reflect(-l, n), v)), ${g(o.gloss || 24)});
-    float al = vm.x * (0.82 + 0.3 * g0) * (1.0 + vs.y * cos(vs.x)), ao = clamp(vm.z, 0.0, 1.0), fog = exp(-max(0.0, vp.z - ${g(o.near || o.cam)}) * ${g(o.fog || 0.35)});
+    float al = vm.x * (0.82 + 0.3 * g0) * (1.0 + vs.y * cos(vs.x)), ao = clamp(vm.z, 0.0, 1.0), fog = exp(-max(0.0, vp.z - ${g(o.near || o.cam)}) * (${g(o.fog || 0.35)} + vFog * 3.0));
     vec3 c = GREY * ((al * (1.15 * df + 0.24 * wrap + 0.30 * back) + sp * ${g(o.shine || 0.25)}) * ao + rim * 0.45 * ao * (0.3 + al)) * fog;
     c = mix(c, BLUE * (0.35 + df + rim) * fog, clamp(vm.y, 0.0, 1.0)); gl_FragColor = vec4(c, 1.0);
   }`,
@@ -236,9 +246,58 @@
     L.build = build
     const texture = { look: L, getTexture: () => { L.seen = performance.now(); return L.fbo || black } }
     L.start = () => { if (!L.built) L.built = build(L); if (!L.fbo) { const [w, h] = size(L); L.fbo = regl.framebuffer({ color: regl.texture({ width: w, height: h, min: 'linear', mag: 'linear' }), ...(L.solid ? { depth: true, stencil: false } : { depthStencil: false }) }); if (!L.draw) L.draw = L.built; if (L.load) L.load() } }
-    const fn = (...args) => { L.args = args; L.mat = undefined; L.start(); L.seen = performance.now(); return src(texture) }
+    const fn = (...args) => { L.args = args; L.mat = L.smat = undefined; L.start(); L.seen = performance.now(); return L.view && window.setFunction ? lookSrc(texture, L) : src(texture) }
     fn.look = L
     return fn
+  }
+
+  // listen: what in the sound moves a 3D look: 'bass' (as before), 'mid', 'high', 'all', or one band 0 to 11
+  function hear (L) {
+    let w = L.opt && L.opt.listen
+    if (typeof w === 'function') { try { w = w() } catch (e) { w = 'bass' } }
+    const avg = (a, b) => { let s = 0; for (let i = a; i <= b; i++) s += band(i, 12); return s / (b - a + 1) }
+    if (typeof w === 'number' && isFinite(w)) { L.ear = 'band'; return band(Math.max(0, Math.min(11, Math.round(w))), 12) }
+    w = String(w || 'bass').toLowerCase()
+    L.ear = w === 'mid' || w === 'high' || w === 'all' ? w : 'bass'
+    return L.ear === 'mid' ? avg(4, 7) * 1.4 : L.ear === 'high' ? avg(8, 11) * 2 : L.ear === 'all' ? avg(0, 11) : bass()
+  }
+
+  // every 3D look reaches Hydra through one small shader, so x, y, scale, color, light, fog and material
+  // work the same on all of them, with no extra drawing: it only reads the look's picture another way
+  let lookFn = null
+  function lookSrc (texture, L) {
+    if (!lookFn) {
+      window.setFunction({ name: 'fxLook', type: 'src', inputs: [{ type: 'sampler2D', name: 'tex', default: NaN }, ...['lkX', 'lkY', 'lkScale', 'lkR', 'lkG', 'lkB', 'lkTint', 'lkLight', 'lkHaze', 'lkMat', 'lkClear'].map(name => ({ type: 'float', name, default: 0 }))], glsl: `
+   vec2 u = (_st - 0.5 - vec2(lkX, -lkY) * 0.5) / max(lkScale, 0.001) + 0.5, e = abs(u - 0.5);
+   vec4 c = texture2D(tex, u);
+   if (max(e.x, e.y) > 0.5) c = vec4(0.0, 0.0, 0.0, 1.0 - lkClear);
+   float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+   if (lkMat > -0.5) {
+     vec2 px = 1.0 / resolution;
+     float gx = dot(texture2D(tex, u + vec2(px.x, 0.0)).rgb - texture2D(tex, u - vec2(px.x, 0.0)).rgb, vec3(0.333));
+     float gy = dot(texture2D(tex, u + vec2(0.0, px.y)).rgb - texture2D(tex, u - vec2(0.0, px.y)).rgb, vec3(0.333));
+     float ed = clamp(length(vec2(gx, gy)) * 4.0, 0.0, 1.0), gr = fract(sin(dot(floor(u * resolution), vec2(12.9898, 78.233))) * 43758.5453);
+     vec3 m;
+     if (lkMat < 0.5) m = vec3(l) * vec3(0.86, 0.85, 0.83) * (0.8 + 0.4 * gr);
+     else if (lkMat < 1.5) m = mix(vec3(0.16, 0.13, 0.1), vec3(0.96, 0.92, 0.84), smoothstep(0.0, 0.9, l));
+     else if (lkMat < 2.5) m = pow(c.rgb, vec3(1.7)) * 1.5 + smoothstep(0.65, 1.0, l) * 0.7;
+     else if (lkMat < 3.5) m = (0.55 + 0.45 * cos(l * 9.0 + vec3(0.0, 0.25, 0.5))) * (0.25 + l * 1.1);
+     else if (lkMat < 4.5) m = c.rgb * 0.15 + vec3(ed) * 1.2;
+     else m = vec3(smoothstep(0.3, 0.6, ed));
+     c.rgb = m * smoothstep(0.0, 0.04, max(l, ed));
+     l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+   }
+   if (lkTint > 0.5) { vec3 k = vec3(lkR, lkG, lkB); c.rgb = k * l / max(dot(k, vec3(0.299, 0.587, 0.114)), 0.08); }
+   c.rgb *= exp2((lkLight - 0.5) * 3.0);
+   c.rgb = mix(c.rgb, vec3(l * 0.45 + 0.03), lkHaze * 0.6) * (1.0 - lkHaze * 0.45);
+   return vec4(clamp(c.rgb, 0.0, 1.0), c.a);` })
+      lookFn = window.fxLook
+    }
+    const o = k => () => optOf(L, k, k === 'scale' ? 1 : k === 'light' ? 0.5 : 0)
+    const col = i => () => (L.col ? (typeof L.col === 'function' ? L.col() : L.col)[i] : 0)
+    return lookFn(texture, o('x'), o('y'), o('scale'), col(0), col(1), col(2), () => (L.col ? 1 : 0), o('light'),
+      () => Math.max(0, optOf(L, 'fog', 0)) * (L.model || L.mesh || L.points ? 0.5 : 1),     // those also have real fog in 3D: half the haze on top
+      () => (L.model || L.smat === undefined ? -1 : L.smat), () => L.cutting || 0)
   }
 
   let last = performance.now()
@@ -257,9 +316,10 @@
       if (!L.fbo) continue
       const react = p01(L.args[2] === undefined ? L.def[2] : L.args[2])
       L.a = p01(L.args[0] === undefined ? L.def[0] : L.args[0]); L.b = p01(L.args[1] === undefined ? L.def[1] : L.args[1])
-      const soft = L.soft || 1, target = soft * Math.min(1.2, bass() * react * 1.6)
+      const soft = L.soft || 1, heard = hear(L), target = soft * Math.min(1.2, heard * react * 1.6)
       L.push += (target - L.push) * (target > L.push ? 0.22 : 0.06)            // quick up, slow down
-      L.hit = (window.mic ? mic.kick : 0) * Math.min(1, react * 2)
+      if (L.ear === 'bass') L.hit = (window.mic ? mic.kick : 0) * Math.min(1, react * 2)
+      else { L.slow = (L.slow || 0) + (heard - (L.slow || 0)) * 0.05; L.hit = Math.min(1, Math.max(0, heard - L.slow - 0.08) * 6) * Math.min(1, react * 2) }   // a jump in what it listens to
       for (let i = 0; i < 12; i++) { const v = soft * Math.min(1.2, band(i, 12) * react * 2); L.f[i] += (v - L.f[i]) * (v > L.f[i] ? 0.25 : 0.08) }
       L.t += dt * (1 + L.push * 1.5)
       L.x += (L.tx - L.x) * 0.2; L.y += (L.ty - L.y) * 0.2
@@ -420,6 +480,6 @@
   for (int i = 0; i < 8; i++) { z = -1.0 + 2.0 * fract(0.5 * z + 0.5); float r2 = dot(z, z); k = sh / r2; z *= k; s *= k; float d = abs(length(z) - 1.0) / s; if (d < tr) { tr = d; lev = float(i); } tr2 = min(tr2, min(abs(z.x), abs(z.y)) / s); }
   float px = (1.1 + a * 1.4) / res.y; float e = band((lev + 0.5) / 8.0); float l1 = smoothstep(px * 1.6, 0.0, tr), l2 = smoothstep(px * 1.2, 0.0, tr2); float gl = exp(-tr * 60.0) * 0.05; float dn = 1.0 / (1.0 + s * 0.004); c = GREY * dn * (l1 * (0.45 + e) + l2 * 0.3 + gl * (0.5 + 2.0 * e)); c = mix(c, BLUE * 1.2 * (l1 + gl), step(0.15, hit) * step(abs(lev - floor(hit * 6.0)), 0.5));`)
 
-  F.matter = { cmd, quality: x => { if (x !== undefined) { fixed = !!x; top = fine = x ? Math.max(0.5, Math.min(2, x)) : 1.5 } return fine }, prepare: (name, code) => { const L = looks.find(q => q.name === name); if (!L || L.ahead) return; L.ahead = true; try { if (!L.built && (code || L.prep0)) L.built = L.build(L); if (L.prep) L.prep() } catch (e) { L.ahead = false } }, view: () => shown().map(L => [L.name, +L.tx.toFixed(2), +L.ty.toFixed(2)]), COMMON, uniforms, viewOf, shader, points, mesh, make, shaderCmd, pointsCmd, regl, looks }
+  F.matter = { cmd, optOf, quality: x => { if (x !== undefined) { fixed = !!x; top = fine = x ? Math.max(0.5, Math.min(2, x)) : 1.5 } return fine }, prepare: (name, code) => { const L = looks.find(q => q.name === name); if (!L || L.ahead) return; L.ahead = true; try { if (!L.built && (code || L.prep0)) L.built = L.build(L); if (L.prep) L.prep() } catch (e) { L.ahead = false } }, view: () => shown().map(L => [L.name, +L.tx.toFixed(2), +L.ty.toFixed(2)]), COMMON, uniforms, viewOf, shader, points, mesh, make, shaderCmd, pointsCmd, regl, looks }
   add({ swarm, helix, galaxy, dunes, cloth, chrome, silk, marble, aura, nave, tower, rose, lancet, vault, reliquary, chalice, crown, seraph, knot, filigree })
 })()

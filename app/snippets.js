@@ -77,7 +77,7 @@
 
   function expand (word, from, to) {
     const nb = word.match(/^ff(s?)(\d+)$/)                  // ff3, ffs3: the bin is already in the word
-    const look = F.named && F.named.has(word) && { code: F.named.call(word) }       // gills + Tab: the look with every setting by name
+    const look = F.named && F.named.has(word) && { code: F.named.call(word, [], true, indentOf(from.line)) }       // gills + Tab: the look with every setting by name
     const s = table().get(word) || (nb && { code: `() => a.fft[${+nb[2]}]` + (nb[1] ? ' * ${0.1}' : '') }) || look
     return put(s, from, to)
   }
@@ -102,6 +102,7 @@
     return true
   }
 
+  const indentOf = line => (cm.getLine(line).match(/^\s*/) || [''])[0]     // a call written over lines keeps the line's indent
   // the word just before the cursor, when nothing is selected
   function wordBefore () {
     if (cm.somethingSelected()) return null
@@ -117,7 +118,8 @@
     if (!cm.getLine(cur.line).slice(0, cur.ch).trim()) return false      // Tab at the start of a line still indents
     const c = F.named.callAt(cm.getValue(), cm.indexFromPos(cur))
     if (!c) return false
-    return put(F.named.fullCall(c.name, c.inner), cm.posFromIndex(c.from), cm.posFromIndex(c.to))
+    const from = cm.posFromIndex(c.from)
+    return put(F.named.fullCall(c.name, c.inner, indentOf(from.line)), from, cm.posFromIndex(c.to))
   }
 
   cm.addKeyMap({

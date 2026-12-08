@@ -23,16 +23,17 @@
   }
   if (F.effects) F.effects.push('cut')
 
-  // .material('metal'): a 3D model in another material, instead of its own: stone bone wet metal glass lines.
+  // .material('metal'): a 3D look in another material, instead of its own: stone bone wet metal glass lines.
   //   amanita().material('glass')   .material('default') or .material() = its own again
+  // Models get it in 3D (light on the real surface); other 3D looks get it on their picture (fxLook in matter.js).
   const MATERIALS = ['stone', 'bone', 'wet', 'metal', 'glass', 'lines']
   proto.material = function (m) {
     const first = this.transforms && this.transforms[0], tex = first && first.userArgs && first.userArgs[0], L = tex && tex.look
-    if (!L || !L.model) throw new Error(".material() works on 3D models, right after them: amanita().material('metal')")
-    if (m === undefined || m === null || m === '' || /^(default|own)$/i.test(String(m))) { L.mat = undefined; return this }
+    if (!L || !L.view) throw new Error(".material() works on 3D looks, right after them: amanita().material('metal')")
+    if (m === undefined || m === null || m === '' || /^(default|own)$/i.test(String(m))) { L.mat = L.smat = undefined; return this }
     const k = typeof m === 'number' ? Math.round(m) : MATERIALS.indexOf(String(m).toLowerCase())
     if (!(k >= 0 && k < MATERIALS.length)) throw new Error(`.material: "${m}" is not a material; use ${MATERIALS.join(', ')} or default`)
-    L.mat = k
+    if (L.model) L.mat = k; else L.smat = k
     return this
   }
   if (F.effects) F.effects.push('material')

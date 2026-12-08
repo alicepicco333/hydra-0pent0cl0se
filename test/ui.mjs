@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+const flat = s => s.replace(/\s*\/\/[^\n]*/g, '').replace(/\s*\n\s*/g, ' ')   // a call written over lines, on one line without its notes
 const { chromium, firefox } = createRequire(path.join(process.env.PW_DIR || path.resolve('.'), 'noop.js'))('playwright')
 
 const [kit, which = 'chromium'] = process.argv.slice(2)
@@ -162,7 +163,7 @@ await page.locator('.CodeMirror').first().click()
 await page.locator('#cheats [data-tab="fungi"]').click()
 await page.locator('#cheats [data-insert^="gills({"]').first().click()
 await page.waitForTimeout(150)
-check('click inserts the code at the cursor, every setting by name', /^gills\(\{ count: .*polygons: (\d+|'all'), cut: false \}\)$/.test(await code()), await code())
+check('click inserts the code at the cursor, every setting by name', /^gills\(\{ count: .*polygons: (\d+|'all'), cut: false \}\)$/.test(flat(await code())), await code())
 await page.locator('#cheats [data-tab="gothic"]').click()
 check('a tab shows its words', await page.locator('#cheats [data-insert^="nave("]').count() === 1)
 await page.screenshot({ path: `test/shots/ui-${which}-cheats.png` })

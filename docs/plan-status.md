@@ -55,7 +55,9 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 | Transitions (section 6) | crossfade is done; `go('drop', 8)` (crossfade over a number of beats) is not a word yet |
 | Crash recovery (section 6) | the sound input is started again but its fine settings (gain, cut-off) come from the browser's own memory; tried only with a simulated context loss |
 | Launchers (section 9) | `start.command` for macOS double-click; `npx 0pent0cl0se` |
-| The same settings for every 3D look (decided 2026-12-08) | being built: `x`, `y`, `scale`, `color`, `light`, `fog`, `listen` for all 3D looks, `material` also for looks that are not models, `polygons` also for particles; Tab writes the call one group per line with short notes; Ctrl+Enter runs a call that spans lines |
+| The same settings for every 3D look (decided 2026-12-08) | built on branch `3d-settings` (folder `.claude/worktrees/3d-settings`), waiting for Alice to try it before it goes into main: `x`, `y`, `scale`, `color`, `light`, `fog`, `listen` on all 3D looks (one shader, `fxLook` in `app/matter.js`, reads each look's picture), `material` also for looks that are not models (on the picture), `polygons` also for particles (points); Tab writes the call one group per line with short notes; Ctrl+Enter runs a call that spans lines. Not on silk, marble, aura, chrome, reliquary (flat shaders with no camera) |
+| MediaPipe hands (next, branch `hands`) | not started |
+| nanoKONTROL2 layout (after, branch `nanokontrol`) | not started |
 | Tests | system sound needs a person to pick a screen; MIDI only simulated; projectors not tried on real beamers; nothing tried on a second computer or on macOS / Linux |
 
 ## Left
@@ -74,7 +76,7 @@ Legend: **done**, **partly** (what is missing is said), **left**.
 
 ## Suggested order for what is left
 
-1. Finish the shared 3D settings (above).
+1. Alice tries the shared 3D settings; merge `3d-settings` into main; then hands, then the nanoKONTROL2 layout, each on its own branch.
 2. The 3-hour soak run; the old failing tests brought up to date. They already failed on 2026-12-07 morning's version: check (mic preselection), fungi (the 309-name list, clip reuse), diagrams (`flowchart`, `hexes` ... not defined), lock (unlock on reload), ui (the live mark on the slider).
 3. Packs split, translation, tutorial for any user, CONTRIBUTING and CI.
 4. Second-computer test, then publish (Alice).

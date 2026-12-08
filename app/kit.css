@@ -405,7 +405,7 @@ html.meter-off #cheats.open .c-panel { max-height: calc(100vh - var(--gap) * 2);
 #cheats .c-keys span { color: var(--dim); }
 #cheats .ins { cursor: copy; }
 #cheats .ins:hover { color: var(--on-blue); background: var(--blue); box-shadow: 0 0 0 3px var(--blue); }
-#cheats .c-look { display: none; position: sticky; bottom: 0; background: var(--ink); border-top: 1px solid var(--hair); min-height: 128px; }
+#cheats .c-look { display: none; position: sticky; bottom: 0; pointer-events: none; background: var(--ink); border-top: 1px solid var(--hair); min-height: 128px; }
 #cheats .c-look.on { display: grid; grid-template-columns: 224px 1fr; gap: 12px; }
 #cheats .c-img img { display: block; width: 224px; height: 126px; object-fit: cover; }
 #cheats .c-txt { padding: 8px 12px 8px 0; white-space: pre-line; }
